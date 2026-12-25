@@ -29,7 +29,7 @@ public class ChatHandler {
                     && Signal.inRange(sender, listener, Signal.RADIO_RANGE)
                     && Signal.isTunedTo(listener, frequency)) {
                 listener.sendSystemMessage(Component
-                        .translatable("chat.silentwars.radio", frequency, name, text)
+                        .translatable("chat.silentwars.transceiver", frequency, name, text)
                         .withStyle(ChatFormatting.GREEN));
             } else if (Signal.inRange(sender, listener, Signal.VOICE_RANGE)) {
                 listener.sendSystemMessage(Component.translatable("chat.silentwars.local", name, text));

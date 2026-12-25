@@ -1,0 +1,18 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "silentwars:item/transceiver"
+      },
+      {
+        "type": "minecraft:special",
+        "base": "silentwars:item/transceiver",
+        "model": {
+          "type": "silentwars:transceiver_screen"
+        }
+      }
+    ]
+  }
+}

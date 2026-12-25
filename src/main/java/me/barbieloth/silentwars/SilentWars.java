@@ -17,7 +17,12 @@ public class SilentWars {
     public SilentWars(IEventBus modBus) {
         ModComponents.COMPONENTS.register(modBus);
         ModItems.ITEMS.register(modBus);
+
+
         modBus.addListener(ModItems::addToCreativeTab);
+        modBus.addListener(me.barbieloth.silentwars.network.ChangeFrequencyPayload::register);
+
+
         NeoForge.EVENT_BUS.register(ChatHandler.class);
         LOGGER.info("Silent Wars loaded");
     }

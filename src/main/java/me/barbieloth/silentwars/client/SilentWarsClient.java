@@ -1,0 +1,38 @@
+package me.barbieloth.silentwars.client;
+
+import me.barbieloth.silentwars.SilentWars;
+import me.barbieloth.silentwars.items.TransceiverItem;
+import me.barbieloth.silentwars.network.ChangeFrequencyPayload;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.common.NeoForge;
+
+@Mod(value = SilentWars.MODID, dist = Dist.CLIENT)
+public class SilentWarsClient {
+    public SilentWarsClient(IEventBus modBus) {
+        modBus.addListener(SilentWarsClient::registerRenderers);
+        NeoForge.EVENT_BUS.addListener(SilentWarsClient::onScroll);
+    }
+
+    private static void registerRenderers(RegisterSpecialModelRendererEvent event) {
+        event.register(Identifier.fromNamespaceAndPath(SilentWars.MODID, "transceiver_screen"),
+                TransceiverScreenRenderer.Unbaked.MAP_CODEC);
+    }
+
+    private static void onScroll(InputEvent.MouseScrollingEvent event) {
+        var player = Minecraft.getInstance().player;
+        if (player == null || !player.isShiftKeyDown() || event.getScrollDeltaY() == 0
+                || !(player.getMainHandItem().getItem() instanceof TransceiverItem)) {
+            return;
+        }
+        ClientPacketDistributor.sendToServer(
+                new ChangeFrequencyPayload(event.getScrollDeltaY() > 0 ? 1 : -1));
+        event.setCanceled(true); // keep the hotbar slot
+    }
+}

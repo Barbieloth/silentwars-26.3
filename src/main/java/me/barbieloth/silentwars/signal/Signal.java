@@ -1,6 +1,6 @@
 package me.barbieloth.silentwars.signal;
 
-import me.barbieloth.silentwars.items.RadioItem;
+import me.barbieloth.silentwars.items.TransceiverItem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -15,8 +15,8 @@ public class Signal {
     // 0 means the player is not holding a radio
     public static int heldFrequency(ServerPlayer player) {
         for (ItemStack stack : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
-            if (stack.getItem() instanceof RadioItem) {
-                return RadioItem.getFrequency(stack);
+            if (stack.getItem() instanceof TransceiverItem) {
+                return TransceiverItem.getFrequency(stack);
             }
         }
         return 0;
@@ -25,7 +25,7 @@ public class Signal {
     public static boolean isTunedTo(ServerPlayer player, int frequency) {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
-            if (stack.getItem() instanceof RadioItem && RadioItem.getFrequency(stack) == frequency) {
+            if (stack.getItem() instanceof TransceiverItem && TransceiverItem.getFrequency(stack) == frequency) {
                 return true;
             }
         }

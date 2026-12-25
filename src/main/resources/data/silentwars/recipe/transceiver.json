@@ -5,5 +5,5 @@
     "R": "minecraft:redstone"
   },
   "pattern": [" I ", "IRI", "III"],
-  "result": { "id": "silentwars:radio" }
+  "result": { "id": "silentwars:transceiver" }
 }
