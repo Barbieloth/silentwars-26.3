@@ -1,0 +1,54 @@
+package me.barbieloth.silentwars.chat;
+
+import me.barbieloth.silentwars.signal.Signal;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.CommandEvent;
+import net.neoforged.neoforge.event.ServerChatEvent;
+
+import java.util.Set;
+
+public class ChatHandler {
+    private static final Set<String> BLOCKED = Set.of("msg", "tell", "w", "me", "teammsg", "tm");
+
+    @SubscribeEvent
+    public static void onChat(ServerChatEvent event) {
+        event.setCanceled(true);
+
+        ServerPlayer sender = event.getPlayer();
+        String text = event.getRawText();
+        String name = sender.getScoreboardName();
+        int frequency = Signal.heldFrequency(sender);
+
+        for (ServerPlayer listener : sender.level().getServer().getPlayerList().getPlayers()) {
+            if (frequency > 0
+                    && Signal.inRange(sender, listener, Signal.RADIO_RANGE)
+                    && Signal.isTunedTo(listener, frequency)) {
+                listener.sendSystemMessage(Component
+                        .translatable("chat.silentwars.radio", frequency, name, text)
+                        .withStyle(ChatFormatting.GREEN));
+            } else if (Signal.inRange(sender, listener, Signal.VOICE_RANGE)) {
+                listener.sendSystemMessage(Component.translatable("chat.silentwars.local", name, text));
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onCommand(CommandEvent event) {
+        var context = event.getParseResults().getContext();
+        CommandSourceStack source = context.getSource();
+        if (context.getNodes().isEmpty()
+                || !(source.getEntity() instanceof ServerPlayer)
+                || source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+            return;
+        }
+        if (BLOCKED.contains(context.getNodes().get(0).getNode().getName())) {
+            event.setCanceled(true);
+            source.sendFailure(Component.translatable("message.silentwars.no_private"));
+        }
+    }
+}

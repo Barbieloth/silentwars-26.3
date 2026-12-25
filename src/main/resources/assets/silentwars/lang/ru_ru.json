@@ -1,0 +1,7 @@
+{
+  "item.silentwars.radio": "Рация",
+  "message.silentwars.frequency": "Частота: %s",
+  "chat.silentwars.radio": "[Рация %s] %s: %s",
+  "chat.silentwars.local": "%s говорит: %s",
+  "message.silentwars.no_private": "Личные сообщения отключены"
+}

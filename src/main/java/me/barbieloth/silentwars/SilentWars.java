@@ -1,18 +1,24 @@
 package me.barbieloth.silentwars;
 
-import org.slf4j.Logger;
-
 import com.mojang.logging.LogUtils;
-
+import me.barbieloth.silentwars.chat.ChatHandler;
+import me.barbieloth.silentwars.registry.ModComponents;
+import me.barbieloth.silentwars.registry.ModItems;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
 
 @Mod(SilentWars.MODID)
 public class SilentWars {
     public static final String MODID = "silentwars";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public SilentWars(IEventBus modEventBus, ModContainer modContainer) {
+    public SilentWars(IEventBus modBus) {
+        ModComponents.COMPONENTS.register(modBus);
+        ModItems.ITEMS.register(modBus);
+        modBus.addListener(ModItems::addToCreativeTab);
+        NeoForge.EVENT_BUS.register(ChatHandler.class);
+        LOGGER.info("Silent Wars loaded");
     }
 }

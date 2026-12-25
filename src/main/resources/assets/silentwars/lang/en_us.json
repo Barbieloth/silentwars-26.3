@@ -1,0 +1,7 @@
+{
+  "item.silentwars.radio": "Walkie-talkie",
+  "message.silentwars.frequency": "Frequency: %s",
+  "chat.silentwars.radio": "[Radio %s] %s: %s",
+  "chat.silentwars.local": "%s says: %s",
+  "message.silentwars.no_private": "Private messages are disabled"
+}
