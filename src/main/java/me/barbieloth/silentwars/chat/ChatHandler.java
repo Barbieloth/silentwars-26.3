@@ -1,6 +1,8 @@
 package me.barbieloth.silentwars.chat;
 
 import me.barbieloth.silentwars.items.TransceiverItem;
+import me.barbieloth.silentwars.signal.Callsigns;
+import me.barbieloth.silentwars.signal.Frequency;
 import me.barbieloth.silentwars.signal.Signal;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -12,37 +14,75 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 public class ChatHandler {
     private static final Set<String> BLOCKED = Set.of("msg", "tell", "w", "me", "teammsg", "tm");
+    private static final int SOS_FREQUENCY = Frequency.ofChannel(8); // 446.09375
+    private static final long SOS_COOLDOWN_MS = 30_000;
+    private static final Map<UUID, Long> LAST_SOS = new HashMap<>();
 
     @SubscribeEvent
     public static void onChat(ServerChatEvent event) {
         event.setCanceled(true);
 
         ServerPlayer sender = event.getPlayer();
+        var server = sender.level().getServer();
         String text = event.getRawText();
         String name = sender.getScoreboardName();
+        String callsign = Callsigns.get(server).of(sender.getUUID());
+        Component onAir = callsign == null
+                ? Component.translatable("chat.silentwars.unknown")
+                : Component.literal(callsign);
 
-        ItemStack radio = Signal.heldRadio(sender);
-        int frequency = radio.isEmpty() ? 0 : TransceiverItem.getFrequency(radio);
-        int antenna = radio.isEmpty() ? 0 : TransceiverItem.getAntenna(radio);
+        ItemStack held = Signal.heldRadio(sender);
+        int frequency = held.getItem() instanceof TransceiverItem radio ? radio.getFrequency(held) : -1;
+        double senderReach = Signal.reach(held);
+        boolean sos = frequency == SOS_FREQUENCY;
+        boolean onRadio = frequency >= 0;
 
-        for (ServerPlayer listener : sender.level().getServer().getPlayerList().getPlayers()) {
-            int receiver = frequency > 0 ? Signal.receiverAntenna(listener, frequency) : -1;
+        if (sos) {
+            long now = System.currentTimeMillis();
+            long left = LAST_SOS.getOrDefault(sender.getUUID(), 0L) + SOS_COOLDOWN_MS - now;
+            if (left > 0) {
+                sender.sendSystemMessage(Component.translatable(
+                        "message.silentwars.sos_wait", (left + 999) / 1000));
+                onRadio = false;
+            } else {
+                LAST_SOS.put(sender.getUUID(), now);
+            }
+        }
 
-            if (receiver >= 0 && Signal.inRange(sender, listener, Signal.radioRange(antenna, receiver))) {
-                listener.sendSystemMessage(Component
-                        .translatable("chat.silentwars.transceiver", frequency, name, text)
-                        .withStyle(ChatFormatting.GREEN));
-            } else if (Signal.inRange(sender, listener, Signal.VOICE_RANGE)) {
+        for (ServerPlayer listener : server.getPlayerList().getPlayers()) {
+            double receiverReach = 0;
+            if (onRadio) {
+                receiverReach = sos
+                        ? Signal.anyReach(listener)
+                        : Signal.receiverReach(listener, frequency);
+            }
+            double quality = receiverReach > 0
+                    ? Signal.quality(sender, listener, (senderReach + receiverReach) / 2)
+                    : 0;
+
+            if (quality > 0) {
+                var line = Component.translatable("chat.silentwars.transceiver",
+                        Frequency.format(frequency), Signal.bars(quality), onAir,
+                        Signal.distort(text, quality));
+                listener.sendSystemMessage(sos
+                        ? Component.literal("[SOS] ").append(line).withStyle(ChatFormatting.RED)
+                        : line.withStyle(ChatFormatting.GREEN));
+            }
+            if (Signal.inRange(sender, listener, Signal.VOICE_RANGE) && (quality == 0 || listener != sender)) {
                 listener.sendSystemMessage(Component.translatable("chat.silentwars.local", name, text));
             }
         }
 
-        sender.level().getServer().sendSystemMessage(
-                Component.literal("[chat f=" + frequency + "] " + name + ": " + text));
+        String channel = frequency >= 0 ? Frequency.format(frequency) : "-";
+        server.sendSystemMessage(Component.literal(
+                "[chat " + channel + "] " + name + " (" + (callsign == null ? "-" : callsign) + "): " + text));
     }
 
     @SubscribeEvent

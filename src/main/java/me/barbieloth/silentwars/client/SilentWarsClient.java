@@ -31,8 +31,9 @@ public class SilentWarsClient {
                 || !(player.getMainHandItem().getItem() instanceof TransceiverItem)) {
             return;
         }
+        boolean fine = Minecraft.getInstance().options.keySprint.isDown();
         ClientPacketDistributor.sendToServer(
-                new ChangeFrequencyPayload(event.getScrollDeltaY() > 0 ? 1 : -1));
+                new ChangeFrequencyPayload(event.getScrollDeltaY() > 0 ? 1 : -1, fine));
         event.setCanceled(true);
     }
 }

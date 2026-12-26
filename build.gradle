@@ -118,3 +118,8 @@ idea {
         downloadJavadoc = true
     }
 }
+tasks.register('runAll') {
+    group = 'mod development'
+    description = 'Server + 2 clients'
+    dependsOn 'runServer', 'runClient', 'runClient2'
+}

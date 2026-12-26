@@ -1,6 +1,7 @@
 package me.barbieloth.silentwars.items;
 
 import me.barbieloth.silentwars.registry.ModComponents;
+import me.barbieloth.silentwars.signal.Frequency;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -17,24 +18,58 @@ import net.minecraft.world.level.Level;
 import java.util.function.Consumer;
 
 public class TransceiverItem extends Item {
-    public static final int MAX_FREQUENCY = 16;
+    public static final int MAX_CHANNEL = 16;
     public static final int ANTENNA_MAX = 2;
 
-    public TransceiverItem(Properties properties) {
+    private final RadioTier tier;
+
+    public TransceiverItem(RadioTier tier, Properties properties) {
         super(properties);
+        this.tier = tier;
     }
 
-    public static int getFrequency(ItemStack stack) {
+    public RadioTier tier() {
+        return tier;
+    }
+
+    public static int getChannel(ItemStack stack) {
         return stack.getOrDefault(ModComponents.FREQUENCY.get(), 1);
+    }
+
+    public int getFrequency(ItemStack stack) {
+        if (tier == RadioTier.SIMPLE) {
+            return Frequency.ofChannel(getChannel(stack));
+        }
+        return stack.getOrDefault(ModComponents.TUNING.get(), Frequency.of(tier.defaultMhz, 0));
     }
 
     public static int getAntenna(ItemStack stack) {
         return stack.getOrDefault(ModComponents.ANTENNA.get(), 0);
     }
 
-    public static void changeFrequency(ItemStack stack, int step) {
-        int next = Math.floorMod(getFrequency(stack) - 1 + step, MAX_FREQUENCY) + 1;
-        stack.set(ModComponents.FREQUENCY.get(), next);
+    public Component describe(ItemStack stack) {
+        String mhz = Frequency.format(getFrequency(stack));
+        return tier == RadioTier.SIMPLE
+                ? Component.translatable("message.silentwars.frequency", getChannel(stack), mhz)
+                : Component.translatable("message.silentwars.tuned", mhz);
+    }
+
+    // fine = true changes the fraction, otherwise the whole MHz
+    public void tune(ItemStack stack, int step, boolean fine) {
+        if (tier == RadioTier.SIMPLE) {
+            int next = Math.floorMod(getChannel(stack) - 1 + step, MAX_CHANNEL) + 1;
+            stack.set(ModComponents.FREQUENCY.get(), next);
+            return;
+        }
+        int current = getFrequency(stack);
+        int mhz = current / Frequency.STEPS;
+        int fraction = current % Frequency.STEPS;
+        if (fine) {
+            fraction = Math.floorMod(fraction + step, Frequency.STEPS);
+        } else {
+            mhz = tier.stepMhz(mhz, step);
+        }
+        stack.set(ModComponents.TUNING.get(), Frequency.of(mhz, fraction));
     }
 
     @Override
@@ -69,6 +104,6 @@ public class TransceiverItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("message.silentwars.frequency", getFrequency(stack)));
+        tooltip.accept(describe(stack));
     }
 }

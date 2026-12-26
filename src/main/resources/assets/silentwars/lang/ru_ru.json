@@ -1,8 +1,17 @@
 {
   "item.silentwars.transceiver": "Рация",
-  "message.silentwars.frequency": "Частота: %s",
-  "chat.silentwars.transceiver": "[Рация %s] %s: %s",
+  "message.silentwars.frequency": "Канал %s (%s МГц)",
+  "chat.silentwars.transceiver": "[%s МГц %s] %s: %s",
   "chat.silentwars.local": "%s говорит: %s",
   "message.silentwars.antenna": "Антенна: %s",
-  "message.silentwars.no_private": "Личные сообщения отключены"
+  "message.silentwars.no_private": "Личные сообщения отключены",
+  "item.silentwars.transceiver_pro": "Профессиональная рация",
+  "item.silentwars.transceiver_military": "Военная рация",
+  "message.silentwars.tuned": "%s МГц",
+  "chat.silentwars.unknown": "Неизвестный",
+  "message.silentwars.callsign.none": "Позывной не задан",
+  "message.silentwars.callsign.current": "Твой позывной: %s",
+  "message.silentwars.callsign.invalid": "Позывной: 2–16 букв, цифр, _ или -",
+  "message.silentwars.callsign.taken": "Этот позывной уже занят",
+  "message.silentwars.sos_wait": "Аварийный канал: подожди %s с"
 }

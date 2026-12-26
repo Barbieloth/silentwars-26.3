@@ -23,4 +23,7 @@ public class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ANTENNA_TARGET =
             COMPONENTS.registerComponentType("antenna_target",
                     b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TUNING =
+            COMPONENTS.registerComponentType("tuning",
+                    b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 }

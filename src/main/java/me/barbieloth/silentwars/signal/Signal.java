@@ -4,40 +4,75 @@ import me.barbieloth.silentwars.items.TransceiverItem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 public class Signal {
     public static final double VOICE_RANGE = 30;
-    public static final double RADIO_RANGE = 500;
+    private static final double CLEAR_PART = 0.6;
     private static final double[] ANTENNA_POWER = {0.25, 0.6, 1.0};
+    private static final String[] NOISE = {"#", "%", "*", "~", "-", "?", "&", "@", "=", ".", "░", "▒"};
+    private static final String[] HISS = {" *кшш* ", " *пшш* ", " ..хрр.. ", " *треск* "};
 
     public static boolean inRange(ServerPlayer from, ServerPlayer to, double range) {
         return from.level() == to.level() && from.distanceToSqr(to) <= range * range;
     }
 
-    public static double radioRange(int senderAntenna, int receiverAntenna) {
-        return RADIO_RANGE * (power(senderAntenna) + power(receiverAntenna)) / 2;
+    public static double reach(ItemStack stack) {
+        if (!(stack.getItem() instanceof TransceiverItem radio)) return 0;
+        int antenna = Math.clamp(TransceiverItem.getAntenna(stack), 0, ANTENNA_POWER.length - 1);
+        return radio.tier().range * ANTENNA_POWER[antenna];
     }
-
-    private static double power(int antenna) {
-        return ANTENNA_POWER[Math.clamp(antenna, 0, ANTENNA_POWER.length - 1)];
+    public static double anyReach(ServerPlayer player) {
+        double best = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            best = Math.max(best, reach(player.getInventory().getItem(i)));
+        }
+        return best;
     }
-
     public static ItemStack heldRadio(ServerPlayer player) {
         for (ItemStack stack : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
-            if (stack.getItem() instanceof TransceiverItem) {
-                return stack;
-            }
+            if (stack.getItem() instanceof TransceiverItem) return stack;
         }
         return ItemStack.EMPTY;
     }
 
-    public static int receiverAntenna(ServerPlayer player, int frequency) {
-        int best = -1;
+    public static double receiverReach(ServerPlayer player, int frequency) {
+        double best = 0;
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
-            if (stack.getItem() instanceof TransceiverItem && TransceiverItem.getFrequency(stack) == frequency) {
-                best = Math.max(best, TransceiverItem.getAntenna(stack));
+            if (stack.getItem() instanceof TransceiverItem radio && radio.getFrequency(stack) == frequency) {
+                best = Math.max(best, reach(stack));
             }
         }
         return best;
+    }
+
+    public static double quality(ServerPlayer from, ServerPlayer to, double range) {
+        if (from.level() != to.level()) return 0;
+        double ratio = Math.sqrt(from.distanceToSqr(to)) / range;
+        return Math.clamp((1 - ratio) / (1 - CLEAR_PART), 0.0, 1.0);
+    }
+
+    public static String bars(double quality) {
+        int full = Math.min(4, (int) (quality * 4) + 1);
+        return "▮".repeat(full) + "▯".repeat(4 - full);
+    }
+
+    public static String distort(String text, double quality) {
+        if (quality >= 0.75) return text;
+        double lossChance = (0.75 - quality) / 0.75 * 0.75;
+        var random = ThreadLocalRandom.current();
+        var result = new StringBuilder();
+        text.codePoints().forEach(c -> {
+            if (c == ' ' && quality < 0.25 && random.nextDouble() < 0.5) {
+                result.append(HISS[random.nextInt(HISS.length)]);
+            } else if (c != ' ' && random.nextDouble() < lossChance) {
+                result.append(NOISE[random.nextInt(NOISE.length)]);
+            } else {
+                result.appendCodePoint(c);
+            }
+        });
+        if (quality < 0.25) result.insert(0, HISS[random.nextInt(HISS.length)].stripLeading());
+        return result.toString();
     }
 }

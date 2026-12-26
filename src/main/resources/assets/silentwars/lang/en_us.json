@@ -1,8 +1,17 @@
 {
   "item.silentwars.transceiver": "Walkie-talkie",
-  "message.silentwars.frequency": "Frequency: %s",
-  "chat.silentwars.transceiver": "[Radio %s] %s: %s",
+  "message.silentwars.frequency": "Канал %s (%s МГц)",
+  "chat.silentwars.transceiver": "[%s МГц %s] %s: %s",
   "chat.silentwars.local": "%s says: %s",
   "message.silentwars.antenna": "Antenna: %s",
-  "message.silentwars.no_private": "Private messages are disabled"
+  "message.silentwars.no_private": "Private messages are disabled",
+  "item.silentwars.transceiver_pro": "Professional walkie-talkie",
+  "item.silentwars.transceiver_military": "Military walkie-talkie",
+  "message.silentwars.tuned": "%s MHz",
+  "chat.silentwars.unknown": "Unknown",
+  "message.silentwars.callsign.none": "No callsign set",
+  "message.silentwars.callsign.current": "Your callsign: %s",
+  "message.silentwars.callsign.invalid": "Callsign: 2-16 letters, digits, _ or -",
+  "message.silentwars.callsign.taken": "This callsign is taken",
+  "message.silentwars.sos_wait": "Emergency channel: wait %s s"
 }

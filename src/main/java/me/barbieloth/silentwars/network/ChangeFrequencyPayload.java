@@ -11,12 +11,14 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record ChangeFrequencyPayload(int step) implements CustomPacketPayload {
+public record ChangeFrequencyPayload(int step, boolean fine) implements CustomPacketPayload {
     public static final Type<ChangeFrequencyPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath(SilentWars.MODID, "change_frequency"));
 
-    public static final StreamCodec<ByteBuf, ChangeFrequencyPayload> CODEC =
-            ByteBufCodecs.VAR_INT.map(ChangeFrequencyPayload::new, ChangeFrequencyPayload::step);
+    public static final StreamCodec<ByteBuf, ChangeFrequencyPayload> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, ChangeFrequencyPayload::step,
+            ByteBufCodecs.BOOL, ChangeFrequencyPayload::fine,
+            ChangeFrequencyPayload::new);
 
     @Override
     public Type<ChangeFrequencyPayload> type() {
@@ -29,8 +31,9 @@ public record ChangeFrequencyPayload(int step) implements CustomPacketPayload {
 
     private static void handle(ChangeFrequencyPayload payload, IPayloadContext context) {
         ItemStack stack = context.player().getMainHandItem();
-        if (stack.getItem() instanceof TransceiverItem) {
-            TransceiverItem.changeFrequency(stack, Integer.signum(payload.step()));
+        if (stack.getItem() instanceof TransceiverItem radio) {
+            radio.tune(stack, Integer.signum(payload.step()), payload.fine());
+            context.player().sendOverlayMessage(radio.describe(stack));
         }
     }
 }

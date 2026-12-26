@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": ["silentwars:transceiver_pro", "minecraft:diamond", "minecraft:iron_ingot"],
+  "result": { "id": "silentwars:transceiver_military" }
+}

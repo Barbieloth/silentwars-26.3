@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": ["silentwars:transceiver", "minecraft:gold_ingot", "minecraft:redstone"],
+  "result": { "id": "silentwars:transceiver_pro" }
+}
