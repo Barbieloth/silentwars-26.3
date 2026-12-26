@@ -12,17 +12,29 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
+import me.barbieloth.silentwars.client.screen.EnvelopeScreen;
+import me.barbieloth.silentwars.registry.ModMenus;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import me.barbieloth.silentwars.client.screen.StampEditorScreen;
 
 @Mod(value = SilentWars.MODID, dist = Dist.CLIENT)
 public class SilentWarsClient {
     public SilentWarsClient(IEventBus modBus) {
         modBus.addListener(SilentWarsClient::registerRenderers);
+        modBus.addListener(SilentWarsClient::registerScreens);
         NeoForge.EVENT_BUS.addListener(SilentWarsClient::onScroll);
     }
 
-    private static void registerRenderers(RegisterSpecialModelRendererEvent event) {
-        event.register(Identifier.fromNamespaceAndPath(SilentWars.MODID, "transceiver_screen"),
-                TransceiverScreenRenderer.Unbaked.MAP_CODEC);
+    private static void registerRenderers(
+            RegisterSpecialModelRendererEvent event
+    ) {
+        event.register(
+                Identifier.fromNamespaceAndPath(
+                        SilentWars.MODID,
+                        "transceiver_screen"
+                ),
+                TransceiverScreenRenderer.Unbaked.MAP_CODEC
+        );
     }
 
     private static void onScroll(InputEvent.MouseScrollingEvent event) {
@@ -35,5 +47,16 @@ public class SilentWarsClient {
         ClientPacketDistributor.sendToServer(
                 new ChangeFrequencyPayload(event.getScrollDeltaY() > 0 ? 1 : -1, fine));
         event.setCanceled(true);
+    }
+    private static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(
+                ModMenus.ENVELOPE_MENU.get(),
+                EnvelopeScreen::new
+        );
+
+        event.register(
+                ModMenus.STAMP_EDITOR_MENU.get(),
+                StampEditorScreen::new
+        );
     }
 }

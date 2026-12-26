@@ -9,6 +9,9 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
+import me.barbieloth.silentwars.registry.ModCreativeTabs;
+import me.barbieloth.silentwars.registry.ModMenus;
+import me.barbieloth.silentwars.network.SaveStampPayload;
 
 @Mod(SilentWars.MODID)
 public class SilentWars {
@@ -18,8 +21,9 @@ public class SilentWars {
     public SilentWars(IEventBus modBus) {
         ModComponents.COMPONENTS.register(modBus);
         ModItems.ITEMS.register(modBus);
-
-        modBus.addListener(ModItems::addToCreativeTab);
+        ModCreativeTabs.TABS.register(modBus);
+        ModMenus.MENUS.register(modBus);
+        modBus.addListener(SaveStampPayload::register);
         modBus.addListener(ChangeFrequencyPayload::register);
         NeoForge.EVENT_BUS.addListener(me.barbieloth.silentwars.chat.CallsignCommand::register);
         NeoForge.EVENT_BUS.register(ChatHandler.class);

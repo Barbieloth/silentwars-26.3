@@ -1,0 +1,33 @@
+package me.barbieloth.silentwars.registry;
+
+import me.barbieloth.silentwars.SilentWars;
+import me.barbieloth.silentwars.menu.EnvelopeMenu;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.inventory.MenuType;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import me.barbieloth.silentwars.menu.StampEditorMenu;
+
+public class ModMenus {
+
+    public static final DeferredRegister<MenuType<?>> MENUS =
+            DeferredRegister.create(
+                    Registries.MENU,
+                    SilentWars.MODID
+            );
+
+    public static final DeferredHolder<MenuType<?>, MenuType<EnvelopeMenu>>
+            ENVELOPE_MENU = MENUS.register(
+            "envelope_menu",
+            () -> IMenuTypeExtension.create(EnvelopeMenu::new)
+    );
+    public static final DeferredHolder<
+            MenuType<?>, MenuType<StampEditorMenu>> STAMP_EDITOR_MENU =
+            MENUS.register(
+                    "stamp_editor",
+                    () -> IMenuTypeExtension.create(
+                            StampEditorMenu::new
+                    )
+            );
+}
