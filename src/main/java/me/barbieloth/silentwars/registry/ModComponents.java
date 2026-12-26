@@ -13,6 +13,7 @@ import me.barbieloth.silentwars.document.StampPattern;
 import me.barbieloth.silentwars.document.EnvelopeImprintGeometry;
 import me.barbieloth.silentwars.document.SealBatch;
 import me.barbieloth.silentwars.document.EnvelopeSeal;
+import me.barbieloth.silentwars.document.DocumentData;
 
 public class ModComponents {
     public static final DeferredRegister.DataComponents COMPONENTS =
@@ -56,6 +57,15 @@ public class ModComponents {
                                     ByteBufCodecs.stringUtf8(
                                             StampPattern.ENCODED_LENGTH
                                     )
+                            )
+            );
+    public static final DeferredHolder<
+            DataComponentType<?>, DataComponentType<DocumentData>> DOCUMENT_DATA =
+            COMPONENTS.registerComponentType(
+                    "document_data",
+                    b -> b.persistent(DocumentData.CODEC)
+                            .networkSynchronized(
+                                    DocumentData.STREAM_CODEC
                             )
             );
     public static final DeferredHolder<

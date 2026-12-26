@@ -15,6 +15,7 @@ import me.barbieloth.silentwars.network.SaveStampPayload;
 import me.barbieloth.silentwars.network.ApplyStampPayload;
 import me.barbieloth.silentwars.network.SaveSealPackPayload;
 import me.barbieloth.silentwars.network.ApplySealPayload;
+import me.barbieloth.silentwars.network.SaveDocumentPayload;
 
 @Mod(SilentWars.MODID)
 public class SilentWars {
@@ -30,6 +31,7 @@ public class SilentWars {
         modBus.addListener(ChangeFrequencyPayload::register);
         modBus.addListener(ApplyStampPayload::register);
         modBus.addListener(SaveSealPackPayload::register);
+        modBus.addListener(SaveDocumentPayload::register);
         modBus.addListener(ApplySealPayload::register);
         NeoForge.EVENT_BUS.addListener(me.barbieloth.silentwars.chat.CallsignCommand::register);
         NeoForge.EVENT_BUS.register(ChatHandler.class);

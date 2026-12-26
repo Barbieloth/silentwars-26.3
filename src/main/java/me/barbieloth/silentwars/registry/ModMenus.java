@@ -9,6 +9,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import me.barbieloth.silentwars.menu.StampEditorMenu;
 import me.barbieloth.silentwars.menu.SealPackEditorMenu;
+import me.barbieloth.silentwars.menu.DocumentMenu;
 
 public class ModMenus {
 
@@ -23,6 +24,14 @@ public class ModMenus {
             "envelope_menu",
             () -> IMenuTypeExtension.create(EnvelopeMenu::new)
     );
+    public static final DeferredHolder<
+            MenuType<?>, MenuType<DocumentMenu>> DOCUMENT_MENU =
+            MENUS.register(
+                    "document",
+                    () -> IMenuTypeExtension.create(
+                            DocumentMenu::new
+                    )
+            );
     public static final DeferredHolder<
             MenuType<?>, MenuType<StampEditorMenu>> STAMP_EDITOR_MENU =
             MENUS.register(

@@ -63,5 +63,25 @@
   "message.silentwars.seal_invalid": "This seal is not registered",
   "message.silentwars.seal_already_used": "This seal number has already been used",
   "button.silentwars.envelope_open": "Break seal",
-  "button.silentwars.envelope_reopen": "Open"
+  "button.silentwars.envelope_reopen": "Open",
+  "menu.silentwars.document": "Document",
+
+  "label.silentwars.document_title": "Document title",
+  "label.silentwars.document_text": "Write your document...",
+  "label.silentwars.document_unsigned": "Not signed",
+  "label.silentwars.document_signed_by": "Signed by:",
+  "label.silentwars.document_sign_warning": "Signing locks the document.",
+
+  "button.silentwars.document_save": "Save",
+  "button.silentwars.document_sign": "Sign",
+  "button.silentwars.document_no_stamp": "No stamp",
+  "button.silentwars.document_stamp": "Stamp %s/%s",
+
+  "tooltip.silentwars.document_author": "Author: %s",
+  "tooltip.silentwars.document_signed": "Signed",
+  "tooltip.silentwars.document_draft": "Draft",
+
+  "message.silentwars.document_saved": "Document saved",
+  "message.silentwars.document_signed": "Document signed",
+  "message.silentwars.document_stamp_missing": "The selected stamp is unavailable"
 }

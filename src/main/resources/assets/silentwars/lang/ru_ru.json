@@ -63,5 +63,25 @@
   "message.silentwars.seal_invalid": "Пломба не зарегистрирована",
   "message.silentwars.seal_already_used": "Пломба с таким номером уже использована",
   "button.silentwars.envelope_open": "Вскрыть",
-  "button.silentwars.envelope_reopen": "Открыть"
+  "button.silentwars.envelope_reopen": "Открыть",
+  "menu.silentwars.document": "Документ",
+
+  "label.silentwars.document_title": "Название документа",
+  "label.silentwars.document_text": "Введите текст документа...",
+  "label.silentwars.document_unsigned": "Не подписан",
+  "label.silentwars.document_signed_by": "Подписал:",
+  "label.silentwars.document_sign_warning": "Подпись блокирует документ.",
+
+  "button.silentwars.document_save": "Сохранить",
+  "button.silentwars.document_sign": "Подписать",
+  "button.silentwars.document_no_stamp": "Без печати",
+  "button.silentwars.document_stamp": "Штамп %s/%s",
+
+  "tooltip.silentwars.document_author": "Автор: %s",
+  "tooltip.silentwars.document_signed": "Подписан",
+  "tooltip.silentwars.document_draft": "Черновик",
+
+  "message.silentwars.document_saved": "Документ сохранён",
+  "message.silentwars.document_signed": "Документ подписан",
+  "message.silentwars.document_stamp_missing": "Выбранный штамп недоступен"
 }
