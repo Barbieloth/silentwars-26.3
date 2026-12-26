@@ -10,7 +10,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
 import me.barbieloth.silentwars.document.StampPattern;
-
+import me.barbieloth.silentwars.document.EnvelopeImprintGeometry;
 public class ModComponents {
     public static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, SilentWars.MODID);
@@ -54,5 +54,29 @@ public class ModComponents {
                                             StampPattern.ENCODED_LENGTH
                                     )
                             )
+            );
+    public static final DeferredHolder<
+            DataComponentType<?>, DataComponentType<String>> ENVELOPE_IMPRINT =
+            COMPONENTS.registerComponentType(
+                    "envelope_imprint",
+                    b -> b.persistent(Codec.STRING)
+                            .networkSynchronized(
+                                    ByteBufCodecs.stringUtf8(
+                                            StampPattern.ENCODED_LENGTH
+                                    )
+                            )
+            );
+
+    public static final DeferredHolder<
+            DataComponentType<?>, DataComponentType<Integer>> ENVELOPE_IMPRINT_X =
+            COMPONENTS.registerComponentType(
+                    "envelope_imprint_x",
+                    b -> b.persistent(
+                                    Codec.intRange(
+                                            EnvelopeImprintGeometry.MIN_X,
+                                            EnvelopeImprintGeometry.MAX_X
+                                    )
+                            )
+                            .networkSynchronized(ByteBufCodecs.VAR_INT)
             );
 }

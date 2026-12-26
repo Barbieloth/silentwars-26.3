@@ -13,7 +13,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-
+import me.barbieloth.silentwars.document.StampPattern;
+import me.barbieloth.silentwars.tooltip.StampTooltip;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import java.util.Optional;
 import java.util.UUID;
 
 public class EnvelopeItem extends Item {
@@ -70,10 +73,59 @@ public class EnvelopeItem extends Item {
                     ModComponents.ENVELOPE_STATE.get(),
                     data.state().id()
             );
-
+            stack.set(
+                    ModComponents.ENVELOPE_IMPRINT.get(),
+                    data.imprint()
+            );
             EnvelopeMenu.open(serverPlayer);
         }
 
         return InteractionResult.SUCCESS;
+    }
+    @Override
+    public Optional<TooltipComponent> getTooltipImage(
+            ItemStack stack
+    ) {
+
+        String imprint = stack.getOrDefault(
+                ModComponents.ENVELOPE_IMPRINT.get(),
+                StampPattern.EMPTY
+        );
+
+        if (!StampPattern.isValid(imprint)
+                || StampPattern.isEmpty(imprint)) {
+
+            return Optional.empty();
+        }
+
+        return Optional.of(new StampTooltip(imprint));
+    }
+    public static void syncEnvelope(
+            ItemStack stack,
+            EnvelopeData data
+    ) {
+
+        stack.set(
+                ModComponents.ENVELOPE_STATE.get(),
+                data.state().id()
+        );
+
+        if (data.hasImprint()) {
+
+            stack.set(
+                    ModComponents.ENVELOPE_IMPRINT.get(),
+                    data.imprint()
+            );
+
+            stack.set(
+                    ModComponents.ENVELOPE_IMPRINT_X.get(),
+                    data.imprintX()
+            );
+
+        } else {
+
+            stack.remove(ModComponents.ENVELOPE_IMPRINT.get());
+            stack.remove(ModComponents.ENVELOPE_IMPRINT_X.get());
+        }
     }
 }

@@ -14,7 +14,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
-
+import me.barbieloth.silentwars.tooltip.StampTooltip;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 public class StampItem extends Item {
@@ -51,6 +53,20 @@ public class StampItem extends Item {
         }
 
         if (player instanceof ServerPlayer serverPlayer) {
+
+            ItemStack stack = player.getItemInHand(hand);
+
+            if (hasPattern(stack)) {
+
+                player.sendOverlayMessage(
+                        Component.translatable(
+                                "message.silentwars.stamp_locked"
+                        )
+                );
+
+                return InteractionResult.SUCCESS;
+            }
+
             StampEditorMenu.open(serverPlayer);
         }
 
@@ -72,6 +88,27 @@ public class StampItem extends Item {
                                 ? "tooltip.silentwars.stamp_ready"
                                 : "tooltip.silentwars.stamp_empty"
                 )
+        );
+        if (hasPattern(stack)) {
+
+            tooltip.accept(
+                    Component.translatable(
+                            "tooltip.silentwars.stamp_locked"
+                    )
+            );
+        }
+    }
+    @Override
+    public Optional<TooltipComponent> getTooltipImage(
+            ItemStack stack
+    ) {
+
+        if (!hasPattern(stack)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(
+                new StampTooltip(getPattern(stack))
         );
     }
 }

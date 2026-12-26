@@ -16,12 +16,16 @@ import me.barbieloth.silentwars.client.screen.EnvelopeScreen;
 import me.barbieloth.silentwars.registry.ModMenus;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import me.barbieloth.silentwars.client.screen.StampEditorScreen;
+import me.barbieloth.silentwars.tooltip.StampTooltip;
+import me.barbieloth.silentwars.client.tooltip.ClientStampTooltip;
+import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 
 @Mod(value = SilentWars.MODID, dist = Dist.CLIENT)
 public class SilentWarsClient {
     public SilentWarsClient(IEventBus modBus) {
         modBus.addListener(SilentWarsClient::registerRenderers);
         modBus.addListener(SilentWarsClient::registerScreens);
+        modBus.addListener(SilentWarsClient::registerTooltips);
         NeoForge.EVENT_BUS.addListener(SilentWarsClient::onScroll);
     }
 
@@ -57,6 +61,14 @@ public class SilentWarsClient {
         event.register(
                 ModMenus.STAMP_EDITOR_MENU.get(),
                 StampEditorScreen::new
+        );
+    }
+    private static void registerTooltips(
+            RegisterClientTooltipComponentFactoriesEvent event
+    ) {
+        event.register(
+                StampTooltip.class,
+                ClientStampTooltip::new
         );
     }
 }

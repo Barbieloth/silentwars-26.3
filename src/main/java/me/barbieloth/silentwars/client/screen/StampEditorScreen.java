@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -143,14 +143,17 @@ public class StampEditorScreen
             return false;
         }
 
-        if (button != 0 && button != 1) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT
+                && button != InputConstants.MOUSE_BUTTON_RIGHT) {
+
             return false;
         }
 
         int x = (int) relativeX / CELL_SIZE;
         int y = (int) relativeY / CELL_SIZE;
 
-        pixels[y * StampPattern.SIZE + x] = button == 0;
+        pixels[y * StampPattern.SIZE + x] =
+                button == InputConstants.MOUSE_BUTTON_LEFT;
 
         updateSaveButton();
 

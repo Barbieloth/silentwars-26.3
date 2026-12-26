@@ -55,7 +55,8 @@ public class StampEditorMenu extends AbstractContainerMenu {
 
         ItemStack stack = inventory.getItem(slot);
 
-        if (!(stack.getItem() instanceof StampItem)) {
+        if (!(stack.getItem() instanceof StampItem)
+                || StampItem.hasPattern(stack)) {
             return;
         }
 
@@ -113,6 +114,7 @@ public class StampEditorMenu extends AbstractContainerMenu {
 
         if (!stillValid(player)
                 || stamp == null
+                || StampItem.hasPattern(stamp)
                 || !StampPattern.isValid(pattern)
                 || StampPattern.isEmpty(pattern)) {
 

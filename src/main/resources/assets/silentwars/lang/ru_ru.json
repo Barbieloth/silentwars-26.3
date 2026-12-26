@@ -31,5 +31,8 @@
   "button.silentwars.stamp_save": "Сохранить",
   "tooltip.silentwars.stamp_empty": "Рисунок не вырезан",
   "tooltip.silentwars.stamp_ready": "Штамп готов к использованию",
-  "message.silentwars.stamp_saved": "Рисунок штампа сохранён"
+  "message.silentwars.stamp_saved": "Рисунок штампа сохранён",
+  "message.silentwars.stamp_locked": "Этот штамп уже вырезан",
+  "tooltip.silentwars.stamp_locked": "Рисунок неизменяем",
+  "gui.silentwars.imprint": "Печать"
 }

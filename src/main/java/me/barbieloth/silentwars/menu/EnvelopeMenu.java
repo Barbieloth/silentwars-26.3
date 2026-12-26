@@ -19,15 +19,19 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-
+import me.barbieloth.silentwars.document.StampPattern;
+import me.barbieloth.silentwars.items.StampItem;
 import java.util.List;
 import java.util.UUID;
+import me.barbieloth.silentwars.document.EnvelopeImprintGeometry;
+import me.barbieloth.silentwars.document.StampPattern;
+import me.barbieloth.silentwars.items.StampItem;
 
 public class EnvelopeMenu extends AbstractContainerMenu {
 
     public static final int BUTTON_CLOSE = 0;
     public static final int BUTTON_OPEN = 1;
-
+    public static final int BUTTON_STAMP = 2;
     private final SimpleContainer documents;
 
     private final Inventory inventory;
@@ -300,7 +304,9 @@ public class EnvelopeMenu extends AbstractContainerMenu {
                         documents.getItem(0),
                         documents.getItem(1),
                         documents.getItem(2)
-                )
+                ),
+                currentData.imprint(),
+                currentData.imprintX()
         );
 
         if (storage.replace(envelopeId, currentData, updated)) {
@@ -365,13 +371,23 @@ public class EnvelopeMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public boolean clickMenuButton(Player player, int buttonId) {
+    public boolean clickMenuButton(
+            Player player,
+            int buttonId
+    ) {
 
         if (!(player instanceof ServerPlayer serverPlayer)
                 || storage == null
-                || !stillValid(player)
-                || !getCarried().isEmpty()) {
+                || !stillValid(player)) {
 
+            return false;
+        }
+
+        if (buttonId == BUTTON_STAMP) {
+            return applyStamp();
+        }
+
+        if (!getCarried().isEmpty()) {
             return false;
         }
 
@@ -393,7 +409,11 @@ public class EnvelopeMenu extends AbstractContainerMenu {
             return false;
         }
 
-        if (!storage.replace(envelopeId, currentData, updated)) {
+        if (!storage.replace(
+                envelopeId,
+                currentData,
+                updated
+        )) {
             return false;
         }
 
@@ -405,11 +425,90 @@ public class EnvelopeMenu extends AbstractContainerMenu {
                 ModComponents.ENVELOPE_STATE.get(),
                 updated.state().id()
         );
+        EnvelopeItem.syncEnvelope(envelope, updated);
+        envelope.set(
+                ModComponents.ENVELOPE_IMPRINT.get(),
+                updated.imprint()
+        );
 
         inventory.setChanged();
 
         serverPlayer.closeContainer();
+
         EnvelopeMenu.open(serverPlayer);
+
+        return true;
+    }
+    public String getImprint() {
+
+        return inventory.getItem(lockedSlot).getOrDefault(
+                ModComponents.ENVELOPE_IMPRINT.get(),
+                StampPattern.EMPTY
+        );
+    }
+
+    public int getImprintX() {
+
+        return inventory.getItem(lockedSlot).getOrDefault(
+                ModComponents.ENVELOPE_IMPRINT_X.get(),
+                EnvelopeImprintGeometry.DEFAULT_X
+        );
+    }
+
+    public boolean hasImprint() {
+
+        String pattern = getImprint();
+
+        return StampPattern.isValid(pattern)
+                && !StampPattern.isEmpty(pattern);
+    }
+
+    public boolean canApplyStamp() {
+
+        ItemStack stamp = getCarried();
+
+        return state == EnvelopeState.CLOSED
+                && !hasImprint()
+                && stamp.getItem() instanceof StampItem
+                && StampItem.hasPattern(stamp);
+    }
+    public boolean applyStamp(
+            ServerPlayer player,
+            int x,
+            int y
+    ) {
+
+        if (storage == null
+                || currentData == null
+                || !stillValid(player)
+                || currentData.hasImprint()
+                || !canApplyStamp()
+                || !EnvelopeImprintGeometry.canPlace(x, y)) {
+
+            return false;
+        }
+
+        String pattern = StampItem.getPattern(getCarried());
+
+        EnvelopeData updated = currentData.withImprint(
+                pattern,
+                x
+        );
+
+        if (!storage.replace(envelopeId, currentData, updated)) {
+            return false;
+        }
+
+        currentData = updated;
+
+        EnvelopeItem.syncEnvelope(
+                inventory.getItem(lockedSlot),
+                updated
+        );
+
+        inventory.setChanged();
+
+        broadcastChanges();
 
         return true;
     }

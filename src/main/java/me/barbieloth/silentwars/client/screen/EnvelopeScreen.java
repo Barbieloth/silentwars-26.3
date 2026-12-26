@@ -12,10 +12,21 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import com.mojang.blaze3d.platform.InputConstants;
+import me.barbieloth.silentwars.client.renderer.StampPatternRenderer;
+import net.minecraft.client.input.MouseButtonEvent;
+import com.mojang.blaze3d.platform.InputConstants;
 
+import me.barbieloth.silentwars.document.EnvelopeImprintGeometry;
+import me.barbieloth.silentwars.items.StampItem;
+import me.barbieloth.silentwars.network.ApplyStampPayload;
+
+import net.minecraft.client.input.MouseButtonEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 public class EnvelopeScreen
         extends AbstractContainerScreen<EnvelopeMenu> {
-
+    private static final int IMPRINT_COLOR = 0xFF963A35;
+    private static final int PREVIEW_COLOR = 0x88963A35;
     private static final Identifier OPEN_TEXTURE =
             Identifier.fromNamespaceAndPath(
                     SilentWars.MODID,
@@ -83,10 +94,10 @@ public class EnvelopeScreen
                                     button -> sendButton(EnvelopeMenu.BUTTON_OPEN)
                             )
                             .bounds(
-                                    leftPos + 28,
-                                    topPos + 103,
-                                    120,
-                                    20
+                                    leftPos + 100,
+                                    topPos + 123,
+                                    68,
+                                    16
                             )
                             .build()
             );
@@ -157,6 +168,8 @@ public class EnvelopeScreen
         );
 
         drawPlayerInventory(graphics);
+
+        drawImprint(graphics, mouseX, mouseY);
     }
 
     private void drawPlayerInventory(
@@ -210,6 +223,81 @@ public class EnvelopeScreen
                 px + 16,
                 py + 16,
                 locked ? 0xFF9C6651 : 0xFFB4A570
+        );
+    }
+    @Override
+    public boolean mouseClicked(
+            MouseButtonEvent event,
+            boolean doubleClick
+    ) {
+
+        int x = (int) Math.floor(event.x() - leftPos);
+        int y = (int) Math.floor(event.y() - topPos);
+
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT
+                && menu.canApplyStamp()
+                && EnvelopeImprintGeometry.canPlace(x, y)) {
+
+            ClientPacketDistributor.sendToServer(
+                    new ApplyStampPayload(
+                            menu.containerId,
+                            x,
+                            y
+                    )
+            );
+
+            return true;
+        }
+
+        return super.mouseClicked(event, doubleClick);
+    }
+    @Override
+    protected void extractLabels(
+            GuiGraphicsExtractor graphics,
+            int mouseX,
+            int mouseY
+    ) {
+    }
+    private void drawImprint(
+            GuiGraphicsExtractor graphics,
+            int mouseX,
+            int mouseY
+    ) {
+
+        if (menu.hasImprint()) {
+
+            EnvelopeImprintRenderer.draw(
+                    graphics,
+                    menu.getImprint(),
+                    leftPos,
+                    topPos,
+                    menu.getImprintX(),
+                    menu.getState() == EnvelopeState.OPENED,
+                    IMPRINT_COLOR
+            );
+
+            return;
+        }
+
+        if (!menu.canApplyStamp()) {
+            return;
+        }
+
+        int x = mouseX - leftPos;
+        int y = mouseY - topPos;
+
+        if (!EnvelopeImprintGeometry.canPlace(x, y)) {
+            return;
+        }
+
+        EnvelopeImprintRenderer.draw(
+                graphics,
+                StampItem.getPattern(menu.getCarried()),
+                leftPos,
+                topPos,
+                x,
+                false,
+                PREVIEW_COLOR
         );
     }
 }

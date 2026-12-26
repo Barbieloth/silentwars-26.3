@@ -31,5 +31,8 @@
   "button.silentwars.stamp_save": "Save",
   "tooltip.silentwars.stamp_empty": "Pattern not carved",
   "tooltip.silentwars.stamp_ready": "Stamp is ready to use",
-  "message.silentwars.stamp_saved": "Stamp pattern saved"
+  "message.silentwars.stamp_saved": "Stamp pattern saved",
+  "message.silentwars.stamp_locked": "This stamp is already carved",
+  "tooltip.silentwars.stamp_locked": "Pattern is permanent",
+  "gui.silentwars.imprint": "Stamp"
 }
