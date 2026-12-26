@@ -24,7 +24,6 @@
   "menu.silentwars.envelope_sealed": "Sealed envelope",
   "menu.silentwars.envelope_opened": "Opened envelope",
   "button.silentwars.envelope_close": "Close envelope",
-  "button.silentwars.envelope_open": "Open envelope",
   "item.silentwars.stamp": "Stamp",
   "menu.silentwars.stamp_editor": "Stamp Editor",
   "button.silentwars.stamp_clear": "Clear",
@@ -57,5 +56,12 @@
   "message.silentwars.seal_pack_empty": "The seal pack is empty",
   "message.silentwars.inventory_full": "Inventory is full",
   "message.silentwars.seal_received": "Seal received: %s",
-  "message.silentwars.seal_pack_registered": "Seal pack registered"
+  "message.silentwars.seal_pack_registered": "Seal pack registered",
+  "tooltip.silentwars.envelope_seal_intact": "Seal intact",
+  "tooltip.silentwars.envelope_seal_broken": "Seal broken",
+
+  "message.silentwars.seal_invalid": "This seal is not registered",
+  "message.silentwars.seal_already_used": "This seal number has already been used",
+  "button.silentwars.envelope_open": "Break seal",
+  "button.silentwars.envelope_reopen": "Open"
 }

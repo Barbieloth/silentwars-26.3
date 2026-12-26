@@ -12,6 +12,8 @@ import net.minecraft.core.UUIDUtil;
 import me.barbieloth.silentwars.document.StampPattern;
 import me.barbieloth.silentwars.document.EnvelopeImprintGeometry;
 import me.barbieloth.silentwars.document.SealBatch;
+import me.barbieloth.silentwars.document.EnvelopeSeal;
+
 public class ModComponents {
     public static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, SilentWars.MODID);
@@ -118,5 +120,14 @@ public class ModComponents {
                                     Codec.intRange(0, SealBatch.CAPACITY)
                             )
                             .networkSynchronized(ByteBufCodecs.VAR_INT)
+            );
+    public static final DeferredHolder<
+            DataComponentType<?>, DataComponentType<EnvelopeSeal>> ENVELOPE_SEAL =
+            COMPONENTS.registerComponentType(
+                    "envelope_seal",
+                    b -> b.persistent(EnvelopeSeal.CODEC)
+                            .networkSynchronized(
+                                    EnvelopeSeal.STREAM_CODEC
+                            )
             );
 }

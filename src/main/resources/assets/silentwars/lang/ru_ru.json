@@ -24,7 +24,6 @@
   "menu.silentwars.envelope_sealed": "Опечатанный конверт",
   "menu.silentwars.envelope_opened": "Вскрытый конверт",
   "button.silentwars.envelope_close": "Закрыть конверт",
-  "button.silentwars.envelope_open": "Вскрыть конверт",
   "item.silentwars.stamp": "Штамп",
   "menu.silentwars.stamp_editor": "Редактор штампа",
   "button.silentwars.stamp_clear": "Очистить",
@@ -57,5 +56,12 @@
   "message.silentwars.seal_pack_empty": "Пачка пломб пуста",
   "message.silentwars.inventory_full": "Инвентарь заполнен",
   "message.silentwars.seal_received": "Получена пломба № %s",
-  "message.silentwars.seal_pack_registered": "Пачка пломб зарегистрирована"
+  "message.silentwars.seal_pack_registered": "Пачка пломб зарегистрирована",
+  "tooltip.silentwars.envelope_seal_intact": "Пломба не повреждена",
+  "tooltip.silentwars.envelope_seal_broken": "Пломба повреждена",
+
+  "message.silentwars.seal_invalid": "Пломба не зарегистрирована",
+  "message.silentwars.seal_already_used": "Пломба с таким номером уже использована",
+  "button.silentwars.envelope_open": "Вскрыть",
+  "button.silentwars.envelope_reopen": "Открыть"
 }

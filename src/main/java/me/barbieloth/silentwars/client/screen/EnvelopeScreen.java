@@ -20,7 +20,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import me.barbieloth.silentwars.document.EnvelopeImprintGeometry;
 import me.barbieloth.silentwars.items.StampItem;
 import me.barbieloth.silentwars.network.ApplyStampPayload;
+import me.barbieloth.silentwars.document.EnvelopeSeal;
+import me.barbieloth.silentwars.document.EnvelopeSealGeometry;
+import me.barbieloth.silentwars.items.SealItem;
+import me.barbieloth.silentwars.network.ApplySealPayload;
 
+import java.util.List;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 public class EnvelopeScreen
@@ -40,7 +45,7 @@ public class EnvelopeScreen
             );
 
     private Button closeButton;
-
+    private Button openButton;
     public EnvelopeScreen(
             EnvelopeMenu menu,
             Inventory inventory,
@@ -61,7 +66,7 @@ public class EnvelopeScreen
         super.init();
 
         closeButton = null;
-
+        openButton = null;
         if (menu.getState() == EnvelopeState.EMPTY) {
 
             closeButton = addRenderableWidget(
@@ -86,12 +91,12 @@ public class EnvelopeScreen
         if (menu.getState() == EnvelopeState.CLOSED
                 || menu.getState() == EnvelopeState.SEALED) {
 
-            addRenderableWidget(
+            openButton = addRenderableWidget(
                     Button.builder(
-                                    Component.translatable(
-                                            "button.silentwars.envelope_open"
-                                    ),
-                                    button -> sendButton(EnvelopeMenu.BUTTON_OPEN)
+                                    getOpenButtonText(),
+                                    button -> sendButton(
+                                            EnvelopeMenu.BUTTON_OPEN
+                                    )
                             )
                             .bounds(
                                     leftPos + 100,
@@ -101,6 +106,8 @@ public class EnvelopeScreen
                             )
                             .build()
             );
+
+            updateOpenButton();
         }
     }
 
@@ -134,6 +141,8 @@ public class EnvelopeScreen
         super.containerTick();
 
         updateCloseButton();
+
+        updateOpenButton();
     }
 
     @Override
@@ -170,6 +179,10 @@ public class EnvelopeScreen
         drawPlayerInventory(graphics);
 
         drawImprint(graphics, mouseX, mouseY);
+
+        drawSeal(graphics, mouseX, mouseY);
+
+        drawSealTooltip(graphics, mouseX, mouseY);
     }
 
     private void drawPlayerInventory(
@@ -231,22 +244,42 @@ public class EnvelopeScreen
             boolean doubleClick
     ) {
 
-        int x = (int) Math.floor(event.x() - leftPos);
-        int y = (int) Math.floor(event.y() - topPos);
+        int x = (int) Math.floor(
+                event.x() - leftPos
+        );
 
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT
-                && menu.canApplyStamp()
-                && EnvelopeImprintGeometry.canPlace(x, y)) {
+        int y = (int) Math.floor(
+                event.y() - topPos
+        );
 
-            ClientPacketDistributor.sendToServer(
-                    new ApplyStampPayload(
-                            menu.containerId,
-                            x,
-                            y
-                    )
-            );
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 
-            return true;
+            if (menu.canApplyStamp()
+                    && EnvelopeImprintGeometry.canPlace(x, y)) {
+
+                ClientPacketDistributor.sendToServer(
+                        new ApplyStampPayload(
+                                menu.containerId,
+                                x,
+                                y
+                        )
+                );
+
+                return true;
+            }
+
+            if (menu.canPlaceSeal(x, y)) {
+
+                ClientPacketDistributor.sendToServer(
+                        new ApplySealPayload(
+                                menu.containerId,
+                                x,
+                                y
+                        )
+                );
+
+                return true;
+            }
         }
 
         return super.mouseClicked(event, doubleClick);
@@ -299,5 +332,130 @@ public class EnvelopeScreen
                 false,
                 PREVIEW_COLOR
         );
+    }
+    private void drawSeal(
+            GuiGraphicsExtractor graphics,
+            int mouseX,
+            int mouseY
+    ) {
+
+        EnvelopeSeal seal = menu.getSeal();
+
+        if (seal != null) {
+
+            EnvelopeSealRenderer.draw(
+                    graphics,
+                    font,
+                    seal,
+                    leftPos,
+                    topPos,
+                    menu.getState() == EnvelopeState.OPENED,
+                    false
+            );
+
+            return;
+        }
+
+        int x = mouseX - leftPos;
+        int y = mouseY - topPos;
+
+        if (!menu.canPlaceSeal(x, y)) {
+            return;
+        }
+
+        var stack = menu.getCarried();
+
+        EnvelopeSeal preview = new EnvelopeSeal(
+                SealItem.getBatchId(stack),
+                SealItem.getSealName(stack),
+                SealItem.getSealNumber(stack),
+                x
+        );
+
+        EnvelopeSealRenderer.draw(
+                graphics,
+                font,
+                preview,
+                leftPos,
+                topPos,
+                false,
+                true
+        );
+    }
+    private void drawSealTooltip(
+            GuiGraphicsExtractor graphics,
+            int mouseX,
+            int mouseY
+    ) {
+
+        EnvelopeSeal seal = menu.getSeal();
+
+        if (seal == null || !menu.getCarried().isEmpty()) {
+            return;
+        }
+
+        int x = mouseX - leftPos;
+        int y = mouseY - topPos;
+
+        if (!EnvelopeSealGeometry.contains(
+                seal.x(),
+                x,
+                y
+        )) {
+
+            return;
+        }
+
+        boolean opened =
+                menu.getState() == EnvelopeState.OPENED;
+
+        if (opened
+                && !EnvelopeImprintGeometry.isFrontPixel(x, y)) {
+
+            return;
+        }
+
+        graphics.setComponentTooltipForNextFrame(
+                font,
+                List.of(
+                        Component.literal(seal.name()),
+
+                        Component.translatable(
+                                "tooltip.silentwars.seal_number",
+                                SealItem.formatNumber(seal.number())
+                        ),
+
+                        Component.translatable(
+                                opened
+                                        ? "tooltip.silentwars.envelope_seal_broken"
+                                        : "tooltip.silentwars.envelope_seal_intact"
+                        )
+                ),
+                mouseX,
+                mouseY
+        );
+    }
+    private Component getOpenButtonText() {
+
+        return Component.translatable(
+                menu.hasImprint()
+                        || menu.hasSeal()
+                        || menu.getState() == EnvelopeState.SEALED
+                        ? "button.silentwars.envelope_open"
+                        : "button.silentwars.envelope_reopen"
+        );
+    }
+
+    private void updateOpenButton() {
+
+        if (openButton != null) {
+
+            openButton.setMessage(
+                    getOpenButtonText()
+            );
+
+            openButton.active =
+                    menu.getCarried().isEmpty();
+        }
     }
 }

@@ -26,6 +26,11 @@ import java.util.UUID;
 import me.barbieloth.silentwars.document.EnvelopeImprintGeometry;
 import me.barbieloth.silentwars.document.StampPattern;
 import me.barbieloth.silentwars.items.StampItem;
+import me.barbieloth.silentwars.document.EnvelopeSeal;
+import me.barbieloth.silentwars.document.EnvelopeSealGeometry;
+import me.barbieloth.silentwars.document.SealStorage;
+import me.barbieloth.silentwars.document.SealBatch;
+import me.barbieloth.silentwars.items.SealItem;
 
 public class EnvelopeMenu extends AbstractContainerMenu {
 
@@ -305,7 +310,8 @@ public class EnvelopeMenu extends AbstractContainerMenu {
                         documents.getItem(2)
                 ),
                 currentData.imprint(),
-                currentData.imprintX()
+                currentData.imprintX(),
+                currentData.seal()
         );
 
         if (storage.replace(envelopeId, currentData, updated)) {
@@ -487,6 +493,134 @@ public class EnvelopeMenu extends AbstractContainerMenu {
         inventory.setChanged();
 
         broadcastChanges();
+
+        return true;
+    }
+    public EnvelopeSeal getSeal() {
+
+        return inventory.getItem(lockedSlot).get(
+                ModComponents.ENVELOPE_SEAL.get()
+        );
+    }
+
+    public boolean hasSeal() {
+        return getSeal() != null;
+    }
+
+    public boolean canApplySeal() {
+
+        ItemStack stack = getCarried();
+
+        return state == EnvelopeState.CLOSED
+                && hasImprint()
+                && !hasSeal()
+                && stack.getItem() instanceof SealItem
+                && SealItem.hasData(stack)
+                && SealBatch.isValidName(
+                SealItem.getSealName(stack)
+        );
+    }
+
+    public boolean canPlaceSeal(int x, int y) {
+
+        return canApplySeal()
+                && EnvelopeSealGeometry.canPlace(
+                x,
+                y,
+                getImprintX()
+        );
+    }
+
+    public boolean applySeal(
+            ServerPlayer player,
+            int x,
+            int y
+    ) {
+
+        if (storage == null
+                || currentData == null
+                || !stillValid(player)
+                || !currentData.hasImprint()
+                || currentData.hasSeal()
+                || !canPlaceSeal(x, y)) {
+
+            return false;
+        }
+
+        ItemStack sealStack = getCarried();
+
+        UUID batchId = SealItem.getBatchId(sealStack);
+
+        String name = SealItem.getSealName(sealStack);
+
+        int number = SealItem.getSealNumber(sealStack);
+
+        SealStorage sealStorage = SealStorage.get(
+                player.level().getServer()
+        );
+
+        if (!sealStorage.isIssued(
+                batchId,
+                name,
+                number
+        )) {
+
+            player.sendOverlayMessage(
+                    Component.translatable(
+                            "message.silentwars.seal_invalid"
+                    )
+            );
+
+            return false;
+        }
+
+        if (storage.isSealUsed(number)) {
+
+            player.sendOverlayMessage(
+                    Component.translatable(
+                            "message.silentwars.seal_already_used"
+                    )
+            );
+
+            return false;
+        }
+
+        EnvelopeSeal seal = new EnvelopeSeal(
+                batchId,
+                name,
+                number,
+                x
+        );
+
+        EnvelopeData updated = currentData.withSeal(seal);
+
+        if (!storage.replace(
+                envelopeId,
+                currentData,
+                updated
+        )) {
+
+            return false;
+        }
+
+        currentData = updated;
+
+        sealStack.shrink(1);
+
+        if (sealStack.isEmpty()) {
+            setCarried(ItemStack.EMPTY);
+        }
+
+        EnvelopeItem.syncEnvelope(
+                inventory.getItem(lockedSlot),
+                updated
+        );
+
+        inventory.setChanged();
+
+        player.closeContainer();
+
+        EnvelopeMenu.open(player);
 
         return true;
     }

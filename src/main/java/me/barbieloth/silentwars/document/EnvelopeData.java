@@ -2,16 +2,19 @@ package me.barbieloth.silentwars.document;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public record EnvelopeData(
         EnvelopeState state,
         List<ItemStack> documents,
         String imprint,
-        int imprintX
+        int imprintX,
+        Optional<EnvelopeSeal> seal
 ) {
 
     public static final int SLOT_COUNT = 3;
@@ -42,7 +45,11 @@ public record EnvelopeData(
                                             "imprint_x",
                                             EnvelopeImprintGeometry.DEFAULT_X
                                     )
-                                    .forGetter(EnvelopeData::imprintX)
+                                    .forGetter(EnvelopeData::imprintX),
+
+                            EnvelopeSeal.CODEC
+                                    .optionalFieldOf("seal")
+                                    .forGetter(EnvelopeData::seal)
 
                     ).apply(instance, EnvelopeData::new)
             );
@@ -61,6 +68,19 @@ public record EnvelopeData(
 
         if (!EnvelopeImprintGeometry.isValidX(imprintX)) {
             throw new IllegalArgumentException("Invalid imprint position");
+        }
+
+        if (seal.isPresent()) {
+
+            if (state != EnvelopeState.SEALED
+                    && state != EnvelopeState.OPENED) {
+
+                throw new IllegalArgumentException("Invalid sealed state");
+            }
+
+            if (StampPattern.isEmpty(imprint)) {
+                throw new IllegalArgumentException("Missing imprint");
+            }
         }
 
         documents = documents.stream()
@@ -86,7 +106,8 @@ public record EnvelopeData(
                         ItemStack.EMPTY
                 ),
                 StampPattern.EMPTY,
-                EnvelopeImprintGeometry.DEFAULT_X
+                EnvelopeImprintGeometry.DEFAULT_X,
+                Optional.empty()
         );
     }
 
@@ -100,7 +121,14 @@ public record EnvelopeData(
         return !StampPattern.isEmpty(imprint);
     }
 
-    public EnvelopeData withImprint(String pattern, int x) {
+    public boolean hasSeal() {
+        return seal.isPresent();
+    }
+
+    public EnvelopeData withImprint(
+            String pattern,
+            int x
+    ) {
 
         if (state != EnvelopeState.CLOSED || hasImprint()) {
             throw new IllegalStateException("Cannot apply imprint");
@@ -117,11 +145,42 @@ public record EnvelopeData(
                 state,
                 documents,
                 pattern,
-                x
+                x,
+                seal
         );
     }
 
-    public EnvelopeData withDocument(int slot, ItemStack stack) {
+    public EnvelopeData withSeal(EnvelopeSeal newSeal) {
+
+        if (state != EnvelopeState.CLOSED
+                || !hasImprint()
+                || hasSeal()) {
+
+            throw new IllegalStateException("Cannot apply seal");
+        }
+
+        if (!EnvelopeSealGeometry.canPlace(
+                newSeal.x(),
+                EnvelopeImprintGeometry.getSeamY(newSeal.x()),
+                imprintX
+        )) {
+
+            throw new IllegalArgumentException("Invalid seal position");
+        }
+
+        return new EnvelopeData(
+                EnvelopeState.SEALED,
+                documents,
+                imprint,
+                imprintX,
+                Optional.of(newSeal)
+        );
+    }
+
+    public EnvelopeData withDocument(
+            int slot,
+            ItemStack stack
+    ) {
 
         if (state == EnvelopeState.CLOSED
                 || state == EnvelopeState.SEALED) {
@@ -130,12 +189,14 @@ public record EnvelopeData(
         }
 
         if (state == EnvelopeState.OPENED && !stack.isEmpty()) {
+
             throw new IllegalStateException(
                     "Opened envelopes only allow extraction"
             );
         }
 
         if (!stack.isEmpty() && stack.getCount() != 1) {
+
             throw new IllegalArgumentException(
                     "Only one document per slot"
             );
@@ -149,7 +210,8 @@ public record EnvelopeData(
                 state,
                 updated,
                 imprint,
-                imprintX
+                imprintX,
+                seal
         );
     }
 
@@ -163,7 +225,8 @@ public record EnvelopeData(
                 EnvelopeState.CLOSED,
                 documents,
                 imprint,
-                imprintX
+                imprintX,
+                seal
         );
     }
 
@@ -175,11 +238,19 @@ public record EnvelopeData(
             throw new IllegalStateException("Cannot open envelope");
         }
 
+        EnvelopeState nextState =
+                state == EnvelopeState.SEALED
+                        || hasImprint()
+                        || hasSeal()
+                        ? EnvelopeState.OPENED
+                        : EnvelopeState.EMPTY;
+
         return new EnvelopeData(
-                EnvelopeState.OPENED,
+                nextState,
                 documents,
                 imprint,
-                imprintX
+                imprintX,
+                seal
         );
     }
 }
