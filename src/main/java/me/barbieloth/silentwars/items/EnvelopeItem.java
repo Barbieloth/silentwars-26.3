@@ -69,14 +69,8 @@ public class EnvelopeItem extends Item {
                 return InteractionResult.SUCCESS;
             }
 
-            stack.set(
-                    ModComponents.ENVELOPE_STATE.get(),
-                    data.state().id()
-            );
-            stack.set(
-                    ModComponents.ENVELOPE_IMPRINT.get(),
-                    data.imprint()
-            );
+            syncEnvelope(stack, data);
+
             EnvelopeMenu.open(serverPlayer);
         }
 

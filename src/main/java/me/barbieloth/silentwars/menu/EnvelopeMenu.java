@@ -31,7 +31,6 @@ public class EnvelopeMenu extends AbstractContainerMenu {
 
     public static final int BUTTON_CLOSE = 0;
     public static final int BUTTON_OPEN = 1;
-    public static final int BUTTON_STAMP = 2;
     private final SimpleContainer documents;
 
     private final Inventory inventory;
@@ -371,23 +370,13 @@ public class EnvelopeMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public boolean clickMenuButton(
-            Player player,
-            int buttonId
-    ) {
+    public boolean clickMenuButton(Player player, int buttonId) {
 
         if (!(player instanceof ServerPlayer serverPlayer)
                 || storage == null
-                || !stillValid(player)) {
+                || !stillValid(player)
+                || !getCarried().isEmpty()) {
 
-            return false;
-        }
-
-        if (buttonId == BUTTON_STAMP) {
-            return applyStamp();
-        }
-
-        if (!getCarried().isEmpty()) {
             return false;
         }
 
@@ -406,14 +395,11 @@ public class EnvelopeMenu extends AbstractContainerMenu {
             updated = currentData.open();
 
         } else {
+
             return false;
         }
 
-        if (!storage.replace(
-                envelopeId,
-                currentData,
-                updated
-        )) {
+        if (!storage.replace(envelopeId, currentData, updated)) {
             return false;
         }
 
@@ -421,15 +407,7 @@ public class EnvelopeMenu extends AbstractContainerMenu {
 
         ItemStack envelope = inventory.getItem(lockedSlot);
 
-        envelope.set(
-                ModComponents.ENVELOPE_STATE.get(),
-                updated.state().id()
-        );
         EnvelopeItem.syncEnvelope(envelope, updated);
-        envelope.set(
-                ModComponents.ENVELOPE_IMPRINT.get(),
-                updated.imprint()
-        );
 
         inventory.setChanged();
 
