@@ -34,5 +34,28 @@
   "message.silentwars.stamp_saved": "Stamp pattern saved",
   "message.silentwars.stamp_locked": "This stamp is already carved",
   "tooltip.silentwars.stamp_locked": "Pattern is permanent",
-  "gui.silentwars.imprint": "Stamp"
+  "gui.silentwars.imprint": "Stamp",
+  "item.silentwars.seal": "Security Seal",
+  "item.silentwars.seal_pack": "Seal Pack",
+
+  "menu.silentwars.seal_pack_editor": "Seal Pack Registration",
+
+  "button.silentwars.seal_pack_register": "Register",
+
+  "label.silentwars.seal_pack_name": "Batch name",
+  "label.silentwars.seal_pack_capacity": "Seals: %s",
+  "label.silentwars.seal_pack_warning": "The name cannot be changed.",
+
+  "tooltip.silentwars.seal_invalid": "Unregistered seal",
+  "tooltip.silentwars.seal_number": "Serial number: %s",
+  "tooltip.silentwars.seal_pack_unnamed": "Right-click to register",
+  "tooltip.silentwars.seal_pack_name": "Batch: %s",
+  "tooltip.silentwars.seal_remaining": "Remaining: %s/%s",
+  "tooltip.silentwars.seal_pack_locked": "Registered permanently",
+
+  "message.silentwars.seal_pack_invalid": "Invalid seal pack",
+  "message.silentwars.seal_pack_empty": "The seal pack is empty",
+  "message.silentwars.inventory_full": "Inventory is full",
+  "message.silentwars.seal_received": "Seal received: %s",
+  "message.silentwars.seal_pack_registered": "Seal pack registered"
 }

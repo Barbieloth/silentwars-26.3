@@ -20,6 +20,7 @@ import me.barbieloth.silentwars.tooltip.StampTooltip;
 import me.barbieloth.silentwars.client.tooltip.ClientStampTooltip;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 
+import me.barbieloth.silentwars.client.screen.SealPackEditorScreen;
 @Mod(value = SilentWars.MODID, dist = Dist.CLIENT)
 public class SilentWarsClient {
     public SilentWarsClient(IEventBus modBus) {
@@ -61,6 +62,10 @@ public class SilentWarsClient {
         event.register(
                 ModMenus.STAMP_EDITOR_MENU.get(),
                 StampEditorScreen::new
+        );
+        event.register(
+                ModMenus.SEAL_PACK_EDITOR_MENU.get(),
+                SealPackEditorScreen::new
         );
     }
     private static void registerTooltips(

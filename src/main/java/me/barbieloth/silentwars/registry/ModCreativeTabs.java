@@ -30,7 +30,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.DOCUMENT.get());
                         output.accept(ModItems.ENVELOPE.get());
                         output.accept(ModItems.STAMP.get());
-
+                        output.accept(ModItems.SEAL_PACK.get());
 
 
 

@@ -11,6 +11,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import me.barbieloth.silentwars.items.EnvelopeItem;
 import me.barbieloth.silentwars.items.StampItem;
+import me.barbieloth.silentwars.items.SealItem;
+import me.barbieloth.silentwars.items.SealPackItem;
 
 public class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SilentWars.MODID);
@@ -36,6 +38,19 @@ public class ModItems {
             event.accept(TRANSCEIVER_MILITARY.get());
         }
     }
+    public static final DeferredItem<SealItem> SEAL =
+            ITEMS.registerItem(
+                    "seal",
+                    SealItem::new,
+                    properties -> properties.stacksTo(1)
+            );
+
+    public static final DeferredItem<SealPackItem> SEAL_PACK =
+            ITEMS.registerItem(
+                    "seal_pack",
+                    SealPackItem::new,
+                    properties -> properties.stacksTo(1)
+            );
     public static final DeferredItem<StampItem> STAMP =
             ITEMS.registerItem(
                     "stamp",

@@ -11,6 +11,7 @@ import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
 import me.barbieloth.silentwars.document.StampPattern;
 import me.barbieloth.silentwars.document.EnvelopeImprintGeometry;
+import me.barbieloth.silentwars.document.SealBatch;
 public class ModComponents {
     public static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, SilentWars.MODID);
@@ -76,6 +77,45 @@ public class ModComponents {
                                             EnvelopeImprintGeometry.MIN_X,
                                             EnvelopeImprintGeometry.MAX_X
                                     )
+                            )
+                            .networkSynchronized(ByteBufCodecs.VAR_INT)
+            );
+    public static final DeferredHolder<
+            DataComponentType<?>, DataComponentType<UUID>> SEAL_BATCH_ID =
+            COMPONENTS.registerComponentType(
+                    "seal_batch_id",
+                    b -> b.persistent(UUIDUtil.STRING_CODEC)
+                            .networkSynchronized(UUIDUtil.STREAM_CODEC)
+            );
+
+    public static final DeferredHolder<
+            DataComponentType<?>, DataComponentType<String>> SEAL_NAME =
+            COMPONENTS.registerComponentType(
+                    "seal_name",
+                    b -> b.persistent(Codec.STRING)
+                            .networkSynchronized(
+                                    ByteBufCodecs.stringUtf8(
+                                            SealBatch.MAX_NAME_LENGTH
+                                    )
+                            )
+            );
+
+    public static final DeferredHolder<
+            DataComponentType<?>, DataComponentType<Integer>> SEAL_NUMBER =
+            COMPONENTS.registerComponentType(
+                    "seal_number",
+                    b -> b.persistent(
+                                    Codec.intRange(1, Integer.MAX_VALUE)
+                            )
+                            .networkSynchronized(ByteBufCodecs.VAR_INT)
+            );
+
+    public static final DeferredHolder<
+            DataComponentType<?>, DataComponentType<Integer>> SEAL_REMAINING =
+            COMPONENTS.registerComponentType(
+                    "seal_remaining",
+                    b -> b.persistent(
+                                    Codec.intRange(0, SealBatch.CAPACITY)
                             )
                             .networkSynchronized(ByteBufCodecs.VAR_INT)
             );

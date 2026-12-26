@@ -34,5 +34,28 @@
   "message.silentwars.stamp_saved": "Рисунок штампа сохранён",
   "message.silentwars.stamp_locked": "Этот штамп уже вырезан",
   "tooltip.silentwars.stamp_locked": "Рисунок неизменяем",
-  "gui.silentwars.imprint": "Печать"
+  "gui.silentwars.imprint": "Печать",
+  "item.silentwars.seal": "Номерная пломба",
+  "item.silentwars.seal_pack": "Пачка пломб",
+
+  "menu.silentwars.seal_pack_editor": "Регистрация пачки пломб",
+
+  "button.silentwars.seal_pack_register": "Зарегистрировать",
+
+  "label.silentwars.seal_pack_name": "Название пачки",
+  "label.silentwars.seal_pack_capacity": "Количество пломб: %s",
+  "label.silentwars.seal_pack_warning": "Название нельзя изменить.",
+
+  "tooltip.silentwars.seal_invalid": "Незарегистрированная пломба",
+  "tooltip.silentwars.seal_number": "Номер: %s",
+  "tooltip.silentwars.seal_pack_unnamed": "ПКМ для регистрации",
+  "tooltip.silentwars.seal_pack_name": "Серия: %s",
+  "tooltip.silentwars.seal_remaining": "Осталось: %s/%s",
+  "tooltip.silentwars.seal_pack_locked": "Название зафиксировано",
+
+  "message.silentwars.seal_pack_invalid": "Недействительная пачка",
+  "message.silentwars.seal_pack_empty": "Пачка пломб пуста",
+  "message.silentwars.inventory_full": "Инвентарь заполнен",
+  "message.silentwars.seal_received": "Получена пломба № %s",
+  "message.silentwars.seal_pack_registered": "Пачка пломб зарегистрирована"
 }

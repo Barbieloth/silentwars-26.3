@@ -13,6 +13,7 @@ import me.barbieloth.silentwars.registry.ModCreativeTabs;
 import me.barbieloth.silentwars.registry.ModMenus;
 import me.barbieloth.silentwars.network.SaveStampPayload;
 import me.barbieloth.silentwars.network.ApplyStampPayload;
+import me.barbieloth.silentwars.network.SaveSealPackPayload;
 
 @Mod(SilentWars.MODID)
 public class SilentWars {
@@ -27,6 +28,7 @@ public class SilentWars {
         modBus.addListener(SaveStampPayload::register);
         modBus.addListener(ChangeFrequencyPayload::register);
         modBus.addListener(ApplyStampPayload::register);
+        modBus.addListener(SaveSealPackPayload::register);
         NeoForge.EVENT_BUS.addListener(me.barbieloth.silentwars.chat.CallsignCommand::register);
         NeoForge.EVENT_BUS.register(ChatHandler.class);
         LOGGER.info("Silent Wars loaded");
