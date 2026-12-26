@@ -1,11 +1,13 @@
 package me.barbieloth.silentwars.chat;
 
+import me.barbieloth.silentwars.items.TransceiverItem;
 import me.barbieloth.silentwars.signal.Signal;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
@@ -22,12 +24,15 @@ public class ChatHandler {
         ServerPlayer sender = event.getPlayer();
         String text = event.getRawText();
         String name = sender.getScoreboardName();
-        int frequency = Signal.heldFrequency(sender);
+
+        ItemStack radio = Signal.heldRadio(sender);
+        int frequency = radio.isEmpty() ? 0 : TransceiverItem.getFrequency(radio);
+        int antenna = radio.isEmpty() ? 0 : TransceiverItem.getAntenna(radio);
 
         for (ServerPlayer listener : sender.level().getServer().getPlayerList().getPlayers()) {
-            if (frequency > 0
-                    && Signal.inRange(sender, listener, Signal.RADIO_RANGE)
-                    && Signal.isTunedTo(listener, frequency)) {
+            int receiver = frequency > 0 ? Signal.receiverAntenna(listener, frequency) : -1;
+
+            if (receiver >= 0 && Signal.inRange(sender, listener, Signal.radioRange(antenna, receiver))) {
                 listener.sendSystemMessage(Component
                         .translatable("chat.silentwars.transceiver", frequency, name, text)
                         .withStyle(ChatFormatting.GREEN));
@@ -35,6 +40,9 @@ public class ChatHandler {
                 listener.sendSystemMessage(Component.translatable("chat.silentwars.local", name, text));
             }
         }
+
+        sender.level().getServer().sendSystemMessage(
+                Component.literal("[chat f=" + frequency + "] " + name + ": " + text));
     }
 
     @SubscribeEvent

@@ -2,6 +2,7 @@ package me.barbieloth.silentwars;
 
 import com.mojang.logging.LogUtils;
 import me.barbieloth.silentwars.chat.ChatHandler;
+import me.barbieloth.silentwars.network.ChangeFrequencyPayload;
 import me.barbieloth.silentwars.registry.ModComponents;
 import me.barbieloth.silentwars.registry.ModItems;
 import net.neoforged.bus.api.IEventBus;
@@ -18,10 +19,8 @@ public class SilentWars {
         ModComponents.COMPONENTS.register(modBus);
         ModItems.ITEMS.register(modBus);
 
-
         modBus.addListener(ModItems::addToCreativeTab);
-        modBus.addListener(me.barbieloth.silentwars.network.ChangeFrequencyPayload::register);
-
+        modBus.addListener(ChangeFrequencyPayload::register);
 
         NeoForge.EVENT_BUS.register(ChatHandler.class);
         LOGGER.info("Silent Wars loaded");

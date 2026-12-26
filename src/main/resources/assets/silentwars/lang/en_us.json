@@ -3,5 +3,6 @@
   "message.silentwars.frequency": "Frequency: %s",
   "chat.silentwars.transceiver": "[Radio %s] %s: %s",
   "chat.silentwars.local": "%s says: %s",
+  "message.silentwars.antenna": "Antenna: %s",
   "message.silentwars.no_private": "Private messages are disabled"
 }

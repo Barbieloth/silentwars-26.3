@@ -3,5 +3,6 @@
   "message.silentwars.frequency": "Частота: %s",
   "chat.silentwars.transceiver": "[Рация %s] %s: %s",
   "chat.silentwars.local": "%s говорит: %s",
+  "message.silentwars.antenna": "Антенна: %s",
   "message.silentwars.no_private": "Личные сообщения отключены"
 }

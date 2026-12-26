@@ -33,6 +33,6 @@ public class SilentWarsClient {
         }
         ClientPacketDistributor.sendToServer(
                 new ChangeFrequencyPayload(event.getScrollDeltaY() > 0 ? 1 : -1));
-        event.setCanceled(true); // keep the hotbar slot
+        event.setCanceled(true);
     }
 }

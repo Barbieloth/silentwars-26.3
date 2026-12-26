@@ -4,11 +4,21 @@
     "models": [
       {
         "type": "minecraft:model",
-        "model": "silentwars:item/transceiver"
+        "model": "silentwars:item/transceiver_body"
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:component",
+        "component": "silentwars:antenna",
+        "cases": [
+          { "when": 1, "model": { "type": "minecraft:model", "model": "silentwars:item/transceiver_antenna_1" } },
+          { "when": 2, "model": { "type": "minecraft:model", "model": "silentwars:item/transceiver_antenna_2" } }
+        ],
+        "fallback": { "type": "minecraft:model", "model": "silentwars:item/transceiver_antenna_0" }
       },
       {
         "type": "minecraft:special",
-        "base": "silentwars:item/transceiver",
+        "base": "silentwars:item/transceiver_body",
         "model": {
           "type": "silentwars:transceiver_screen"
         }
