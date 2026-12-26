@@ -15,7 +15,7 @@ import org.joml.Vector3fc;
 import java.util.function.Consumer;
 
 public class TransceiverScreenRenderer implements SpecialModelRenderer<Integer> {
-    private static final float TEXT_SCALE = 0.014f;
+    private static final float TEXT_SCALE = 0.012f;
 
     @Override
     public Integer extractArgument(ItemStack stack) {
@@ -32,7 +32,7 @@ public class TransceiverScreenRenderer implements SpecialModelRenderer<Integer> 
 
         poseStack.pushPose();
         poseStack.translate(7.18f / 16f, 6.0f / 16f, 7.5f / 16f);
-        poseStack.rotate(Axis.YP.rotationDegrees(90));
+        poseStack.rotate(Axis.YP.rotationDegrees(-90));
         poseStack.scale(TEXT_SCALE, -TEXT_SCALE, TEXT_SCALE);
         collector.submitText(poseStack, x, -4, text, false, Font.DisplayMode.POLYGON_OFFSET,
                 0xF000F0, 0xFF55FF55, 0, 0);
