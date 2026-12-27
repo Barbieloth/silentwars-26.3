@@ -25,6 +25,7 @@ import me.barbieloth.silentwars.client.screen.TowerScreen;
 import me.barbieloth.silentwars.client.renderer.TowerPlatformRenderer;
 import me.barbieloth.silentwars.registry.ModBlockEntities;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import me.barbieloth.silentwars.items.RadioReceiverItem;
 
 @Mod(value = SilentWars.MODID, dist = Dist.CLIENT)
 public class SilentWarsClient {
@@ -52,15 +53,46 @@ public class SilentWarsClient {
         );
     }
 
-    private static void onScroll(InputEvent.MouseScrollingEvent event) {
-        var player = Minecraft.getInstance().player;
-        if (player == null || !player.isShiftKeyDown() || event.getScrollDeltaY() == 0
-                || !(player.getMainHandItem().getItem() instanceof TransceiverItem)) {
+    private static void onScroll(
+            InputEvent.MouseScrollingEvent event
+    ) {
+
+        Minecraft minecraft = Minecraft.getInstance();
+
+        var player = minecraft.player;
+
+        if (player == null
+
+                || minecraft.gui.screen() != null
+
+                || !player.isShiftKeyDown()
+
+                || event.getScrollDeltaY() == 0) {
+
             return;
         }
-        boolean fine = Minecraft.getInstance().options.keySprint.isDown();
+
+        var item = player.getMainHandItem().getItem();
+
+        if (!(item instanceof TransceiverItem)
+
+                && !(item instanceof RadioReceiverItem)) {
+
+            return;
+        }
+
+        boolean fine =
+                minecraft.options.keySprint.isDown();
+
         ClientPacketDistributor.sendToServer(
-                new ChangeFrequencyPayload(event.getScrollDeltaY() > 0 ? 1 : -1, fine));
+                new ChangeFrequencyPayload(
+                        event.getScrollDeltaY() > 0
+                                ? 1
+                                : -1,
+                        fine
+                )
+        );
+
         event.setCanceled(true);
     }
     private static void registerScreens(RegisterMenuScreensEvent event) {

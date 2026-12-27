@@ -127,5 +127,20 @@
   "map.silentwars.offline": "Offline",
   "map.silentwars.unloaded": "Unloaded",
   "map.silentwars.mast_height": "Mast height: %s blocks",
-  "map.silentwars.autonomous": "Autonomous operation"
+  "map.silentwars.autonomous": "Autonomous operation",
+  "item.silentwars.radio_receiver": "FM Radio Receiver",
+  "item.silentwars.broadcast_microphone": "Broadcast Microphone",
+  "status.silentwars.fm_on": "ON",
+  "status.silentwars.fm_off": "OFF",
+  "message.silentwars.fm_receiver": "FM %s MHz | %s",
+  "message.silentwars.microphone_unbound": "Microphone not connected",
+  "message.silentwars.microphone_bound": "Connected to port %s | %s MHz",
+  "message.silentwars.no_broadcast_port": "No active FM broadcasting antenna",
+  "message.silentwars.broadcast_out_of_range": "Microphone is too far from its tower",
+  "message.silentwars.broadcast_unavailable": "Broadcast station unavailable",
+  "message.silentwars.broadcast_sent": "Broadcast sent | Receivers: %s",
+  "tooltip.silentwars.fm_controls": "RMB: Power | Shift + Scroll: Tune",
+  "tooltip.silentwars.broadcast_tower": "Tower: %s, %s, %s",
+  "tooltip.silentwars.broadcast_port": "Broadcast port: %s",
+  "chat.silentwars.broadcast": "[FM %s MHz] %s %s: %s"
 }

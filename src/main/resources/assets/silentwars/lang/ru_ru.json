@@ -127,5 +127,20 @@
   "map.silentwars.offline": "Неактивна",
   "map.silentwars.unloaded": "Не загружена",
   "map.silentwars.mast_height": "Высота мачты: %s блоков",
-  "map.silentwars.autonomous": "Автономная работа"
+  "map.silentwars.autonomous": "Автономная работа",
+  "item.silentwars.radio_receiver": "FM-радиоприёмник",
+  "item.silentwars.broadcast_microphone": "Студийный микрофон",
+  "status.silentwars.fm_on": "ВКЛ",
+  "status.silentwars.fm_off": "ВЫКЛ",
+  "message.silentwars.fm_receiver": "FM %s МГц | %s",
+  "message.silentwars.microphone_unbound": "Микрофон не подключён",
+  "message.silentwars.microphone_bound": "Подключён к порту %s | %s МГц",
+  "message.silentwars.no_broadcast_port": "Нет активной FM-антенны",
+  "message.silentwars.broadcast_out_of_range": "Микрофон слишком далеко от вышки",
+  "message.silentwars.broadcast_unavailable": "Радиостанция недоступна",
+  "message.silentwars.broadcast_sent": "Сообщение передано | Приёмников: %s",
+  "tooltip.silentwars.fm_controls": "ПКМ: питание | Shift + колёсико: частота",
+  "tooltip.silentwars.broadcast_tower": "Вышка: %s, %s, %s",
+  "tooltip.silentwars.broadcast_port": "Порт вещания: %s",
+  "chat.silentwars.broadcast": "[FM %s МГц] %s %s: %s"
 }

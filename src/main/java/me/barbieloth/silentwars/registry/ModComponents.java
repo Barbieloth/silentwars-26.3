@@ -15,6 +15,8 @@ import me.barbieloth.silentwars.document.SealBatch;
 import me.barbieloth.silentwars.document.EnvelopeSeal;
 import me.barbieloth.silentwars.document.DocumentData;
 import me.barbieloth.silentwars.tower.controller.ControllerConfiguration;
+import net.minecraft.core.GlobalPos;
+import me.barbieloth.silentwars.signal.FmBand;
 
 public class ModComponents {
     public static final DeferredRegister.DataComponents COMPONENTS =
@@ -152,6 +154,60 @@ public class ModComponents {
                     b -> b.persistent(EnvelopeSeal.CODEC)
                             .networkSynchronized(
                                     EnvelopeSeal.STREAM_CODEC
+                            )
+            );
+    public static final DeferredHolder<
+            DataComponentType<?>,
+            DataComponentType<Integer>> FM_CHANNEL =
+
+            COMPONENTS.registerComponentType(
+                    "fm_channel",
+                    b -> b.persistent(
+                                    Codec.intRange(
+                                            FmBand.MIN_CHANNEL,
+                                            FmBand.MAX_CHANNEL
+                                    )
+                            )
+                            .networkSynchronized(
+                                    ByteBufCodecs.VAR_INT
+                            )
+            );
+
+    public static final DeferredHolder<
+            DataComponentType<?>,
+            DataComponentType<Boolean>> FM_ENABLED =
+
+            COMPONENTS.registerComponentType(
+                    "fm_enabled",
+                    b -> b.persistent(Codec.BOOL)
+                            .networkSynchronized(
+                                    ByteBufCodecs.BOOL
+                            )
+            );
+
+    public static final DeferredHolder<
+            DataComponentType<?>,
+            DataComponentType<GlobalPos>> BROADCAST_TOWER =
+
+            COMPONENTS.registerComponentType(
+                    "broadcast_tower",
+                    b -> b.persistent(GlobalPos.CODEC)
+                            .networkSynchronized(
+                                    GlobalPos.STREAM_CODEC
+                            )
+            );
+
+    public static final DeferredHolder<
+            DataComponentType<?>,
+            DataComponentType<Integer>> BROADCAST_PORT =
+
+            COMPONENTS.registerComponentType(
+                    "broadcast_port",
+                    b -> b.persistent(
+                                    Codec.intRange(0, 7)
+                            )
+                            .networkSynchronized(
+                                    ByteBufCodecs.VAR_INT
                             )
             );
 }

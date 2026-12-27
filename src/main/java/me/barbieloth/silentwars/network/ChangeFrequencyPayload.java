@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import me.barbieloth.silentwars.items.RadioReceiverItem;
 
 public record ChangeFrequencyPayload(int step, boolean fine) implements CustomPacketPayload {
     public static final Type<ChangeFrequencyPayload> TYPE =
@@ -29,11 +30,49 @@ public record ChangeFrequencyPayload(int step, boolean fine) implements CustomPa
         event.registrar("1").playToServer(TYPE, CODEC, ChangeFrequencyPayload::handle);
     }
 
-    private static void handle(ChangeFrequencyPayload payload, IPayloadContext context) {
-        ItemStack stack = context.player().getMainHandItem();
-        if (stack.getItem() instanceof TransceiverItem radio) {
-            radio.tune(stack, Integer.signum(payload.step()), payload.fine());
-            context.player().sendOverlayMessage(radio.describe(stack));
-        }
+    private static void handle(
+            ChangeFrequencyPayload payload,
+            IPayloadContext context
+    ) {
+
+        context.enqueueWork(() -> {
+
+            ItemStack stack =
+                    context.player().getMainHandItem();
+
+            int direction =
+                    Integer.signum(payload.step());
+
+            if (direction == 0) {
+                return;
+            }
+
+            if (stack.getItem()
+                    instanceof TransceiverItem radio) {
+
+                radio.tune(
+                        stack,
+                        direction,
+                        payload.fine()
+                );
+
+                context.player().sendOverlayMessage(
+                        radio.describe(stack)
+                );
+
+            } else if (stack.getItem()
+                    instanceof RadioReceiverItem receiver) {
+
+                receiver.tune(
+                        stack,
+                        direction,
+                        payload.fine()
+                );
+
+                context.player().sendOverlayMessage(
+                        receiver.describe(stack)
+                );
+            }
+        });
     }
 }

@@ -21,6 +21,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import me.barbieloth.silentwars.items.BroadcastMicrophoneItem;
+import me.barbieloth.silentwars.service.BroadcastService;
 
 public class ChatHandler {
 
@@ -46,7 +48,19 @@ public class ChatHandler {
         var server = sender.level().getServer();
 
         String text = event.getRawText();
+        ItemStack microphone = sender.getMainHandItem();
 
+        if (microphone.getItem()
+                instanceof BroadcastMicrophoneItem) {
+
+            BroadcastService.broadcast(
+                    sender,
+                    microphone,
+                    text
+            );
+
+            return;
+        }
         String name = sender.getScoreboardName();
 
         String callsign =

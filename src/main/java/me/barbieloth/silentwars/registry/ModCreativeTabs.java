@@ -46,7 +46,9 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CONTROLLER_PROFESSIONAL.get());
                         output.accept(ModItems.CONTROLLER_ADVANCED.get());
 
+                        output.accept(ModItems.RADIO_RECEIVER.get());
 
+                        output.accept(ModItems.BROADCAST_MICROPHONE.get());
 
 
 

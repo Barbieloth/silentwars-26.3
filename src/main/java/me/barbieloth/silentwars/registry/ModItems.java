@@ -18,6 +18,8 @@ import me.barbieloth.silentwars.items.AntennaItem;
 import me.barbieloth.silentwars.items.ControllerItem;
 import me.barbieloth.silentwars.tower.antenna.AntennaType;
 import me.barbieloth.silentwars.tower.controller.ControllerTier;
+import me.barbieloth.silentwars.items.RadioReceiverItem;
+import me.barbieloth.silentwars.items.BroadcastMicrophoneItem;
 
 public class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SilentWars.MODID);
@@ -132,5 +134,20 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem(
                     "tower_platform_8",
                     ModBlocks.TOWER_PLATFORM_8
+            );
+    public static final DeferredItem<RadioReceiverItem> RADIO_RECEIVER =
+
+            ITEMS.registerItem(
+                    "radio_receiver",
+                    RadioReceiverItem::new,
+                    properties -> properties.stacksTo(1)
+            );
+
+    public static final DeferredItem<BroadcastMicrophoneItem> BROADCAST_MICROPHONE =
+
+            ITEMS.registerItem(
+                    "broadcast_microphone",
+                    BroadcastMicrophoneItem::new,
+                    properties -> properties.stacksTo(1)
             );
 }
