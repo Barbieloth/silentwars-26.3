@@ -108,10 +108,7 @@ public class RadioTowerBlock extends Block {
                     pos
             );
 
-            int range = (int) (
-                    TowerData.BASE_RANGE
-                            + height * TowerData.RANGE_PER_BLOCK
-            );
+            int range = (int) TowerData.rangeForHeight(height);
 
             player.sendOverlayMessage(
                     Component.translatable(

@@ -65,9 +65,14 @@ public record TowerData(
 
     public double range() {
 
+        return rangeForHeight(mastHeight);
+    }
+
+    public static double rangeForHeight(int height) {
+
         return ServerConfig.value(
                 ServerConfig.TOWER_BASE_RANGE
-        ) + mastHeight * ServerConfig.value(
+        ) + height * ServerConfig.value(
                 ServerConfig.TOWER_RANGE_PER_BLOCK
         );
     }

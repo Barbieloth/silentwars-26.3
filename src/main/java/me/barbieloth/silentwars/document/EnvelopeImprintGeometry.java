@@ -44,7 +44,10 @@ public final class EnvelopeImprintGeometry {
     public static boolean canPlace(int x, int y) {
 
         return isValidX(x)
-                && Math.abs(y - getSeamY(x)) <= SNAP_DISTANCE;
+
+                && Math.abs(
+                (long) y - getSeamY(x)
+        ) <= SNAP_DISTANCE;
     }
 
     public static boolean isFrontPixel(int x, int y) {
