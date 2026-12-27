@@ -13,6 +13,7 @@ import me.barbieloth.silentwars.items.EnvelopeItem;
 import me.barbieloth.silentwars.items.StampItem;
 import me.barbieloth.silentwars.items.SealItem;
 import me.barbieloth.silentwars.items.SealPackItem;
+import net.minecraft.world.item.BlockItem;
 
 public class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SilentWars.MODID);
@@ -56,5 +57,16 @@ public class ModItems {
                     "stamp",
                     StampItem::new,
                     properties -> properties.stacksTo(1)
+            );
+    public static final DeferredItem<BlockItem> RADIO_MAST =
+            ITEMS.registerSimpleBlockItem(
+                    "radio_mast",
+                    ModBlocks.RADIO_MAST
+            );
+
+    public static final DeferredItem<BlockItem> RADIO_ANTENNA =
+            ITEMS.registerSimpleBlockItem(
+                    "radio_antenna",
+                    ModBlocks.RADIO_ANTENNA
             );
 }

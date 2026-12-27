@@ -31,7 +31,8 @@ public class ModCreativeTabs {
                         output.accept(ModItems.ENVELOPE.get());
                         output.accept(ModItems.STAMP.get());
                         output.accept(ModItems.SEAL_PACK.get());
-
+                        output.accept(ModItems.RADIO_MAST.get());
+                        output.accept(ModItems.RADIO_ANTENNA.get());
 
 
 

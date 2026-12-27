@@ -13,7 +13,9 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
-
+import me.barbieloth.silentwars.service.TowerService;
+import me.barbieloth.silentwars.tower.TowerData;
+import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -57,6 +59,9 @@ public class ChatHandler {
         }
 
         for (ServerPlayer listener : server.getPlayerList().getPlayers()) {
+            List<TowerData> towers = onRadio
+                    ? TowerService.getTowers(sender.level())
+                    : List.of();
             double receiverReach = 0;
             if (onRadio) {
                 receiverReach = sos
@@ -66,7 +71,18 @@ public class ChatHandler {
             double quality = receiverReach > 0
                     ? Signal.quality(sender, listener, (senderReach + receiverReach) / 2)
                     : 0;
+            if (onRadio && receiverReach > 0) {
 
+                double relayQuality = TowerService.relayQuality(
+                        sender,
+                        listener,
+                        senderReach,
+                        receiverReach,
+                        towers
+                );
+
+                quality = Math.max(quality, relayQuality);
+            }
             if (quality > 0) {
                 var line = Component.translatable("chat.silentwars.transceiver",
                         Frequency.format(frequency), Signal.bars(quality), onAir,

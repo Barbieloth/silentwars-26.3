@@ -83,5 +83,8 @@
 
   "message.silentwars.document_saved": "Document saved",
   "message.silentwars.document_signed": "Document signed",
-  "message.silentwars.document_stamp_missing": "The selected stamp is unavailable"
+  "message.silentwars.document_stamp_missing": "The selected stamp is unavailable",
+  "block.silentwars.radio_mast": "Radio Mast",
+  "block.silentwars.radio_antenna": "Radio Antenna",
+  "message.silentwars.tower_info": "Mast: %s blocks | Range: %s m"
 }

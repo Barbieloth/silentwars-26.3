@@ -16,6 +16,7 @@ import me.barbieloth.silentwars.network.ApplyStampPayload;
 import me.barbieloth.silentwars.network.SaveSealPackPayload;
 import me.barbieloth.silentwars.network.ApplySealPayload;
 import me.barbieloth.silentwars.network.SaveDocumentPayload;
+import me.barbieloth.silentwars.registry.ModBlocks;
 
 @Mod(SilentWars.MODID)
 public class SilentWars {
@@ -24,6 +25,7 @@ public class SilentWars {
 
     public SilentWars(IEventBus modBus) {
         ModComponents.COMPONENTS.register(modBus);
+        ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         ModMenus.MENUS.register(modBus);
@@ -33,6 +35,7 @@ public class SilentWars {
         modBus.addListener(SaveSealPackPayload::register);
         modBus.addListener(SaveDocumentPayload::register);
         modBus.addListener(ApplySealPayload::register);
+
         NeoForge.EVENT_BUS.addListener(me.barbieloth.silentwars.chat.CallsignCommand::register);
         NeoForge.EVENT_BUS.register(ChatHandler.class);
         LOGGER.info("Silent Wars loaded");

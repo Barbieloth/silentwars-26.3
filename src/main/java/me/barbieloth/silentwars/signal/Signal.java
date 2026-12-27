@@ -47,10 +47,36 @@ public class Signal {
         return best;
     }
 
-    public static double quality(ServerPlayer from, ServerPlayer to, double range) {
-        if (from.level() != to.level()) return 0;
-        double ratio = Math.sqrt(from.distanceToSqr(to)) / range;
-        return Math.clamp((1 - ratio) / (1 - CLEAR_PART), 0.0, 1.0);
+    public static double quality(
+            ServerPlayer from,
+            ServerPlayer to,
+            double range
+    ) {
+        if (from.level() != to.level()) {
+            return 0;
+        }
+
+        return quality(
+                Math.sqrt(from.distanceToSqr(to)),
+                range
+        );
+    }
+
+    public static double quality(
+            double distance,
+            double range
+    ) {
+        if (range <= 0) {
+            return 0;
+        }
+
+        double ratio = distance / range;
+
+        return Math.clamp(
+                (1 - ratio) / (1 - CLEAR_PART),
+                0.0,
+                1.0
+        );
     }
 
     public static String bars(double quality) {

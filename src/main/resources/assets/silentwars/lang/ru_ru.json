@@ -83,5 +83,8 @@
 
   "message.silentwars.document_saved": "Документ сохранён",
   "message.silentwars.document_signed": "Документ подписан",
-  "message.silentwars.document_stamp_missing": "Выбранный штамп недоступен"
+  "message.silentwars.document_stamp_missing": "Выбранный штамп недоступен",
+  "block.silentwars.radio_mast": "Радиомачта",
+  "block.silentwars.radio_antenna": "Радиоантенна",
+  "message.silentwars.tower_info": "Мачта: %s блоков | Дальность: %s м"
 }
