@@ -1,14 +1,15 @@
 package me.barbieloth.silentwars.service;
 
+import me.barbieloth.silentwars.blocks.TowerPlatformBlock;
 import me.barbieloth.silentwars.registry.ModBlocks;
-import me.barbieloth.silentwars.signal.Signal;
 import me.barbieloth.silentwars.tower.TowerData;
 import me.barbieloth.silentwars.tower.TowerStorage;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,10 +19,17 @@ public final class TowerService {
     private TowerService() {
     }
 
+    public static boolean isTower(BlockState state) {
+
+        return state.getBlock() instanceof TowerPlatformBlock
+                || state.is(ModBlocks.RADIO_ANTENNA.get());
+    }
+
     public static int getMastHeight(
             ServerLevel level,
             BlockPos antenna
     ) {
+
         int height = 0;
 
         for (int i = 1; i <= TowerData.MAX_HEIGHT; i++) {
@@ -30,6 +38,7 @@ public final class TowerService {
 
             if (!level.getBlockState(pos)
                     .is(ModBlocks.RADIO_MAST.get())) {
+
                 break;
             }
 
@@ -39,10 +48,38 @@ public final class TowerService {
         return height;
     }
 
+    public static boolean hasFoundation(
+            ServerLevel level,
+            BlockPos antenna,
+            int mastHeight
+    ) {
+
+        if (mastHeight <= 0) {
+            return false;
+        }
+
+        BlockPos foundation =
+                antenna.below(mastHeight + 1);
+
+        BlockState state =
+                level.getBlockState(foundation);
+
+        if (state.is(ModBlocks.RADIO_MAST.get())) {
+            return false;
+        }
+
+        return state.isFaceSturdy(
+                level,
+                foundation,
+                Direction.UP
+        );
+    }
+
     public static void register(
             ServerLevel level,
             BlockPos antenna
     ) {
+
         TowerData tower = new TowerData(
                 new GlobalPos(
                         level.dimension(),
@@ -59,24 +96,28 @@ public final class TowerService {
             ServerLevel level,
             BlockPos antenna
     ) {
+
         TowerStorage.get(level.getServer())
-                .remove(new GlobalPos(
-                        level.dimension(),
-                        antenna
-                ));
+                .remove(
+                        new GlobalPos(
+                                level.dimension(),
+                                antenna
+                        )
+                );
     }
 
     public static void mastChanged(
             ServerLevel level,
             BlockPos mast
     ) {
+
         for (int i = 1; i <= TowerData.MAX_HEIGHT; i++) {
 
             BlockPos pos = mast.above(i);
 
-            var state = level.getBlockState(pos);
+            BlockState state = level.getBlockState(pos);
 
-            if (state.is(ModBlocks.RADIO_ANTENNA.get())) {
+            if (isTower(state)) {
 
                 register(level, pos);
 
@@ -89,104 +130,50 @@ public final class TowerService {
         }
     }
 
-    public static List<TowerData> getTowers(ServerLevel level) {
+    public static List<TowerData> getTowers(
+            ServerLevel level
+    ) {
 
-        TowerStorage storage = TowerStorage.get(
-                level.getServer()
-        );
+        TowerStorage storage =
+                TowerStorage.get(level.getServer());
 
-        List<TowerData> result = new ArrayList<>();
+        List<TowerData> result =
+                new ArrayList<>();
 
         for (TowerData tower : storage.getTowers()) {
 
             if (!tower.location().dimension()
                     .equals(level.dimension())) {
+
                 continue;
             }
 
             BlockPos pos = tower.location().pos();
 
-            if (level.hasChunkAt(pos)) {
-
-                if (!level.getBlockState(pos)
-                        .is(ModBlocks.RADIO_ANTENNA.get())) {
-
-                    storage.remove(tower.location());
-
-                    continue;
-                }
-
-                TowerData updated = new TowerData(
-                        tower.location(),
-                        getMastHeight(level, pos)
-                );
-
-                storage.put(updated);
-
-                result.add(updated);
-
-            } else {
+            if (!level.hasChunkAt(pos)) {
 
                 result.add(tower);
+
+                continue;
             }
+
+            if (!isTower(level.getBlockState(pos))) {
+
+                storage.remove(tower.location());
+
+                continue;
+            }
+
+            TowerData updated = new TowerData(
+                    tower.location(),
+                    getMastHeight(level, pos)
+            );
+
+            storage.put(updated);
+
+            result.add(updated);
         }
 
         return result;
-    }
-
-    private static double distance(
-            ServerPlayer player,
-            BlockPos pos
-    ) {
-        double x = player.getX() - (pos.getX() + 0.5);
-        double y = player.getY() - (pos.getY() + 0.5);
-        double z = player.getZ() - (pos.getZ() + 0.5);
-
-        return Math.sqrt(x * x + y * y + z * z);
-    }
-
-    public static double relayQuality(
-            ServerPlayer sender,
-            ServerPlayer receiver,
-            double senderReach,
-            double receiverReach,
-            List<TowerData> towers
-    ) {
-        if (sender.level() != receiver.level()
-                || senderReach <= 0
-                || receiverReach <= 0) {
-            return 0;
-        }
-
-        double best = 0;
-
-        for (TowerData tower : towers) {
-
-            BlockPos pos = tower.location().pos();
-
-            double upload = Signal.quality(
-                    distance(sender, pos),
-                    (senderReach + tower.range()) / 2
-            );
-
-            if (upload <= 0) {
-                continue;
-            }
-
-            double download = Signal.quality(
-                    distance(receiver, pos),
-                    (receiverReach + tower.range()) / 2
-            );
-
-            double quality = Math.min(upload, download);
-
-            best = Math.max(best, quality);
-
-            if (best >= 1) {
-                return 1;
-            }
-        }
-
-        return best;
     }
 }

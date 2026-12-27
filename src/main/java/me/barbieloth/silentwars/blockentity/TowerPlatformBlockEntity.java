@@ -21,6 +21,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
+import me.barbieloth.silentwars.service.TowerService;
 
 public class TowerPlatformBlockEntity
         extends BlockEntity implements Container {
@@ -236,7 +237,13 @@ public class TowerPlatformBlockEntity
             BlockPos pos,
             BlockState state
     ) {
+
         if (getLevel() instanceof ServerLevel serverLevel) {
+
+            TowerService.unregister(
+                    serverLevel,
+                    pos
+            );
 
             Containers.dropContents(
                     serverLevel,
@@ -278,6 +285,19 @@ public class TowerPlatformBlockEntity
                     state,
                     state,
                     Block.UPDATE_CLIENTS
+            );
+        }
+    }
+    @Override
+    public void onLoad() {
+
+        super.onLoad();
+
+        if (getLevel() instanceof ServerLevel serverLevel) {
+
+            TowerService.register(
+                    serverLevel,
+                    getBlockPos()
             );
         }
     }

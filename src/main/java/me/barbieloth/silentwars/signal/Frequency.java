@@ -18,6 +18,10 @@ public class Frequency {
         return frequency / STEPS + 0.00625 + (frequency % STEPS) * 0.0125;
     }
 
+    public static long toHz(int frequency) {
+
+        return frequency * 12_500L + 6_250L;
+    }
     public static String format(int frequency) {
         return String.format(Locale.ROOT, "%.5f", toMhz(frequency));
     }
