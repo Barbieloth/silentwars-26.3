@@ -17,6 +17,8 @@ import me.barbieloth.silentwars.document.DocumentData;
 import me.barbieloth.silentwars.tower.controller.ControllerConfiguration;
 import net.minecraft.core.GlobalPos;
 import me.barbieloth.silentwars.signal.FmBand;
+import me.barbieloth.silentwars.economy.CardData;
+import me.barbieloth.silentwars.economy.WalletData;
 
 public class ModComponents {
     public static final DeferredRegister.DataComponents COMPONENTS =
@@ -210,4 +212,36 @@ public class ModComponents {
                                     ByteBufCodecs.VAR_INT
                             )
             );
+    public static final DeferredHolder<
+            DataComponentType<?>, DataComponentType<WalletData>>
+            WALLET_DATA = COMPONENTS.registerComponentType(
+            "wallet_data",
+            builder -> builder
+                    .persistent(WalletData.CODEC)
+                    .networkSynchronized(
+                            WalletData.STREAM_CODEC
+                    )
+    );
+
+    public static final DeferredHolder<
+            DataComponentType<?>, DataComponentType<UUID>>
+            BANK_CARD_ID = COMPONENTS.registerComponentType(
+            "bank_card_id",
+            builder -> builder
+                    .persistent(UUIDUtil.STRING_CODEC)
+                    .networkSynchronized(
+                            UUIDUtil.STREAM_CODEC
+                    )
+    );
+
+    public static final DeferredHolder<
+            DataComponentType<?>, DataComponentType<CardData>>
+            BANK_CARD_DATA = COMPONENTS.registerComponentType(
+            "bank_card_data",
+            builder -> builder
+                    .persistent(CardData.CODEC)
+                    .networkSynchronized(
+                            CardData.STREAM_CODEC
+                    )
+    );
 }

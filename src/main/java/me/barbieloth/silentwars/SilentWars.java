@@ -32,7 +32,7 @@ public class SilentWars {
 
     public SilentWars(IEventBus modBus, ModContainer modContainer) {
         modContainer.registerConfig(
-                ModConfig.Type.SERVER,
+                ModConfig.Type.SYNCED,
                 ServerConfig.SPEC,
                 "silentwars-server.toml"
         );

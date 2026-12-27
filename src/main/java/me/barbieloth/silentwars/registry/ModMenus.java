@@ -1,16 +1,12 @@
 package me.barbieloth.silentwars.registry;
 
 import me.barbieloth.silentwars.SilentWars;
-import me.barbieloth.silentwars.menu.EnvelopeMenu;
+import me.barbieloth.silentwars.menu.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import me.barbieloth.silentwars.menu.StampEditorMenu;
-import me.barbieloth.silentwars.menu.SealPackEditorMenu;
-import me.barbieloth.silentwars.menu.DocumentMenu;
-import me.barbieloth.silentwars.menu.TowerMenu;
 
 public class ModMenus {
 
@@ -59,4 +55,12 @@ public class ModMenus {
                             TowerMenu::new
                     )
             );
+    public static final DeferredHolder<
+            MenuType<?>, MenuType<MoneyMenu>>
+            MONEY_MENU = MENUS.register(
+            "money_menu",
+            () -> IMenuTypeExtension.create(
+                    MoneyMenu::new
+            )
+    );
 }

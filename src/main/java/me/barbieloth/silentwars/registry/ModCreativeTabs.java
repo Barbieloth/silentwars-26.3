@@ -49,7 +49,13 @@ public class ModCreativeTabs {
                         output.accept(ModItems.RADIO_RECEIVER.get());
 
                         output.accept(ModItems.BROADCAST_MICROPHONE.get());
+                        ModItems.BANKNOTES.forEach(
+                                note -> output.accept(note.get())
+                        );
 
+                        output.accept(ModItems.WALLET.get());
+                        output.accept(ModItems.BANK_CARD.get());
+                        output.accept(ModItems.ATM.get());
 
 
 

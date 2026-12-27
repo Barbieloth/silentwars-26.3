@@ -1,0 +1,278 @@
+package me.barbieloth.silentwars.economy;
+
+import com.mojang.serialization.Codec;
+
+import me.barbieloth.silentwars.SilentWars;
+
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.HashMap;
+import java.util.HexFormat;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+
+public final class BankStorage extends SavedData {
+
+    private static final SecureRandom RANDOM =
+            new SecureRandom();
+
+    private static final Codec<BankStorage> CODEC =
+            Codec.unboundedMap(
+                            UUIDUtil.STRING_CODEC,
+                            BankAccount.CODEC
+                    )
+                    .fieldOf("accounts")
+                    .xmap(
+                            BankStorage::new,
+                            storage -> storage.accounts
+                    )
+                    .codec();
+
+    private static final SavedDataType<BankStorage> TYPE =
+            new SavedDataType<>(
+                    Identifier.fromNamespaceAndPath(
+                            SilentWars.MODID,
+                            "bank_accounts"
+                    ),
+                    BankStorage::new,
+                    CODEC
+            );
+
+    private final Map<UUID, BankAccount> accounts;
+
+    private BankStorage() {
+
+        this(Map.of());
+    }
+
+    private BankStorage(
+            Map<UUID, BankAccount> accounts
+    ) {
+
+        this.accounts = new HashMap<>(accounts);
+    }
+
+    public static BankStorage get(
+            MinecraftServer server
+    ) {
+
+        return server.getDataStorage()
+                .computeIfAbsent(TYPE);
+    }
+
+    public IssuedCard issue(String owner) {
+
+        UUID id;
+
+        do {
+
+            id = UUID.randomUUID();
+
+        } while (accounts.containsKey(id));
+
+        String number;
+
+        do {
+
+            number = String.format(
+                    Locale.ROOT,
+                    "0000%012d",
+                    RANDOM.nextLong(1_000_000_000_000L)
+            );
+
+        } while (numberExists(number));
+
+        String cvv = String.format(
+                Locale.ROOT,
+                "%03d",
+                RANDOM.nextInt(1000)
+        );
+
+        String pin = String.format(
+                Locale.ROOT,
+                "%04d",
+                RANDOM.nextInt(10000)
+        );
+
+        CardData card = new CardData(
+                number,
+                owner,
+                CardData.currentMonth() + 60,
+                cvv
+        );
+
+        accounts.put(
+                id,
+                new BankAccount(
+                        card,
+                        hash(id, pin),
+                        0,
+                        0,
+                        0L
+                )
+        );
+
+        setDirty();
+
+        return new IssuedCard(id, card, pin);
+    }
+
+    private boolean numberExists(String number) {
+
+        return accounts.values()
+                .stream()
+                .anyMatch(account ->
+                        account.card().number().equals(number)
+                );
+    }
+
+    public boolean valid(
+            UUID id,
+            CardData card
+    ) {
+
+        BankAccount account = accounts.get(id);
+
+        return account != null
+                && account.card().equals(card)
+                && !account.card().expired();
+    }
+
+    public boolean locked(UUID id) {
+
+        BankAccount account = accounts.get(id);
+
+        return account == null
+                || account.lockedUntil()
+                > System.currentTimeMillis();
+    }
+
+    public boolean authenticate(
+            UUID id,
+            String pin
+    ) {
+
+        BankAccount account = accounts.get(id);
+
+        if (account == null
+                || account.card().expired()
+                || locked(id)
+                || !pin.matches("[0-9]{4}")) {
+
+            return false;
+        }
+
+        if (account.pinHash().equals(hash(id, pin))) {
+
+            accounts.put(
+                    id,
+                    account.withSecurity(0, 0L)
+            );
+
+            setDirty();
+
+            return true;
+        }
+
+        int attempts = account.failedAttempts() + 1;
+
+        long lockedUntil = 0L;
+
+        if (attempts >= 3) {
+
+            attempts = 0;
+
+            lockedUntil =
+                    System.currentTimeMillis() + 60_000L;
+        }
+
+        accounts.put(
+                id,
+                account.withSecurity(
+                        attempts,
+                        lockedUntil
+                )
+        );
+
+        setDirty();
+
+        return false;
+    }
+
+    public int balance(UUID id) {
+
+        BankAccount account = accounts.get(id);
+
+        return account == null
+                ? 0
+                : account.balance();
+    }
+
+    public boolean changeBalance(
+            UUID id,
+            long delta
+    ) {
+
+        BankAccount account = accounts.get(id);
+
+        if (account == null) {
+            return false;
+        }
+
+        long updated = account.balance() + delta;
+
+        if (updated < 0
+                || updated > BankAccount.MAX_BALANCE) {
+
+            return false;
+        }
+
+        accounts.put(
+                id,
+                account.withBalance((int) updated)
+        );
+
+        setDirty();
+
+        return true;
+    }
+
+    private static String hash(
+            UUID id,
+            String pin
+    ) {
+
+        try {
+
+            MessageDigest digest =
+                    MessageDigest.getInstance("SHA-256");
+
+            byte[] result = digest.digest(
+                    (id + ":" + pin)
+                            .getBytes(StandardCharsets.UTF_8)
+            );
+
+            return HexFormat.of().formatHex(result);
+
+        } catch (NoSuchAlgorithmException exception) {
+
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    public record IssuedCard(
+            UUID id,
+            CardData card,
+            String pin
+    ) {
+    }
+}

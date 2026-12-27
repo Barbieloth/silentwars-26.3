@@ -1,6 +1,7 @@
 package me.barbieloth.silentwars.client;
 
 import me.barbieloth.silentwars.SilentWars;
+import me.barbieloth.silentwars.client.screen.*;
 import me.barbieloth.silentwars.items.TransceiverItem;
 import me.barbieloth.silentwars.network.ChangeFrequencyPayload;
 import net.minecraft.client.Minecraft;
@@ -12,16 +13,11 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
-import me.barbieloth.silentwars.client.screen.EnvelopeScreen;
 import me.barbieloth.silentwars.registry.ModMenus;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import me.barbieloth.silentwars.client.screen.StampEditorScreen;
 import me.barbieloth.silentwars.tooltip.StampTooltip;
 import me.barbieloth.silentwars.client.tooltip.ClientStampTooltip;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
-import me.barbieloth.silentwars.client.screen.DocumentScreen;
-import me.barbieloth.silentwars.client.screen.SealPackEditorScreen;
-import me.barbieloth.silentwars.client.screen.TowerScreen;
 import me.barbieloth.silentwars.client.renderer.TowerPlatformRenderer;
 import me.barbieloth.silentwars.registry.ModBlockEntities;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -100,7 +96,10 @@ public class SilentWarsClient {
                 ModMenus.ENVELOPE_MENU.get(),
                 EnvelopeScreen::new
         );
-
+        event.register(
+                ModMenus.MONEY_MENU.get(),
+                MoneyScreen::new
+        );
         event.register(
                 ModMenus.STAMP_EDITOR_MENU.get(),
                 StampEditorScreen::new

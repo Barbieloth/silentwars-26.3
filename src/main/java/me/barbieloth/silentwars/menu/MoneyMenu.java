@@ -1,0 +1,549 @@
+package me.barbieloth.silentwars.menu;
+
+import me.barbieloth.silentwars.economy.BankStorage;
+import me.barbieloth.silentwars.economy.CardData;
+import me.barbieloth.silentwars.economy.WalletData;
+import me.barbieloth.silentwars.items.BankCardItem;
+import me.barbieloth.silentwars.items.CashItem;
+import me.barbieloth.silentwars.items.WalletItem;
+import me.barbieloth.silentwars.registry.ModBlocks;
+import me.barbieloth.silentwars.registry.ModComponents;
+import me.barbieloth.silentwars.registry.ModMenus;
+import me.barbieloth.silentwars.service.CashService;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.DataSlot;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.UUID;
+
+public class MoneyMenu extends AbstractContainerMenu {
+
+    public static final int DEPOSIT = 0;
+    public static final int WITHDRAW = 20;
+
+    public static final int PIN_DIGIT = 40;
+    public static final int PIN_CLEAR = 50;
+    public static final int PIN_CONFIRM = 51;
+
+    private static final int AUTH = 11;
+    private static final int BALANCE_LOW = 12;
+    private static final int BALANCE_HIGH = 13;
+    private static final int PIN_LENGTH = 14;
+    private static final int STATUS = 15;
+
+    private final int[] data = new int[16];
+
+    private final Inventory inventory;
+    private final boolean atm;
+    private final ItemStack lockedItem;
+    private final int lockedSlot;
+    private final ServerLevel level;
+    private final BlockPos atmPos;
+
+    private final StringBuilder pin =
+            new StringBuilder();
+
+    private UUID authenticatedCard;
+
+    public MoneyMenu(
+            int containerId,
+            Inventory inventory,
+            RegistryFriendlyByteBuf buffer
+    ) {
+
+        this(
+                containerId,
+                inventory,
+                buffer.readBoolean(),
+                null,
+                null,
+                null
+        );
+    }
+
+    private MoneyMenu(
+            int containerId,
+            Inventory inventory,
+            boolean atm,
+            ItemStack lockedItem,
+            ServerLevel level,
+            BlockPos atmPos
+    ) {
+
+        super(ModMenus.MONEY_MENU.get(), containerId);
+
+        this.inventory = inventory;
+        this.atm = atm;
+        this.lockedItem = lockedItem;
+        this.level = level;
+        this.atmPos = atmPos;
+
+        lockedSlot = inventory.getSelectedSlot();
+
+        for (int i = 0; i < data.length; i++) {
+
+            addDataSlot(DataSlot.shared(data, i));
+        }
+
+        refresh();
+    }
+
+    public static void openWallet(ServerPlayer player) {
+
+        open(player, false, null);
+    }
+
+    public static void openAtm(
+            ServerPlayer player,
+            BlockPos pos
+    ) {
+
+        open(player, true, pos.immutable());
+    }
+
+    private static void open(
+            ServerPlayer player,
+            boolean atm,
+            BlockPos pos
+    ) {
+
+        ItemStack stack = player.getMainHandItem();
+
+        player.openMenu(
+                new SimpleMenuProvider(
+
+                        (id, inventory, p) ->
+                                new MoneyMenu(
+                                        id,
+                                        inventory,
+                                        atm,
+                                        stack,
+                                        player.level(),
+                                        pos
+                                ),
+
+                        Component.translatable(
+                                atm
+                                        ? "menu.silentwars.atm"
+                                        : "menu.silentwars.wallet"
+                        )
+                ),
+
+                buffer -> buffer.writeBoolean(atm)
+        );
+    }
+
+    public boolean isAtm() {
+
+        return atm;
+    }
+
+    public boolean authenticated() {
+
+        return data[AUTH] != 0;
+    }
+
+    public int count(int index) {
+
+        return data[index];
+    }
+
+    public int balance() {
+
+        return (data[BALANCE_LOW] & 0xFFFF)
+
+                | ((data[BALANCE_HIGH] & 0xFFFF) << 16);
+    }
+
+    public int pinLength() {
+
+        return data[PIN_LENGTH];
+    }
+
+    public int status() {
+
+        return data[STATUS];
+    }
+
+    private void setBalance(int balance) {
+
+        data[BALANCE_LOW] = balance & 0xFFFF;
+
+        data[BALANCE_HIGH] =
+                (balance >>> 16) & 0xFFFF;
+    }
+
+    private BankStorage bank() {
+
+        return BankStorage.get(level.getServer());
+    }
+
+    private UUID cardId() {
+
+        return lockedItem.get(
+                ModComponents.BANK_CARD_ID.get()
+        );
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+
+        if (lockedItem == null) {
+            return true;
+        }
+
+        if (player.level() != level
+
+                || inventory.getSelectedSlot() != lockedSlot
+
+                || inventory.getItem(lockedSlot) != lockedItem
+
+                || lockedItem.isEmpty()) {
+
+            return false;
+        }
+
+        if (!atm) {
+
+            return lockedItem.getItem()
+                    instanceof WalletItem;
+        }
+
+        if (!(lockedItem.getItem() instanceof BankCardItem)
+
+                || !level.hasChunkAt(atmPos)
+
+                || !level.getBlockState(atmPos)
+                .is(ModBlocks.ATM.get())
+
+                || player.distanceToSqr(
+                atmPos.getX() + 0.5,
+                atmPos.getY() + 0.5,
+                atmPos.getZ() + 0.5
+        ) > 64) {
+
+            return false;
+        }
+
+        UUID id = cardId();
+
+        CardData card = lockedItem.get(
+                ModComponents.BANK_CARD_DATA.get()
+        );
+
+        return id != null
+                && card != null
+                && bank().valid(id, card);
+    }
+
+    @Override
+    public boolean clickMenuButton(
+            Player player,
+            int buttonId
+    ) {
+
+        if (!(player instanceof ServerPlayer)
+
+                || player.containerMenu != this
+
+                || !stillValid(player)
+
+                || lockedItem == null
+
+                || !getCarried().isEmpty()) {
+
+            return false;
+        }
+
+        data[STATUS] = 0;
+
+        if (atm && authenticated()
+                && (!cardId().equals(authenticatedCard)
+                || bank().locked(cardId()))) {
+
+            data[AUTH] = 0;
+
+            authenticatedCard = null;
+        }
+
+        if (atm && !authenticated()) {
+
+            handlePin(buttonId);
+
+        } else if (buttonId >= DEPOSIT
+                && buttonId < DEPOSIT + WalletData.SIZE) {
+
+            deposit(buttonId - DEPOSIT);
+
+        } else if (buttonId >= WITHDRAW
+                && buttonId < WITHDRAW + WalletData.SIZE) {
+
+            withdraw(buttonId - WITHDRAW);
+
+        } else {
+
+            return false;
+        }
+
+        refresh();
+
+        broadcastChanges();
+
+        return true;
+    }
+
+    private void handlePin(int buttonId) {
+
+        if (buttonId >= PIN_DIGIT
+                && buttonId < PIN_DIGIT + 10) {
+
+            if (pin.length() < 4) {
+
+                pin.append(
+                        buttonId - PIN_DIGIT
+                );
+            }
+
+        } else if (buttonId == PIN_CLEAR) {
+
+            pin.setLength(0);
+
+        } else if (buttonId == PIN_CONFIRM
+                && pin.length() == 4) {
+
+            if (bank().authenticate(
+                    cardId(),
+                    pin.toString()
+            )) {
+
+                authenticatedCard = cardId();
+
+                data[AUTH] = 1;
+
+            } else {
+
+                data[STATUS] =
+                        bank().locked(cardId())
+                                ? 2
+                                : 1;
+            }
+
+            pin.setLength(0);
+        }
+    }
+
+    private void deposit(int index) {
+
+        int available = CashService.count(
+                inventory,
+                index
+        );
+
+        if (available == 0) {
+
+            data[STATUS] = 3;
+
+            return;
+        }
+
+        if (atm) {
+
+            long amount = (long) available
+                    * CashItem.DENOMINATIONS.get(index);
+
+            if (!bank().changeBalance(
+                    cardId(),
+                    amount
+            )) {
+
+                data[STATUS] = 4;
+
+                return;
+            }
+
+            CashService.take(
+                    inventory,
+                    index,
+                    available
+            );
+
+        } else {
+
+            WalletData wallet =
+                    WalletItem.getData(lockedItem);
+
+            int capacity = WalletData.CAPACITY
+                    - wallet.count(index);
+
+            if (capacity <= 0) {
+
+                data[STATUS] = 4;
+
+                return;
+            }
+
+            int moved = CashService.take(
+                    inventory,
+                    index,
+                    Math.min(available, capacity)
+            );
+
+            saveWallet(
+                    wallet.with(
+                            index,
+                            wallet.count(index) + moved
+                    )
+            );
+        }
+    }
+
+    private void withdraw(int index) {
+
+        if (atm) {
+
+            int value =
+                    CashItem.DENOMINATIONS.get(index);
+
+            if (!bank().changeBalance(
+                    cardId(),
+                    -value
+            )) {
+
+                data[STATUS] = 5;
+
+                return;
+            }
+
+            int moved = CashService.give(
+                    inventory,
+                    index,
+                    1
+            );
+
+            if (moved == 0) {
+
+                bank().changeBalance(
+                        cardId(),
+                        value
+                );
+
+                data[STATUS] = 6;
+            }
+
+        } else {
+
+            WalletData wallet =
+                    WalletItem.getData(lockedItem);
+
+            int amount = Math.min(
+                    64,
+                    wallet.count(index)
+            );
+
+            if (amount == 0) {
+
+                data[STATUS] = 3;
+
+                return;
+            }
+
+            int moved = CashService.give(
+                    inventory,
+                    index,
+                    amount
+            );
+
+            if (moved == 0) {
+
+                data[STATUS] = 6;
+
+                return;
+            }
+
+            saveWallet(
+                    wallet.with(
+                            index,
+                            wallet.count(index) - moved
+                    )
+            );
+        }
+    }
+
+    private void saveWallet(WalletData wallet) {
+
+        lockedItem.set(
+                ModComponents.WALLET_DATA.get(),
+                wallet
+        );
+
+        inventory.setChanged();
+    }
+
+    private void refresh() {
+
+        if (lockedItem == null) {
+            return;
+        }
+
+        data[PIN_LENGTH] = pin.length();
+
+        if (!atm) {
+
+            WalletData wallet =
+                    WalletItem.getData(lockedItem);
+
+            for (int i = 0; i < WalletData.SIZE; i++) {
+
+                data[i] = wallet.count(i);
+            }
+
+            setBalance(wallet.total());
+
+        } else {
+
+            for (int i = 0; i < WalletData.SIZE; i++) {
+
+                data[i] = CashService.count(
+                        inventory,
+                        i
+                );
+            }
+
+            setBalance(
+                    authenticated()
+
+                            ? bank().balance(cardId())
+
+                            : 0
+            );
+        }
+    }
+
+    @Override
+    public void clicked(
+            int slotId,
+            int button,
+            ContainerInput input,
+            Player player
+    ) {
+    }
+
+    @Override
+    public ItemStack quickMoveStack(
+            Player player,
+            int index
+    ) {
+
+        return ItemStack.EMPTY;
+    }
+}

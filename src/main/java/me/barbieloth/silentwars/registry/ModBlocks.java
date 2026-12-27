@@ -10,6 +10,7 @@ import net.minecraft.world.level.material.PushReaction;
 
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import me.barbieloth.silentwars.blocks.AtmBlock;
 
 public class ModBlocks {
 
@@ -67,5 +68,15 @@ public class ModBlocks {
                         .noOcclusion()
                         .pushReaction(PushReaction.IMMOVEABLE)
         );
+
     }
+    public static final DeferredBlock<AtmBlock> ATM =
+            BLOCKS.registerBlock(
+                    "atm",
+                    AtmBlock::new,
+                    () -> BlockBehaviour.Properties.of()
+                            .strength(5.0F, 6.0F)
+                            .sound(SoundType.METAL)
+                            .pushReaction(PushReaction.IMMOVEABLE)
+            );
 }

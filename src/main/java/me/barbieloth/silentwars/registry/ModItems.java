@@ -20,6 +20,11 @@ import me.barbieloth.silentwars.tower.antenna.AntennaType;
 import me.barbieloth.silentwars.tower.controller.ControllerTier;
 import me.barbieloth.silentwars.items.RadioReceiverItem;
 import me.barbieloth.silentwars.items.BroadcastMicrophoneItem;
+import me.barbieloth.silentwars.items.CashItem;
+import me.barbieloth.silentwars.items.WalletItem;
+import me.barbieloth.silentwars.items.BankCardItem;
+
+import java.util.List;
 
 public class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SilentWars.MODID);
@@ -51,7 +56,12 @@ public class ModItems {
                     SealItem::new,
                     properties -> properties.stacksTo(1)
             );
-
+    public static final DeferredItem<BankCardItem> BANK_CARD =
+            ITEMS.registerItem(
+                    "bank_card",
+                    BankCardItem::new,
+                    properties -> properties.stacksTo(1)
+            );
     public static final DeferredItem<SealPackItem> SEAL_PACK =
             ITEMS.registerItem(
                     "seal_pack",
@@ -69,7 +79,11 @@ public class ModItems {
                     "radio_mast",
                     ModBlocks.RADIO_MAST
             );
-
+    public static final DeferredItem<BlockItem> ATM =
+            ITEMS.registerSimpleBlockItem(
+                    "atm",
+                    ModBlocks.ATM
+            );
     public static final DeferredItem<BlockItem> RADIO_ANTENNA =
             ITEMS.registerSimpleBlockItem(
                     "radio_antenna",
@@ -77,7 +91,12 @@ public class ModItems {
             );
     public static final DeferredItem<AntennaItem> SECTOR_ANTENNA =
             antenna("sector_antenna", AntennaType.SECTOR);
-
+    public static final DeferredItem<WalletItem> WALLET =
+            ITEMS.registerItem(
+                    "wallet",
+                    WalletItem::new,
+                    properties -> properties.stacksTo(1)
+            );
     public static final DeferredItem<AntennaItem> RADIO_RELAY_ANTENNA =
             antenna("radio_relay_antenna", AntennaType.RADIO_RELAY);
 
@@ -150,4 +169,20 @@ public class ModItems {
                     BroadcastMicrophoneItem::new,
                     properties -> properties.stacksTo(1)
             );
+    public static final List<DeferredItem<CashItem>> BANKNOTES =
+            CashItem.DENOMINATIONS.stream()
+                    .map(ModItems::banknote)
+                    .toList();
+
+    private static DeferredItem<CashItem> banknote(int value) {
+
+        return ITEMS.registerItem(
+                "banknote_" + value,
+                properties -> new CashItem(
+                        value,
+                        properties
+                ),
+                properties -> properties.stacksTo(64)
+        );
+    }
 }
