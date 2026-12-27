@@ -22,6 +22,9 @@ import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactori
 import me.barbieloth.silentwars.client.screen.DocumentScreen;
 import me.barbieloth.silentwars.client.screen.SealPackEditorScreen;
 import me.barbieloth.silentwars.client.screen.TowerScreen;
+import me.barbieloth.silentwars.client.renderer.TowerPlatformRenderer;
+import me.barbieloth.silentwars.registry.ModBlockEntities;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 @Mod(value = SilentWars.MODID, dist = Dist.CLIENT)
 public class SilentWarsClient {
@@ -29,6 +32,9 @@ public class SilentWarsClient {
         modBus.addListener(SilentWarsClient::registerRenderers);
         modBus.addListener(SilentWarsClient::registerScreens);
         modBus.addListener(SilentWarsClient::registerTooltips);
+        modBus.addListener(
+                SilentWarsClient::registerBlockEntityRenderers
+        );
         NeoForge.EVENT_BUS.addListener(SilentWarsClient::onScroll);
     }
 
@@ -84,6 +90,14 @@ public class SilentWarsClient {
         event.register(
                 StampTooltip.class,
                 ClientStampTooltip::new
+        );
+    }
+    private static void registerBlockEntityRenderers(
+            EntityRenderersEvent.RegisterRenderers event
+    ) {
+        event.registerBlockEntityRenderer(
+                ModBlockEntities.TOWER_PLATFORM.get(),
+                TowerPlatformRenderer::new
         );
     }
 }

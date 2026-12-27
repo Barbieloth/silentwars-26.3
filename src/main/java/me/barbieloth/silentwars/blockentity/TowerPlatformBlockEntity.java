@@ -17,6 +17,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.Block;
 
 public class TowerPlatformBlockEntity
         extends BlockEntity implements Container {
@@ -244,5 +248,37 @@ public class TowerPlatformBlockEntity
         }
 
         super.preRemoveSideEffects(pos, state);
+    }
+    @Override
+    public CompoundTag getUpdateTag(
+            HolderLookup.Provider registries
+    ) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void setChanged() {
+
+        super.setChanged();
+
+        if (getLevel() instanceof ServerLevel serverLevel
+                && !isRemoved()
+                && serverLevel.getBlockEntity(getBlockPos()) == this) {
+
+            BlockState state = getBlockState();
+
+            serverLevel.sendBlockUpdated(
+                    getBlockPos(),
+                    state,
+                    state,
+                    Block.UPDATE_CLIENTS
+            );
+        }
     }
 }
