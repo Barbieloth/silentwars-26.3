@@ -14,6 +14,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import me.barbieloth.silentwars.tower.antenna.AntennaConfiguration;
+import me.barbieloth.silentwars.tower.controller.ControllerConfiguration;
+import me.barbieloth.silentwars.tower.controller.TowerControllerService;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
 
 public class TowerMenu extends AbstractContainerMenu {
 
@@ -170,7 +176,7 @@ public class TowerMenu extends AbstractContainerMenu {
         ControllerTier tier = getControllerTier();
 
         return tier != null
-                && getInstalledAntennas()
+                && getActiveAntennas()
                 > tier.getMaxAntennas();
     }
 
@@ -334,5 +340,93 @@ public class TowerMenu extends AbstractContainerMenu {
         slot.onTake(player, stack);
 
         return original;
+    }
+    public boolean canConfigurePort(int slot) {
+
+        return ControllerConfiguration.canConfigure(
+                getController(),
+                getAntenna(slot)
+        );
+    }
+
+    public AntennaConfiguration getPortConfiguration(int slot) {
+
+        if (!(getAntenna(slot).getItem()
+                instanceof AntennaItem antenna)) {
+
+            return null;
+        }
+
+        AntennaConfiguration configuration =
+                ControllerConfiguration.resolve(
+                        getController(),
+                        getAntenna(slot),
+                        slot
+                );
+
+        if (configuration != null) {
+            return configuration;
+        }
+
+        return AntennaConfiguration.defaults(
+                slot,
+                antennaSlots,
+                antenna.getType()
+        );
+    }
+
+    public int getActiveAntennas() {
+
+        int active = 0;
+
+        for (int i = 0; i < antennaSlots; i++) {
+
+            AntennaConfiguration configuration =
+                    ControllerConfiguration.resolve(
+                            getController(),
+                            getAntenna(i),
+                            i
+                    );
+
+            if (configuration != null
+                    && configuration.enabled()) {
+
+                active++;
+            }
+        }
+
+        return active;
+    }
+
+    public void savePort(
+            ServerPlayer player,
+            AntennaConfiguration configuration
+    ) {
+
+        if (player.containerMenu != this
+                || !stillValid(player)) {
+
+            return;
+        }
+
+        if (!(equipment instanceof TowerPlatformBlockEntity platform)) {
+            return;
+        }
+
+        if (!TowerControllerService.save(
+                platform,
+                configuration
+        )) {
+
+            player.sendOverlayMessage(
+                    Component.translatable(
+                            "message.silentwars.port_rejected"
+                    )
+            );
+
+            return;
+        }
+
+        broadcastChanges();
     }
 }

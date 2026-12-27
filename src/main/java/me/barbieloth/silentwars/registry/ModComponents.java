@@ -14,6 +14,7 @@ import me.barbieloth.silentwars.document.EnvelopeImprintGeometry;
 import me.barbieloth.silentwars.document.SealBatch;
 import me.barbieloth.silentwars.document.EnvelopeSeal;
 import me.barbieloth.silentwars.document.DocumentData;
+import me.barbieloth.silentwars.tower.controller.ControllerConfiguration;
 
 public class ModComponents {
     public static final DeferredRegister.DataComponents COMPONENTS =
@@ -121,7 +122,20 @@ public class ModComponents {
                             )
                             .networkSynchronized(ByteBufCodecs.VAR_INT)
             );
+    public static final DeferredHolder<
+            DataComponentType<?>,
+            DataComponentType<ControllerConfiguration>>
+            CONTROLLER_CONFIGURATION =
 
+            COMPONENTS.registerComponentType(
+                    "controller_configuration",
+                    b -> b.persistent(
+                                    ControllerConfiguration.CODEC
+                            )
+                            .networkSynchronized(
+                                    ControllerConfiguration.STREAM_CODEC
+                            )
+            );
     public static final DeferredHolder<
             DataComponentType<?>, DataComponentType<Integer>> SEAL_REMAINING =
             COMPONENTS.registerComponentType(

@@ -21,6 +21,8 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import me.barbieloth.silentwars.tower.antenna.AntennaConfiguration;
+import me.barbieloth.silentwars.tower.controller.ControllerConfiguration;
 
 public class TowerPlatformRenderer implements
         BlockEntityRenderer<
@@ -75,7 +77,21 @@ public class TowerPlatformRenderer implements
                     || !(stack.getItem() instanceof AntennaItem)) {
                 continue;
             }
+            AntennaConfiguration configuration =
+                    ControllerConfiguration.resolve(
+                            blockEntity.getController(),
+                            stack,
+                            i
+                    );
 
+            state.azimuths[i] = configuration != null
+
+                    ? configuration.azimuth()
+
+                    : TowerMountGeometry.getMount(
+                    state.antennaSlots,
+                    i
+            ).azimuth();
             itemModelResolver.updateForTopItem(
                     itemState,
                     stack,
@@ -122,7 +138,7 @@ public class TowerPlatformRenderer implements
 
             poseStack.rotateDegrees(
                     Axis.YP,
-                    180.0F - mount.azimuth()
+                    180.0F - state.azimuths[i]
             );
 
             poseStack.scale(

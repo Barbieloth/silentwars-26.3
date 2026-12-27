@@ -8,7 +8,7 @@ public class TowerPlatformRenderState
 
     public final ItemStackRenderState[] antennas =
             new ItemStackRenderState[8];
-
+    public final int[] azimuths = new int[8];
     public int antennaSlots;
 
     public TowerPlatformRenderState() {

@@ -110,5 +110,14 @@
   "status.silentwars.no_antennas": "Нет антенн",
   "status.silentwars.incompatible_antennas": "Несовместимые антенны",
   "status.silentwars.controller_overload": "Перегрузка контроллера",
-  "status.silentwars.configuration_required": "Требуется настройка"
+  "status.silentwars.configuration_required": "Требуется настройка",
+  "button.silentwars.port": "Порт %s >",
+  "label.silentwars.frequency_mhz": "Частота (МГц)",
+  "label.silentwars.azimuth": "Азимут",
+  "label.silentwars.power": "Мощность (%)",
+  "button.silentwars.port_enabled": "Включена",
+  "button.silentwars.port_disabled": "Выключена",
+  "button.silentwars.port_save": "Сохранить",
+  "message.silentwars.port_rejected": "Превышен лимит контроллера или несовместимое оборудование",
+  "status.silentwars.configured_ports": "Активные порты: %s/%s"
 }

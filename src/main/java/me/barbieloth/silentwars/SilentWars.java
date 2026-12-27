@@ -18,6 +18,7 @@ import me.barbieloth.silentwars.network.ApplySealPayload;
 import me.barbieloth.silentwars.network.SaveDocumentPayload;
 import me.barbieloth.silentwars.registry.ModBlocks;
 import me.barbieloth.silentwars.registry.ModBlockEntities;
+import me.barbieloth.silentwars.network.SaveAntennaConfigPayload;
 
 @Mod(SilentWars.MODID)
 public class SilentWars {
@@ -30,6 +31,7 @@ public class SilentWars {
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         ModMenus.MENUS.register(modBus);
+        modBus.addListener(SaveAntennaConfigPayload::register);
         modBus.addListener(SaveStampPayload::register);
         modBus.addListener(ChangeFrequencyPayload::register);
         modBus.addListener(ApplyStampPayload::register);

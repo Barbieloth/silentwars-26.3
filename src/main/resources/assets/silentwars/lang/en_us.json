@@ -110,5 +110,14 @@
   "status.silentwars.no_antennas": "OFFLINE: No antennas",
   "status.silentwars.incompatible_antennas": "Incompatible antennas",
   "status.silentwars.controller_overload": "Controller overloaded",
-  "status.silentwars.configuration_required": "Configuration required"
+  "status.silentwars.configuration_required": "Configuration required",
+  "button.silentwars.port": "Port %s >",
+  "label.silentwars.frequency_mhz": "Frequency (MHz)",
+  "label.silentwars.azimuth": "Azimuth (deg)",
+  "label.silentwars.power": "Power (%)",
+  "button.silentwars.port_enabled": "Enabled",
+  "button.silentwars.port_disabled": "Disabled",
+  "button.silentwars.port_save": "Save config",
+  "message.silentwars.port_rejected": "Configuration rejected: controller limit or incompatible equipment",
+  "status.silentwars.configured_ports": "Active ports: %s/%s"
 }
