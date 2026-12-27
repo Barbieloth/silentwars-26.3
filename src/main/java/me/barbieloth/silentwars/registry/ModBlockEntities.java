@@ -1,0 +1,33 @@
+package me.barbieloth.silentwars.registry;
+
+import me.barbieloth.silentwars.SilentWars;
+import me.barbieloth.silentwars.blockentity.TowerPlatformBlockEntity;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public class ModBlockEntities {
+
+    public static final DeferredRegister<BlockEntityType<?>>
+            BLOCK_ENTITIES = DeferredRegister.create(
+            Registries.BLOCK_ENTITY_TYPE,
+            SilentWars.MODID
+    );
+
+    public static final DeferredHolder<
+            BlockEntityType<?>,
+            BlockEntityType<TowerPlatformBlockEntity>>
+            TOWER_PLATFORM =
+            BLOCK_ENTITIES.register(
+                    "tower_platform",
+                    () -> new BlockEntityType<>(
+                            TowerPlatformBlockEntity::new,
+                            true,
+                            ModBlocks.TOWER_PLATFORM_4.get(),
+                            ModBlocks.TOWER_PLATFORM_8.get()
+                    )
+            );
+}

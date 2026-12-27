@@ -101,5 +101,14 @@
   "item.silentwars.controller_professional": "Профессиональный контроллер",
   "item.silentwars.controller_advanced": "Продвинутый контроллер",
 
-  "message.silentwars.platform_empty": "Портов: %s | Оборудование не установлено"
+  "message.silentwars.platform_empty": "Портов: %s | Оборудование не установлено",
+  "menu.silentwars.tower_platform": "Радиоплатформа [%s]",
+  "label.silentwars.antenna_count": "Антенны: %s/%s",
+  "label.silentwars.controller": "Контроллер",
+
+  "status.silentwars.no_controller": "Нет контроллера",
+  "status.silentwars.no_antennas": "Нет антенн",
+  "status.silentwars.incompatible_antennas": "Несовместимые антенны",
+  "status.silentwars.controller_overload": "Перегрузка контроллера",
+  "status.silentwars.configuration_required": "Требуется настройка"
 }

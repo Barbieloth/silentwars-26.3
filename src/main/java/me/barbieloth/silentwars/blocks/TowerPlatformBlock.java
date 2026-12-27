@@ -1,19 +1,27 @@
 package me.barbieloth.silentwars.blocks;
 
+import me.barbieloth.silentwars.blockentity.TowerPlatformBlockEntity;
+import me.barbieloth.silentwars.menu.TowerMenu;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class TowerPlatformBlock extends Block {
+public class TowerPlatformBlock
+        extends Block implements EntityBlock {
 
     private static final VoxelShape SHAPE = Shapes.or(
             Block.box(3, 0, 3, 13, 3, 13),
@@ -37,6 +45,17 @@ public class TowerPlatformBlock extends Block {
     }
 
     @Override
+    public BlockEntity newBlockEntity(
+            BlockPos pos,
+            BlockState state
+    ) {
+        return new TowerPlatformBlockEntity(
+                pos,
+                state
+        );
+    }
+
+    @Override
     protected VoxelShape getShape(
             BlockState state,
             BlockGetter level,
@@ -54,11 +73,24 @@ public class TowerPlatformBlock extends Block {
             Player player,
             BlockHitResult hitResult
     ) {
-        if (!level.isClientSide()) {
+        if (player instanceof ServerPlayer serverPlayer
+                && level.getBlockEntity(pos)
+                instanceof TowerPlatformBlockEntity platform) {
 
-            player.sendOverlayMessage(
-                    Component.translatable(
-                            "message.silentwars.platform_empty",
+            serverPlayer.openMenu(
+                    new SimpleMenuProvider(
+                            (containerId, inventory, p) ->
+                                    new TowerMenu(
+                                            containerId,
+                                            inventory,
+                                            platform
+                                    ),
+                            Component.translatable(
+                                    "menu.silentwars.tower_platform",
+                                    antennaSlots
+                            )
+                    ),
+                    buffer -> buffer.writeVarInt(
                             antennaSlots
                     )
             );

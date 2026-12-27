@@ -101,5 +101,14 @@
   "item.silentwars.controller_professional": "Professional Controller",
   "item.silentwars.controller_advanced": "Advanced Controller",
 
-  "message.silentwars.platform_empty": "Antenna ports: %s | No equipment installed"
+  "message.silentwars.platform_empty": "Antenna ports: %s | No equipment installed",
+  "menu.silentwars.tower_platform": "Radio Platform [%s]",
+  "label.silentwars.antenna_count": "Antennas: %s/%s",
+  "label.silentwars.controller": "Controller",
+
+  "status.silentwars.no_controller": "OFFLINE: No controller",
+  "status.silentwars.no_antennas": "OFFLINE: No antennas",
+  "status.silentwars.incompatible_antennas": "Incompatible antennas",
+  "status.silentwars.controller_overload": "Controller overloaded",
+  "status.silentwars.configuration_required": "Configuration required"
 }
