@@ -119,5 +119,12 @@
   "button.silentwars.port_disabled": "Выключена",
   "button.silentwars.port_save": "Сохранить",
   "message.silentwars.port_rejected": "Превышен лимит контроллера или несовместимое оборудование",
-  "status.silentwars.configured_ports": "Активные порты: %s/%s"
+  "status.silentwars.configured_ports": "Активные порты: %s/%s",
+  "key.silentwars.open_map": "Открыть карту мира",
+  "screen.silentwars.world_map": "Карта радиопокрытия",
+  "map.silentwars.tower": "Радиовышка",
+  "map.silentwars.active": "Антенны включены",
+  "map.silentwars.offline": "Неактивна",
+  "map.silentwars.unloaded": "Не загружена",
+  "map.silentwars.mast_height": "Высота мачты: %s блоков"
 }

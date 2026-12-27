@@ -119,5 +119,12 @@
   "button.silentwars.port_disabled": "Disabled",
   "button.silentwars.port_save": "Save config",
   "message.silentwars.port_rejected": "Configuration rejected: controller limit or incompatible equipment",
-  "status.silentwars.configured_ports": "Active ports: %s/%s"
+  "status.silentwars.configured_ports": "Active ports: %s/%s",
+  "key.silentwars.open_map": "Open world map",
+  "screen.silentwars.world_map": "Radio Coverage Map",
+  "map.silentwars.tower": "Radio Tower",
+  "map.silentwars.active": "Active antennas",
+  "map.silentwars.offline": "Offline",
+  "map.silentwars.unloaded": "Unloaded",
+  "map.silentwars.mast_height": "Mast height: %s blocks"
 }

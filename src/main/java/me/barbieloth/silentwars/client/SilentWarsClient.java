@@ -32,10 +32,12 @@ public class SilentWarsClient {
         modBus.addListener(SilentWarsClient::registerRenderers);
         modBus.addListener(SilentWarsClient::registerScreens);
         modBus.addListener(SilentWarsClient::registerTooltips);
-        modBus.addListener(
-                SilentWarsClient::registerBlockEntityRenderers
-        );
-        NeoForge.EVENT_BUS.addListener(SilentWarsClient::onScroll);
+        modBus.addListener(WorldMapClient::registerKeys);
+
+        modBus.addListener(WorldMapClient::registerPayloads);
+
+        NeoForge.EVENT_BUS.addListener(WorldMapClient::tick);
+        modBus.addListener(SilentWarsClient::registerBlockEntityRenderers);NeoForge.EVENT_BUS.addListener(SilentWarsClient::onScroll);
     }
 
     private static void registerRenderers(
