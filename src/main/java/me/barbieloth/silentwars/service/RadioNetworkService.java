@@ -77,39 +77,7 @@ public final class RadioNetworkService {
         for (TowerData tower
                 : TowerService.getTowers(level)) {
 
-            BlockPos pos = tower.location().pos();
-
-            if (!level.hasChunkAt(pos)) {
-                continue;
-            }
-
-            if (!(level.getBlockEntity(pos)
-                    instanceof TowerPlatformBlockEntity platform)) {
-
-                continue;
-            }
-
-            if (!TowerService.hasFoundation(
-                    level,
-                    pos,
-                    tower.mastHeight()
-            )) {
-
-                continue;
-            }
-
-            ItemStack controller =
-                    platform.getController();
-
-            if (!(controller.getItem()
-                    instanceof ControllerItem controllerItem)) {
-
-                continue;
-            }
-
-            if (countActivePorts(platform)
-                    > controllerItem.getTier().getMaxAntennas()) {
-
+            if (!tower.operational()) {
                 continue;
             }
 
@@ -118,31 +86,16 @@ public final class RadioNetworkService {
             List<RadioRelayService.Dish> dishes =
                     new ArrayList<>();
 
-            for (int slot = 0;
-                 slot < platform.getAntennaSlots();
-                 slot++) {
+            for (AntennaConfiguration configuration
+                    : tower.ports()) {
 
-                ItemStack stack =
-                        platform.getAntenna(slot);
-
-                if (!(stack.getItem()
-                        instanceof AntennaItem antenna)) {
-
+                if (!configuration.enabled()) {
                     continue;
                 }
 
-                AntennaConfiguration configuration =
-                        ControllerConfiguration.resolve(
-                                controller,
-                                stack,
-                                slot
-                        );
-
-                if (configuration == null
-                        || !configuration.enabled()) {
-
-                    continue;
-                }
+                AntennaType type = AntennaType.valueOf(
+                        configuration.antennaType()
+                );
 
                 double range =
                         SignalPropagationService.antennaRange(
@@ -150,9 +103,7 @@ public final class RadioNetworkService {
                                 configuration
                         );
 
-                if (antenna.getType()
-                        == AntennaType.OMNIDIRECTIONAL
-
+                if (type == AntennaType.OMNIDIRECTIONAL
                         && configuration.frequencyHz()
                         == frequencyHz) {
 
@@ -162,8 +113,7 @@ public final class RadioNetworkService {
                     );
                 }
 
-                if (antenna.getType()
-                        == AntennaType.RADIO_RELAY) {
+                if (type == AntennaType.RADIO_RELAY) {
 
                     dishes.add(
                             new RadioRelayService.Dish(
@@ -179,7 +129,7 @@ public final class RadioNetworkService {
 
                 nodes.add(
                         new Node(
-                                pos.immutable(),
+                                tower.location().pos(),
                                 accessRange,
                                 List.copyOf(dishes)
                         )
@@ -188,33 +138,6 @@ public final class RadioNetworkService {
         }
 
         return List.copyOf(nodes);
-    }
-
-    private static int countActivePorts(
-            TowerPlatformBlockEntity platform
-    ) {
-
-        int count = 0;
-
-        for (int slot = 0;
-             slot < platform.getAntennaSlots();
-             slot++) {
-
-            AntennaConfiguration configuration =
-                    ControllerConfiguration.resolve(
-                            platform.getController(),
-                            platform.getAntenna(slot),
-                            slot
-                    );
-
-            if (configuration != null
-                    && configuration.enabled()) {
-
-                count++;
-            }
-        }
-
-        return count;
     }
 
     public static Transmission prepareTransmission(
@@ -320,8 +243,8 @@ public final class RadioNetworkService {
                 double connection =
                         RadioRelayService.connectionQuality(
                                 level,
-                                current.relayCenter(),
-                                target.relayCenter(),
+                                current.position(),
+                                target.position(),
                                 current.dishes(),
                                 target.dishes()
                         );

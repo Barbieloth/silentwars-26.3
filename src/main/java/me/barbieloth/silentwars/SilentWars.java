@@ -20,6 +20,7 @@ import me.barbieloth.silentwars.registry.ModBlocks;
 import me.barbieloth.silentwars.registry.ModBlockEntities;
 import me.barbieloth.silentwars.network.SaveAntennaConfigPayload;
 import me.barbieloth.silentwars.network.TowerMapPayload;
+import me.barbieloth.silentwars.tower.TowerLifecycleHandler;
 
 @Mod(SilentWars.MODID)
 public class SilentWars {
@@ -41,6 +42,9 @@ public class SilentWars {
         modBus.addListener(ApplySealPayload::register);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         modBus.addListener(TowerMapPayload::register);
+        NeoForge.EVENT_BUS.register(
+                TowerLifecycleHandler.class
+        );
         NeoForge.EVENT_BUS.addListener(me.barbieloth.silentwars.chat.CallsignCommand::register);
         NeoForge.EVENT_BUS.register(ChatHandler.class);
         LOGGER.info("Silent Wars loaded");

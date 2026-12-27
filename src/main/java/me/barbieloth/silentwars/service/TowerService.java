@@ -1,15 +1,24 @@
 package me.barbieloth.silentwars.service;
 
+import me.barbieloth.silentwars.blockentity.TowerPlatformBlockEntity;
 import me.barbieloth.silentwars.blocks.TowerPlatformBlock;
+import me.barbieloth.silentwars.items.AntennaItem;
+import me.barbieloth.silentwars.items.ControllerItem;
 import me.barbieloth.silentwars.registry.ModBlocks;
 import me.barbieloth.silentwars.tower.TowerData;
 import me.barbieloth.silentwars.tower.TowerStorage;
+import me.barbieloth.silentwars.tower.antenna.AntennaConfiguration;
+import me.barbieloth.silentwars.tower.controller.ControllerConfiguration;
+import me.barbieloth.silentwars.tower.relay.RelayPathStorage;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,7 +35,7 @@ public final class TowerService {
     }
 
     public static int getMastHeight(
-            ServerLevel level,
+            BlockGetter world,
             BlockPos antenna
     ) {
 
@@ -34,9 +43,7 @@ public final class TowerService {
 
         for (int i = 1; i <= TowerData.MAX_HEIGHT; i++) {
 
-            BlockPos pos = antenna.below(i);
-
-            if (!level.getBlockState(pos)
+            if (!world.getBlockState(antenna.below(i))
                     .is(ModBlocks.RADIO_MAST.get())) {
 
                 break;
@@ -49,7 +56,7 @@ public final class TowerService {
     }
 
     public static boolean hasFoundation(
-            ServerLevel level,
+            BlockGetter world,
             BlockPos antenna,
             int mastHeight
     ) {
@@ -62,17 +69,108 @@ public final class TowerService {
                 antenna.below(mastHeight + 1);
 
         BlockState state =
-                level.getBlockState(foundation);
+                world.getBlockState(foundation);
 
-        if (state.is(ModBlocks.RADIO_MAST.get())) {
-            return false;
-        }
+        return !state.is(ModBlocks.RADIO_MAST.get())
 
-        return state.isFaceSturdy(
-                level,
+                && state.isFaceSturdy(
+                world,
                 foundation,
                 Direction.UP
         );
+    }
+
+    public static TowerData snapshot(
+            ServerLevel level,
+            BlockGetter world,
+            TowerPlatformBlockEntity platform
+    ) {
+
+        BlockPos pos = platform.getBlockPos();
+
+        int height = getMastHeight(world, pos);
+
+        ItemStack controller = platform.getController();
+
+        List<AntennaConfiguration> ports =
+                new ArrayList<>();
+
+        int active = 0;
+
+        for (int slot = 0;
+             slot < platform.getAntennaSlots();
+             slot++) {
+
+            ItemStack stack = platform.getAntenna(slot);
+
+            if (!(stack.getItem()
+                    instanceof AntennaItem antenna)) {
+
+                continue;
+            }
+
+            AntennaConfiguration configuration =
+                    ControllerConfiguration.resolve(
+                            controller,
+                            stack,
+                            slot
+                    );
+
+            if (configuration == null) {
+
+                configuration =
+                        AntennaConfiguration.defaults(
+                                slot,
+                                platform.getAntennaSlots(),
+                                antenna.getType()
+                        );
+            }
+
+            if (configuration.enabled()) {
+                active++;
+            }
+
+            ports.add(configuration);
+        }
+
+        boolean operational =
+                controller.getItem()
+                        instanceof ControllerItem controllerItem
+
+                        && active <= controllerItem.getTier()
+                        .getMaxAntennas()
+
+                        && hasFoundation(
+                        world,
+                        pos,
+                        height
+                );
+
+        return new TowerData(
+                new GlobalPos(
+                        level.dimension(),
+                        pos.immutable()
+                ),
+                height,
+                operational,
+                ports
+        );
+    }
+
+    public static void capture(
+            ServerLevel level,
+            BlockGetter world,
+            TowerPlatformBlockEntity platform
+    ) {
+
+        if (!(world.getBlockState(platform.getBlockPos())
+                .getBlock() instanceof TowerPlatformBlock)) {
+
+            return;
+        }
+
+        TowerStorage.get(level.getServer())
+                .put(snapshot(level, world, platform));
     }
 
     public static void register(
@@ -80,16 +178,40 @@ public final class TowerService {
             BlockPos antenna
     ) {
 
-        TowerData tower = new TowerData(
-                new GlobalPos(
-                        level.dimension(),
-                        antenna.immutable()
-                ),
-                getMastHeight(level, antenna)
-        );
+        LevelChunk chunk = level.getChunkSource()
+                .getChunkNow(
+                        antenna.getX() >> 4,
+                        antenna.getZ() >> 4
+                );
 
-        TowerStorage.get(level.getServer())
-                .put(tower);
+        if (chunk == null) {
+            return;
+        }
+
+        BlockState state = chunk.getBlockState(antenna);
+
+        if (!isTower(state)) {
+            return;
+        }
+
+        if (chunk.getBlockEntity(antenna)
+                instanceof TowerPlatformBlockEntity platform) {
+
+            capture(level, chunk, platform);
+
+        } else if (state.is(ModBlocks.RADIO_ANTENNA.get())) {
+
+            TowerStorage.get(level.getServer())
+                    .put(
+                            new TowerData(
+                                    new GlobalPos(
+                                            level.dimension(),
+                                            antenna.immutable()
+                                    ),
+                                    getMastHeight(chunk, antenna)
+                            )
+                    );
+        }
     }
 
     public static void unregister(
@@ -97,13 +219,16 @@ public final class TowerService {
             BlockPos antenna
     ) {
 
+        GlobalPos location = new GlobalPos(
+                level.dimension(),
+                antenna.immutable()
+        );
+
         TowerStorage.get(level.getServer())
-                .remove(
-                        new GlobalPos(
-                                level.dimension(),
-                                antenna
-                        )
-                );
+                .remove(location);
+
+        RelayPathStorage.get(level.getServer())
+                .removeTower(location);
     }
 
     public static void mastChanged(
@@ -137,43 +262,62 @@ public final class TowerService {
         TowerStorage storage =
                 TowerStorage.get(level.getServer());
 
-        List<TowerData> result =
-                new ArrayList<>();
+        List<TowerData> result = new ArrayList<>();
 
-        for (TowerData tower : storage.getTowers()) {
+        for (TowerData saved : storage.getTowers()) {
 
-            if (!tower.location().dimension()
+            if (!saved.location().dimension()
                     .equals(level.dimension())) {
 
                 continue;
             }
 
-            BlockPos pos = tower.location().pos();
+            BlockPos pos = saved.location().pos();
 
-            if (!level.hasChunkAt(pos)) {
+            LevelChunk chunk = level.getChunkSource()
+                    .getChunkNow(
+                            pos.getX() >> 4,
+                            pos.getZ() >> 4
+                    );
 
-                result.add(tower);
+            if (chunk == null) {
+
+                result.add(saved);
 
                 continue;
             }
 
-            if (!isTower(level.getBlockState(pos))) {
+            if (!isTower(chunk.getBlockState(pos))) {
 
-                storage.remove(tower.location());
+                unregister(level, pos);
 
                 continue;
             }
 
-            TowerData updated = new TowerData(
-                    tower.location(),
-                    getMastHeight(level, pos)
-            );
+            TowerData updated;
+
+            if (chunk.getBlockEntity(pos)
+                    instanceof TowerPlatformBlockEntity platform) {
+
+                updated = snapshot(
+                        level,
+                        chunk,
+                        platform
+                );
+
+            } else {
+
+                updated = new TowerData(
+                        saved.location(),
+                        getMastHeight(chunk, pos)
+                );
+            }
 
             storage.put(updated);
 
             result.add(updated);
         }
 
-        return result;
+        return List.copyOf(result);
     }
 }

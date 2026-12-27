@@ -126,5 +126,6 @@
   "map.silentwars.active": "Антенны включены",
   "map.silentwars.offline": "Неактивна",
   "map.silentwars.unloaded": "Не загружена",
-  "map.silentwars.mast_height": "Высота мачты: %s блоков"
+  "map.silentwars.mast_height": "Высота мачты: %s блоков",
+  "map.silentwars.autonomous": "Автономная работа"
 }

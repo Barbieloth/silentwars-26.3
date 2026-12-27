@@ -3,8 +3,8 @@ package me.barbieloth.silentwars.service;
 import me.barbieloth.silentwars.signal.Signal;
 import me.barbieloth.silentwars.tower.antenna.AntennaType;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -23,8 +23,8 @@ public final class RadioRelayService {
 
     public static double connectionQuality(
             ServerLevel level,
-            Vec3 from,
-            Vec3 to,
+            BlockPos first,
+            BlockPos second,
             List<Dish> transmitters,
             List<Dish> receivers
     ) {
@@ -34,6 +34,10 @@ public final class RadioRelayService {
 
             return 0;
         }
+
+        Vec3 from = RelayPathService.center(first);
+
+        Vec3 to = RelayPathService.center(second);
 
         double distance = from.distanceTo(to);
 
@@ -77,11 +81,10 @@ public final class RadioRelayService {
                     continue;
                 }
 
-                double effectiveRange =
-                        Math.min(
-                                transmitter.range(),
-                                receiver.range()
-                        );
+                double effectiveRange = Math.min(
+                        transmitter.range(),
+                        receiver.range()
+                );
 
                 double quality = Signal.quality(
                         distance,
@@ -96,51 +99,15 @@ public final class RadioRelayService {
             return 0;
         }
 
-        if (!hasLineOfSight(level, from, to)) {
+        if (!RelayPathService.hasLineOfSight(
+                level,
+                first,
+                second
+        )) {
+
             return 0;
         }
 
         return best;
-    }
-
-    public static boolean hasLineOfSight(
-            ServerLevel level,
-            Vec3 from,
-            Vec3 to
-    ) {
-
-        return BlockGetter.<Boolean, ServerLevel>traverseBlocks(
-                from,
-                to,
-                level,
-
-                (world, pos) -> {
-
-                    if (!world.hasChunkAt(pos)) {
-                        return false;
-                    }
-
-                    var state = world.getBlockState(pos);
-
-                    if (state.isAir()) {
-                        return null;
-                    }
-
-                    var shape =
-                            state.getCollisionShape(
-                                    world,
-                                    pos
-                            );
-
-                    if (shape.clip(from, to, pos) != null) {
-
-                        return false;
-                    }
-
-                    return null;
-                },
-
-                world -> true
-        );
     }
 }

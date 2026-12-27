@@ -644,13 +644,17 @@ public class WorldMapScreen extends Screen {
 
         lines.add(
                 Component.translatable(
-                        !tower.loaded()
+                        isOnline(tower)
 
-                                ? "map.silentwars.unloaded"
-
-                                : isOnline(tower)
+                                ? tower.loaded()
 
                                 ? "map.silentwars.active"
+
+                                : "map.silentwars.autonomous"
+
+                                : !tower.loaded()
+
+                                ? "map.silentwars.unloaded"
 
                                 : "map.silentwars.offline"
                 )

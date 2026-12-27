@@ -126,5 +126,6 @@
   "map.silentwars.active": "Active antennas",
   "map.silentwars.offline": "Offline",
   "map.silentwars.unloaded": "Unloaded",
-  "map.silentwars.mast_height": "Mast height: %s blocks"
+  "map.silentwars.mast_height": "Mast height: %s blocks",
+  "map.silentwars.autonomous": "Autonomous operation"
 }

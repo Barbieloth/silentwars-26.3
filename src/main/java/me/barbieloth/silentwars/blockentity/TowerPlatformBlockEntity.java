@@ -240,11 +240,6 @@ public class TowerPlatformBlockEntity
 
         if (getLevel() instanceof ServerLevel serverLevel) {
 
-            TowerService.unregister(
-                    serverLevel,
-                    pos
-            );
-
             Containers.dropContents(
                     serverLevel,
                     pos,
@@ -252,6 +247,11 @@ public class TowerPlatformBlockEntity
             );
 
             clearContent();
+
+            TowerService.unregister(
+                    serverLevel,
+                    pos
+            );
         }
 
         super.preRemoveSideEffects(pos, state);
@@ -279,7 +279,11 @@ public class TowerPlatformBlockEntity
                 && serverLevel.getBlockEntity(getBlockPos()) == this) {
 
             BlockState state = getBlockState();
-
+            TowerService.capture(
+                    serverLevel,
+                    serverLevel,
+                    this
+            );
             serverLevel.sendBlockUpdated(
                     getBlockPos(),
                     state,
