@@ -14,6 +14,10 @@ import me.barbieloth.silentwars.items.StampItem;
 import me.barbieloth.silentwars.items.SealItem;
 import me.barbieloth.silentwars.items.SealPackItem;
 import net.minecraft.world.item.BlockItem;
+import me.barbieloth.silentwars.items.AntennaItem;
+import me.barbieloth.silentwars.items.ControllerItem;
+import me.barbieloth.silentwars.tower.antenna.AntennaType;
+import me.barbieloth.silentwars.tower.controller.ControllerTier;
 
 public class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SilentWars.MODID);
@@ -68,5 +72,65 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem(
                     "radio_antenna",
                     ModBlocks.RADIO_ANTENNA
+            );
+    public static final DeferredItem<AntennaItem> SECTOR_ANTENNA =
+            antenna("sector_antenna", AntennaType.SECTOR);
+
+    public static final DeferredItem<AntennaItem> RADIO_RELAY_ANTENNA =
+            antenna("radio_relay_antenna", AntennaType.RADIO_RELAY);
+
+    public static final DeferredItem<AntennaItem> MASSIVE_MIMO_ANTENNA =
+            antenna("massive_mimo_antenna", AntennaType.MASSIVE_MIMO);
+
+    public static final DeferredItem<AntennaItem> OMNIDIRECTIONAL_ANTENNA =
+            antenna("omnidirectional_antenna", AntennaType.OMNIDIRECTIONAL);
+
+    public static final DeferredItem<AntennaItem> BROADCAST_ANTENNA =
+            antenna("broadcast_antenna", AntennaType.BROADCAST);
+
+    public static final DeferredItem<AntennaItem> SATELLITE_ANTENNA =
+            antenna("satellite_antenna", AntennaType.SATELLITE);
+
+    private static DeferredItem<AntennaItem> antenna(
+            String name,
+            AntennaType type
+    ) {
+        return ITEMS.registerItem(
+                name,
+                properties -> new AntennaItem(type, properties),
+                properties -> properties.stacksTo(1)
+        );
+    }
+
+    public static final DeferredItem<ControllerItem> CONTROLLER_BASIC =
+            controller("controller_basic", ControllerTier.BASIC);
+
+    public static final DeferredItem<ControllerItem> CONTROLLER_PROFESSIONAL =
+            controller("controller_professional", ControllerTier.PROFESSIONAL);
+
+    public static final DeferredItem<ControllerItem> CONTROLLER_ADVANCED =
+            controller("controller_advanced", ControllerTier.ADVANCED);
+
+    private static DeferredItem<ControllerItem> controller(
+            String name,
+            ControllerTier tier
+    ) {
+        return ITEMS.registerItem(
+                name,
+                properties -> new ControllerItem(tier, properties),
+                properties -> properties.stacksTo(1)
+        );
+    }
+
+    public static final DeferredItem<BlockItem> TOWER_PLATFORM_4 =
+            ITEMS.registerSimpleBlockItem(
+                    "tower_platform_4",
+                    ModBlocks.TOWER_PLATFORM_4
+            );
+
+    public static final DeferredItem<BlockItem> TOWER_PLATFORM_8 =
+            ITEMS.registerSimpleBlockItem(
+                    "tower_platform_8",
+                    ModBlocks.TOWER_PLATFORM_8
             );
 }

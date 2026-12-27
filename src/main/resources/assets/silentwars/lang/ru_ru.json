@@ -86,5 +86,20 @@
   "message.silentwars.document_stamp_missing": "Выбранный штамп недоступен",
   "block.silentwars.radio_mast": "Радиомачта",
   "block.silentwars.radio_antenna": "Радиоантенна",
-  "message.silentwars.tower_info": "Мачта: %s блоков | Дальность: %s м"
+  "message.silentwars.tower_info": "Мачта: %s блоков | Дальность: %s м",
+  "block.silentwars.tower_platform_4": "Антенная платформа на 4 порта",
+  "block.silentwars.tower_platform_8": "Антенная платформа на 8 портов",
+
+  "item.silentwars.sector_antenna": "Секторная антенна",
+  "item.silentwars.radio_relay_antenna": "Радиорелейная антенна",
+  "item.silentwars.massive_mimo_antenna": "Антенна Massive MIMO",
+  "item.silentwars.omnidirectional_antenna": "Всенаправленная антенна",
+  "item.silentwars.broadcast_antenna": "Радиовещательная антенна",
+  "item.silentwars.satellite_antenna": "Спутниковая антенна",
+
+  "item.silentwars.controller_basic": "Базовый контроллер",
+  "item.silentwars.controller_professional": "Профессиональный контроллер",
+  "item.silentwars.controller_advanced": "Продвинутый контроллер",
+
+  "message.silentwars.platform_empty": "Портов: %s | Оборудование не установлено"
 }

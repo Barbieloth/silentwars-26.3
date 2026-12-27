@@ -2,6 +2,7 @@ package me.barbieloth.silentwars.registry;
 
 import me.barbieloth.silentwars.SilentWars;
 import me.barbieloth.silentwars.blocks.RadioTowerBlock;
+import me.barbieloth.silentwars.blocks.TowerPlatformBlock;
 
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -25,7 +26,8 @@ public class ModBlocks {
                     () -> BlockBehaviour.Properties.of()
                             .strength(4.0F, 6.0F)
                             .sound(SoundType.METAL)
-                            .pushReaction(PushReaction.PUSH)
+                            .noOcclusion()
+                            .pushReaction(PushReaction.IMMOVEABLE)
             );
 
     public static final DeferredBlock<RadioTowerBlock> RADIO_ANTENNA =
@@ -38,6 +40,32 @@ public class ModBlocks {
                     () -> BlockBehaviour.Properties.of()
                             .strength(3.0F, 5.0F)
                             .sound(SoundType.METAL)
-                            .pushReaction(PushReaction.PUSH)
+                            .pushReaction(PushReaction.IMMOVEABLE)
             );
+
+    public static final DeferredBlock<TowerPlatformBlock>
+            TOWER_PLATFORM_4 =
+            platform("tower_platform_4", 4);
+
+    public static final DeferredBlock<TowerPlatformBlock>
+            TOWER_PLATFORM_8 =
+            platform("tower_platform_8", 8);
+
+    private static DeferredBlock<TowerPlatformBlock> platform(
+            String name,
+            int slots
+    ) {
+        return BLOCKS.registerBlock(
+                name,
+                properties -> new TowerPlatformBlock(
+                        properties,
+                        slots
+                ),
+                () -> BlockBehaviour.Properties.of()
+                        .strength(4.0F, 6.0F)
+                        .sound(SoundType.METAL)
+                        .noOcclusion()
+                        .pushReaction(PushReaction.IMMOVEABLE)
+        );
+    }
 }

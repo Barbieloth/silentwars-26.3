@@ -32,7 +32,19 @@ public class ModCreativeTabs {
                         output.accept(ModItems.STAMP.get());
                         output.accept(ModItems.SEAL_PACK.get());
                         output.accept(ModItems.RADIO_MAST.get());
-                        output.accept(ModItems.RADIO_ANTENNA.get());
+                        output.accept(ModItems.TOWER_PLATFORM_4.get());
+                        output.accept(ModItems.TOWER_PLATFORM_8.get());
+
+                        output.accept(ModItems.SECTOR_ANTENNA.get());
+                        output.accept(ModItems.RADIO_RELAY_ANTENNA.get());
+                        output.accept(ModItems.MASSIVE_MIMO_ANTENNA.get());
+                        output.accept(ModItems.OMNIDIRECTIONAL_ANTENNA.get());
+                        output.accept(ModItems.BROADCAST_ANTENNA.get());
+                        output.accept(ModItems.SATELLITE_ANTENNA.get());
+
+                        output.accept(ModItems.CONTROLLER_BASIC.get());
+                        output.accept(ModItems.CONTROLLER_PROFESSIONAL.get());
+                        output.accept(ModItems.CONTROLLER_ADVANCED.get());
 
 
 

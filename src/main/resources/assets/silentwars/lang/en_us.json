@@ -86,5 +86,20 @@
   "message.silentwars.document_stamp_missing": "The selected stamp is unavailable",
   "block.silentwars.radio_mast": "Radio Mast",
   "block.silentwars.radio_antenna": "Radio Antenna",
-  "message.silentwars.tower_info": "Mast: %s blocks | Range: %s m"
+  "message.silentwars.tower_info": "Mast: %s blocks | Range: %s m",
+  "block.silentwars.tower_platform_4": "Basic Antenna Platform",
+  "block.silentwars.tower_platform_8": "Advanced Antenna Platform",
+
+  "item.silentwars.sector_antenna": "Sector Antenna",
+  "item.silentwars.radio_relay_antenna": "Radio Relay Antenna",
+  "item.silentwars.massive_mimo_antenna": "Massive MIMO Antenna",
+  "item.silentwars.omnidirectional_antenna": "Omnidirectional Antenna",
+  "item.silentwars.broadcast_antenna": "Broadcast Antenna",
+  "item.silentwars.satellite_antenna": "Satellite Antenna",
+
+  "item.silentwars.controller_basic": "Basic Controller",
+  "item.silentwars.controller_professional": "Professional Controller",
+  "item.silentwars.controller_advanced": "Advanced Controller",
+
+  "message.silentwars.platform_empty": "Antenna ports: %s | No equipment installed"
 }
