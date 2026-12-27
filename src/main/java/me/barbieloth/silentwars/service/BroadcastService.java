@@ -1,6 +1,7 @@
 package me.barbieloth.silentwars.service;
 
 import me.barbieloth.silentwars.blockentity.TowerPlatformBlockEntity;
+import me.barbieloth.silentwars.config.ServerConfig;
 import me.barbieloth.silentwars.items.ControllerItem;
 import me.barbieloth.silentwars.items.RadioReceiverItem;
 import me.barbieloth.silentwars.registry.ModComponents;
@@ -24,9 +25,6 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class BroadcastService {
-
-    public static final double MICROPHONE_RANGE = 48.0;
-
     private static final Map<ServerPlayer, Long> LAST_BROADCAST =
             new WeakHashMap<>();
 
@@ -178,7 +176,9 @@ public final class BroadcastService {
         Vec3 origin = Vec3.atCenterOf(pos);
 
         if (origin.distanceTo(sender.position())
-                > MICROPHONE_RANGE) {
+                > ServerConfig.value(
+                ServerConfig.MICROPHONE_RANGE
+        )) {
 
             fail(
                     sender,
@@ -239,7 +239,9 @@ public final class BroadcastService {
 
         if (previous != null
 
-                && now - previous < 1_000_000_000L) {
+                && now - previous < ServerConfig.value(
+                ServerConfig.BROADCAST_COOLDOWN
+        ) * 1_000_000L) {
 
             return;
         }

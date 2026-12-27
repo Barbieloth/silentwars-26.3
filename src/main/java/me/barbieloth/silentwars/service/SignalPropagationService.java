@@ -6,9 +6,9 @@ import me.barbieloth.silentwars.tower.antenna.AntennaConfiguration;
 import me.barbieloth.silentwars.tower.antenna.AntennaType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
+import me.barbieloth.silentwars.config.ServerConfig;
 
 public final class SignalPropagationService {
-    public static final double RADIO_RELAY_RANGE_MULTIPLIER = 2.0;
     private SignalPropagationService() {
     }
 
@@ -24,7 +24,9 @@ public final class SignalPropagationService {
                 configuration.antennaType()
                         .equals(AntennaType.RADIO_RELAY.name())
 
-                        ? RADIO_RELAY_RANGE_MULTIPLIER
+                        ? ServerConfig.value(
+                        ServerConfig.RADIO_RELAY_MULTIPLIER
+                )
 
                         : 1.0;
 

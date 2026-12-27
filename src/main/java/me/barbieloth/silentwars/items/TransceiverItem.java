@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
-
+import me.barbieloth.silentwars.config.ServerConfig;
 import java.util.function.Consumer;
 
 public class TransceiverItem extends Item {
@@ -86,7 +86,12 @@ public class TransceiverItem extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, EquipmentSlot slot) {
-        if (level.getGameTime() % 3 != 0) return;
+        if (level.getGameTime() % ServerConfig.value(
+                ServerConfig.ANTENNA_EXTENSION_TICKS
+        ) != 0) {
+
+            return;
+        }
 
         boolean held = slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND;
         int goal = held ? stack.getOrDefault(ModComponents.ANTENNA_TARGET.get(), ANTENNA_MAX) : 0;

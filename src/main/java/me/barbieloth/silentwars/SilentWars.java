@@ -21,13 +21,21 @@ import me.barbieloth.silentwars.registry.ModBlockEntities;
 import me.barbieloth.silentwars.network.SaveAntennaConfigPayload;
 import me.barbieloth.silentwars.network.TowerMapPayload;
 import me.barbieloth.silentwars.tower.TowerLifecycleHandler;
+import me.barbieloth.silentwars.config.ServerConfig;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.config.ModConfig;
 
 @Mod(SilentWars.MODID)
 public class SilentWars {
     public static final String MODID = "silentwars";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public SilentWars(IEventBus modBus) {
+    public SilentWars(IEventBus modBus, ModContainer modContainer) {
+        modContainer.registerConfig(
+                ModConfig.Type.SERVER,
+                ServerConfig.SPEC,
+                "silentwars-server.toml"
+        );
         ModComponents.COMPONENTS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);

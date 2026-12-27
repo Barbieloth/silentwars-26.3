@@ -6,7 +6,7 @@ import me.barbieloth.silentwars.tower.antenna.AntennaType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
-
+import me.barbieloth.silentwars.config.ServerConfig;
 import java.util.List;
 
 public final class RadioRelayService {
@@ -103,7 +103,10 @@ public final class RadioRelayService {
             }
         }
 
-        if (best < 0.05) {
+        if (best < ServerConfig.value(
+                ServerConfig.MIN_SIGNAL_QUALITY
+        )) {
+
             return 0;
         }
 

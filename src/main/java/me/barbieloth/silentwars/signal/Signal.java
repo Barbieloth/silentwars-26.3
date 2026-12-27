@@ -6,22 +6,52 @@ import net.minecraft.world.item.ItemStack;
 import me.barbieloth.silentwars.service.RadioEnvironmentService;
 import net.minecraft.world.phys.Vec3;
 import java.util.concurrent.ThreadLocalRandom;
+import me.barbieloth.silentwars.config.ServerConfig;
 
 public class Signal {
-    public static final double VOICE_RANGE = 30;
-    private static final double CLEAR_PART = 0.6;
-    private static final double[] ANTENNA_POWER = {0.25, 0.6, 1.0};
     private static final String[] NOISE = {"#", "%", "*", "~", "-", "?", "&", "@", "=", ".", "░", "▒"};
     private static final String[] HISS = {" *кшш* ", " *пшш* ", " ..хрр.. ", " *треск* "};
 
     public static boolean inRange(ServerPlayer from, ServerPlayer to, double range) {
         return from.level() == to.level() && from.distanceToSqr(to) <= range * range;
     }
+    public static double voiceRange() {
 
+        return ServerConfig.value(
+                ServerConfig.LOCAL_CHAT_RANGE
+        );
+    }
     public static double reach(ItemStack stack) {
-        if (!(stack.getItem() instanceof TransceiverItem radio)) return 0;
-        int antenna = Math.clamp(TransceiverItem.getAntenna(stack), 0, ANTENNA_POWER.length - 1);
-        return radio.tier().range * ANTENNA_POWER[antenna];
+
+        if (!(stack.getItem()
+                instanceof TransceiverItem radio)) {
+
+            return 0;
+        }
+
+        int antenna = Math.clamp(
+                TransceiverItem.getAntenna(stack),
+                0,
+                2
+        );
+
+        double multiplier = switch (antenna) {
+
+            case 0 -> ServerConfig.value(
+                    ServerConfig.ANTENNA_RETRACTED
+            );
+
+            case 1 -> ServerConfig.value(
+                    ServerConfig.ANTENNA_HALF
+            );
+
+            default -> ServerConfig.value(
+                    ServerConfig.ANTENNA_FULL
+            );
+        };
+
+        return radio.tier().getRange()
+                * multiplier;
     }
     public static double anyReach(ServerPlayer player) {
         double best = 0;
@@ -88,14 +118,19 @@ public class Signal {
             double distance,
             double range
     ) {
+
         if (range <= 0) {
             return 0;
         }
 
+        double clearPart = ServerConfig.value(
+                ServerConfig.CLEAR_SIGNAL_PART
+        );
+
         double ratio = distance / range;
 
         return Math.clamp(
-                (1 - ratio) / (1 - CLEAR_PART),
+                (1 - ratio) / (1 - clearPart),
                 0.0,
                 1.0
         );

@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 import me.barbieloth.silentwars.items.BroadcastMicrophoneItem;
 import me.barbieloth.silentwars.service.BroadcastService;
+import me.barbieloth.silentwars.config.ServerConfig;
 
 public class ChatHandler {
 
@@ -31,9 +32,6 @@ public class ChatHandler {
 
     private static final int SOS_FREQUENCY =
             Frequency.ofChannel(8);
-
-    private static final long SOS_COOLDOWN_MS =
-            30_000;
 
     private static final Map<UUID, Long> LAST_SOS =
             new HashMap<>();
@@ -96,7 +94,10 @@ public class ChatHandler {
             long left = LAST_SOS.getOrDefault(
                     sender.getUUID(),
                     0L
-            ) + SOS_COOLDOWN_MS - now;
+
+            ) + ServerConfig.value(
+                    ServerConfig.SOS_COOLDOWN
+            ) * 1000L - now;
 
             if (left > 0) {
 
@@ -200,7 +201,7 @@ public class ChatHandler {
             if (Signal.inRange(
                     sender,
                     listener,
-                    Signal.VOICE_RANGE
+                    Signal.voiceRange()
             ) && (quality == 0 || listener != sender)) {
 
                 listener.sendSystemMessage(

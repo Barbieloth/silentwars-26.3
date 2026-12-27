@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.barbieloth.silentwars.tower.antenna.AntennaConfiguration;
 
 import net.minecraft.core.GlobalPos;
-
+import me.barbieloth.silentwars.config.ServerConfig;
 import java.util.List;
 
 public record TowerData(
@@ -17,10 +17,6 @@ public record TowerData(
 ) {
 
     public static final int MAX_HEIGHT = 32;
-
-    public static final double BASE_RANGE = 400;
-
-    public static final double RANGE_PER_BLOCK = 50;
 
     public static final Codec<TowerData> CODEC =
             RecordCodecBuilder.create(instance ->
@@ -69,7 +65,10 @@ public record TowerData(
 
     public double range() {
 
-        return BASE_RANGE
-                + mastHeight * RANGE_PER_BLOCK;
+        return ServerConfig.value(
+                ServerConfig.TOWER_BASE_RANGE
+        ) + mastHeight * ServerConfig.value(
+                ServerConfig.TOWER_RANGE_PER_BLOCK
+        );
     }
 }

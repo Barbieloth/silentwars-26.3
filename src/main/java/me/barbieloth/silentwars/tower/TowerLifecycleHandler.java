@@ -6,7 +6,7 @@ import me.barbieloth.silentwars.service.TowerService;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.LevelChunk;
-
+import me.barbieloth.silentwars.config.ServerConfig;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -57,7 +57,10 @@ public final class TowerLifecycleHandler {
             return;
         }
 
-        if (level.getGameTime() % 100 != 0) {
+        if (level.getGameTime() % ServerConfig.value(
+                ServerConfig.TOWER_UPDATE_TICKS
+        ) != 0) {
+
             return;
         }
 

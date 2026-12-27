@@ -8,19 +8,11 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
-
+import me.barbieloth.silentwars.config.ServerConfig;
 import java.util.HashMap;
 import java.util.Map;
 
 public final class RadioEnvironmentService {
-
-    private static final double MIN_QUALITY = 0.05;
-
-    private static final double LEAVES_FACTOR = 0.97;
-    private static final double WOOD_FACTOR = 0.92;
-    private static final double SOLID_FACTOR = 0.86;
-    private static final double FLUID_FACTOR = 0.80;
-
     private RadioEnvironmentService() {
     }
 
@@ -29,16 +21,37 @@ public final class RadioEnvironmentService {
             boolean relay
     ) {
 
-        if (!level.canHaveWeather()) {
+        if (!ServerConfig.value(
+                ServerConfig.WEATHER_ENABLED
+        ) || !level.canHaveWeather()) {
+
             return 1.0;
         }
 
         if (level.isThundering()) {
-            return relay ? 0.65 : 0.82;
+
+            return relay
+
+                    ? ServerConfig.value(
+                    ServerConfig.RELAY_THUNDER_FACTOR
+            )
+
+                    : ServerConfig.value(
+                    ServerConfig.RADIO_THUNDER_FACTOR
+            );
         }
 
         if (level.isRaining()) {
-            return relay ? 0.90 : 0.98;
+
+            return relay
+
+                    ? ServerConfig.value(
+                    ServerConfig.RELAY_RAIN_FACTOR
+            )
+
+                    : ServerConfig.value(
+                    ServerConfig.RADIO_RAIN_FACTOR
+            );
         }
 
         return 1.0;
@@ -61,11 +74,17 @@ public final class RadioEnvironmentService {
                 range * weather
         ) * weather;
 
-        if (quality < MIN_QUALITY) {
+        if (quality < ServerConfig.value(
+                ServerConfig.MIN_SIGNAL_QUALITY
+        )) {
+
             return 0;
         }
 
-        if (from.distanceToSqr(to) < 0.0001) {
+        if (!ServerConfig.value(
+                ServerConfig.OBSTACLES_ENABLED
+        ) || from.distanceToSqr(to) < 0.0001) {
+
             return quality;
         }
 
@@ -83,7 +102,25 @@ public final class RadioEnvironmentService {
             Vec3 to,
             double quality
     ) {
+        double minQuality = ServerConfig.value(
+                ServerConfig.MIN_SIGNAL_QUALITY
+        );
 
+        double leavesFactor = ServerConfig.value(
+                ServerConfig.LEAVES_FACTOR
+        );
+
+        double woodFactor = ServerConfig.value(
+                ServerConfig.WOOD_FACTOR
+        );
+
+        double solidFactor = ServerConfig.value(
+                ServerConfig.SOLID_FACTOR
+        );
+
+        double fluidFactor = ServerConfig.value(
+                ServerConfig.FLUID_FACTOR
+        );
         BlockPos start = BlockPos.containing(from);
         BlockPos end = BlockPos.containing(to);
 
@@ -131,14 +168,14 @@ public final class RadioEnvironmentService {
 
                     if (!state.getFluidState().isEmpty()) {
 
-                        remaining[0] *= FLUID_FACTOR;
+                        remaining[0] *= fluidFactor;
 
                     } else if (!pos.equals(start)
                             && !pos.equals(end)) {
 
                         if (state.is(BlockTags.LEAVES)) {
 
-                            remaining[0] *= LEAVES_FACTOR;
+                            remaining[0] *= leavesFactor;
 
                         } else if (
                                 state.getCollisionShape(
@@ -154,16 +191,16 @@ public final class RadioEnvironmentService {
                             if (state.is(BlockTags.LOGS)
                                     || state.is(BlockTags.PLANKS)) {
 
-                                remaining[0] *= WOOD_FACTOR;
+                                remaining[0] *= woodFactor;
 
                             } else {
 
-                                remaining[0] *= SOLID_FACTOR;
+                                remaining[0] *= solidFactor;
                             }
                         }
                     }
 
-                    if (remaining[0] < MIN_QUALITY) {
+                    if (remaining[0] < minQuality) {
                         return 0.0;
                     }
 

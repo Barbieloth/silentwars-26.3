@@ -3,6 +3,7 @@ package me.barbieloth.silentwars.network;
 import io.netty.buffer.ByteBuf;
 
 import me.barbieloth.silentwars.SilentWars;
+import me.barbieloth.silentwars.config.ServerConfig;
 import me.barbieloth.silentwars.service.TowerMapService;
 import me.barbieloth.silentwars.tower.antenna.AntennaConfiguration;
 
@@ -204,7 +205,9 @@ public record TowerMapPayload(
 
                                 if (previous != null
                                         && now - previous
-                                        < 1_000_000_000L) {
+                                        < ServerConfig.value(
+                                        ServerConfig.MAP_REQUEST_COOLDOWN
+                                ) * 1_000_000L) {
 
                                     return;
                                 }
