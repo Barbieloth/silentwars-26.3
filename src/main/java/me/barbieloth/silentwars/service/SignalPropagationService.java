@@ -4,7 +4,7 @@ import me.barbieloth.silentwars.signal.Signal;
 import me.barbieloth.silentwars.tower.TowerData;
 import me.barbieloth.silentwars.tower.antenna.AntennaConfiguration;
 import me.barbieloth.silentwars.tower.antenna.AntennaType;
-
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 public final class SignalPropagationService {
@@ -102,6 +102,30 @@ public final class SignalPropagationService {
 
         return Signal.quality(
                 distance,
+                effectiveRange
+        );
+    }
+    public static double linkQuality(
+            ServerLevel level,
+            Vec3 origin,
+            Vec3 target,
+            double transmitterRange,
+            double receiverRange
+    ) {
+
+        if (transmitterRange <= 0
+                || receiverRange <= 0) {
+
+            return 0;
+        }
+
+        double effectiveRange =
+                (transmitterRange + receiverRange) / 2.0;
+
+        return RadioEnvironmentService.quality(
+                level,
+                origin,
+                target,
                 effectiveRange
         );
     }

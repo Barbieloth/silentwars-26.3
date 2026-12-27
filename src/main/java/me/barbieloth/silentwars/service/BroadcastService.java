@@ -284,18 +284,17 @@ public final class BroadcastService {
                 continue;
             }
 
-            double distance = origin.distanceTo(
-                    new Vec3(
-                            listener.getX(),
-                            listener.getEyeY(),
-                            listener.getZ()
-                    )
-            );
-
-            double quality = Signal.quality(
-                    distance,
-                    range
-            );
+            double quality =
+                    RadioEnvironmentService.quality(
+                            level,
+                            origin.add(0, 0.65, 0),
+                            new Vec3(
+                                    listener.getX(),
+                                    listener.getEyeY(),
+                                    listener.getZ()
+                            ),
+                            range
+                    );
 
             if (quality <= 0) {
                 continue;

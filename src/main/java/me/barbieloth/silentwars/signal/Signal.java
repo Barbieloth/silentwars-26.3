@@ -3,7 +3,8 @@ package me.barbieloth.silentwars.signal;
 import me.barbieloth.silentwars.items.TransceiverItem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-
+import me.barbieloth.silentwars.service.RadioEnvironmentService;
+import net.minecraft.world.phys.Vec3;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Signal {
@@ -52,12 +53,33 @@ public class Signal {
             ServerPlayer to,
             double range
     ) {
-        if (from.level() != to.level()) {
+
+        if (from.level() != to.level()
+                || range <= 0) {
+
             return 0;
         }
 
-        return quality(
-                Math.sqrt(from.distanceToSqr(to)),
+        if (from == to) {
+            return 1.0;
+        }
+
+        Vec3 origin = new Vec3(
+                from.getX(),
+                from.getEyeY(),
+                from.getZ()
+        );
+
+        Vec3 target = new Vec3(
+                to.getX(),
+                to.getEyeY(),
+                to.getZ()
+        );
+
+        return RadioEnvironmentService.quality(
+                from.level(),
+                origin,
+                target,
                 range
         );
     }

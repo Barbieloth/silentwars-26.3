@@ -36,16 +36,21 @@ public final class RadioRelayService {
         }
 
         Vec3 from = RelayPathService.center(first);
-
         Vec3 to = RelayPathService.center(second);
 
         double distance = from.distanceTo(to);
+
+        double weather =
+                RadioEnvironmentService.weatherFactor(
+                        level,
+                        true
+                );
 
         double best = 0;
 
         for (Dish transmitter : transmitters) {
 
-            if (distance >= transmitter.range()) {
+            if (distance >= transmitter.range() * weather) {
                 continue;
             }
 
@@ -67,7 +72,7 @@ public final class RadioRelayService {
                     continue;
                 }
 
-                if (distance >= receiver.range()) {
+                if (distance >= receiver.range() * weather) {
                     continue;
                 }
 
@@ -84,18 +89,21 @@ public final class RadioRelayService {
                 double effectiveRange = Math.min(
                         transmitter.range(),
                         receiver.range()
-                );
+                ) * weather;
 
                 double quality = Signal.quality(
                         distance,
                         effectiveRange
-                );
+                ) * weather;
 
-                best = Math.max(best, quality);
+                best = Math.max(
+                        best,
+                        quality
+                );
             }
         }
 
-        if (best <= 0) {
+        if (best < 0.05) {
             return 0;
         }
 

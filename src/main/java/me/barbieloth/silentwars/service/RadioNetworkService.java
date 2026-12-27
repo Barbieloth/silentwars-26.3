@@ -33,7 +33,8 @@ public final class RadioNetworkService {
 
         public Vec3 center() {
 
-            return Vec3.atCenterOf(position);
+            return Vec3.atCenterOf(position)
+                    .add(0, 0.65, 0);
         }
 
         public Vec3 relayCenter() {
@@ -188,6 +189,7 @@ public final class RadioNetworkService {
 
             double quality =
                     SignalPropagationService.linkQuality(
+                            level,
                             senderPosition,
                             node.center(),
                             senderReach,
@@ -323,6 +325,7 @@ public final class RadioNetworkService {
 
             double download =
                     SignalPropagationService.linkQuality(
+                            transmission.level(),
                             downlink.position(),
                             receiverPosition,
                             downlink.range(),
