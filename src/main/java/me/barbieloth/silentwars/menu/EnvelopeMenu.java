@@ -1,12 +1,11 @@
 package me.barbieloth.silentwars.menu;
 
-import me.barbieloth.silentwars.document.EnvelopeData;
-import me.barbieloth.silentwars.document.EnvelopeState;
-import me.barbieloth.silentwars.document.EnvelopeStorage;
+import me.barbieloth.silentwars.document.*;
 import me.barbieloth.silentwars.items.EnvelopeItem;
 import me.barbieloth.silentwars.registry.ModComponents;
 import me.barbieloth.silentwars.registry.ModItems;
 import me.barbieloth.silentwars.registry.ModMenus;
+import me.barbieloth.silentwars.service.EnvelopeService;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -19,30 +18,21 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import me.barbieloth.silentwars.document.StampPattern;
-import me.barbieloth.silentwars.items.StampItem;
+
 import java.util.List;
 import java.util.UUID;
-import me.barbieloth.silentwars.document.EnvelopeImprintGeometry;
-import me.barbieloth.silentwars.document.StampPattern;
-import me.barbieloth.silentwars.items.StampItem;
-import me.barbieloth.silentwars.document.EnvelopeSeal;
-import me.barbieloth.silentwars.document.EnvelopeSealGeometry;
-import me.barbieloth.silentwars.document.SealStorage;
-import me.barbieloth.silentwars.document.SealBatch;
-import me.barbieloth.silentwars.items.SealItem;
 
 public class EnvelopeMenu extends AbstractContainerMenu {
 
     public static final int BUTTON_CLOSE = 0;
     public static final int BUTTON_OPEN = 1;
-    private final SimpleContainer documents;
 
+    private final SimpleContainer documents;
     private final Inventory inventory;
     private final EnvelopeState state;
     private final int lockedSlot;
 
-    private final EnvelopeStorage storage;
+    private final EnvelopeService service;
     private final UUID envelopeId;
 
     private EnvelopeData currentData;
@@ -68,7 +58,7 @@ public class EnvelopeMenu extends AbstractContainerMenu {
             Inventory inventory,
             int lockedSlot,
             EnvelopeState state,
-            EnvelopeStorage storage,
+            EnvelopeService service,
             UUID envelopeId,
             EnvelopeData data
     ) {
@@ -77,17 +67,19 @@ public class EnvelopeMenu extends AbstractContainerMenu {
         this.inventory = inventory;
         this.lockedSlot = lockedSlot;
         this.state = state;
-        this.storage = storage;
+        this.service = service;
         this.envelopeId = envelopeId;
         this.currentData = data;
 
-        this.documents = new SimpleContainer(3);
+        this.documents = new SimpleContainer(
+                EnvelopeData.SLOT_COUNT
+        );
 
-        // Загружаем документы только в доступное меню
         if (data != null && areDocumentsVisible()) {
+
             List<ItemStack> items = data.documents();
 
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < EnvelopeData.SLOT_COUNT; i++) {
                 documents.setItem(i, items.get(i));
             }
         }
@@ -109,17 +101,19 @@ public class EnvelopeMenu extends AbstractContainerMenu {
             return;
         }
 
-        UUID id = envelope.get(ModComponents.ENVELOPE_ID.get());
+        UUID id = envelope.get(
+                ModComponents.ENVELOPE_ID.get()
+        );
 
         if (id == null) {
             return;
         }
 
-        EnvelopeStorage storage = EnvelopeStorage.get(
+        EnvelopeService service = EnvelopeService.get(
                 player.level().getServer()
         );
 
-        EnvelopeData data = storage.find(id);
+        EnvelopeData data = service.find(id);
 
         if (data == null) {
             return;
@@ -140,7 +134,7 @@ public class EnvelopeMenu extends AbstractContainerMenu {
                                         playerInventory,
                                         slot,
                                         data.state(),
-                                        storage,
+                                        service,
                                         id,
                                         data
                                 ),
@@ -172,7 +166,7 @@ public class EnvelopeMenu extends AbstractContainerMenu {
 
     private void addDocumentSlots() {
 
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < EnvelopeData.SLOT_COUNT; i++) {
 
             addSlot(new Slot(documents, i, 61 + i * 18, 72) {
 
@@ -208,6 +202,7 @@ public class EnvelopeMenu extends AbstractContainerMenu {
     private void addPlayerInventory() {
 
         for (int row = 0; row < 3; row++) {
+
             for (int col = 0; col < 9; col++) {
 
                 int index = col + row * 9 + 9;
@@ -250,11 +245,12 @@ public class EnvelopeMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
 
-        if (storage == null) {
+        if (service == null) {
             return true;
         }
 
-        if (player.getInventory().getSelectedSlot() != lockedSlot) {
+        if (player.getInventory().getSelectedSlot()
+                != lockedSlot) {
             return false;
         }
 
@@ -264,7 +260,10 @@ public class EnvelopeMenu extends AbstractContainerMenu {
                 && envelopeId.equals(
                 stack.get(ModComponents.ENVELOPE_ID.get())
         )
-                && storage.find(envelopeId) == currentData;
+                && service.isCurrent(
+                envelopeId,
+                currentData
+        );
     }
 
     @Override
@@ -274,7 +273,6 @@ public class EnvelopeMenu extends AbstractContainerMenu {
             ContainerInput input,
             Player player
     ) {
-
         if (!stillValid(player)) {
             return;
         }
@@ -285,50 +283,51 @@ public class EnvelopeMenu extends AbstractContainerMenu {
             return;
         }
 
-        if (input == ContainerInput.SWAP && button == lockedSlot) {
+        if (input == ContainerInput.SWAP
+                && button == lockedSlot) {
             return;
         }
 
-        if (slotId >= 0 && slotId < 3 && !areDocumentsVisible()) {
+        if (slotId >= 0
+                && slotId < EnvelopeData.SLOT_COUNT
+                && !areDocumentsVisible()) {
             return;
         }
 
         super.clicked(slotId, button, input, player);
 
-        if (storage != null && areDocumentsVisible()) {
+        if (service != null && areDocumentsVisible()) {
             saveDocuments();
         }
     }
 
     private void saveDocuments() {
 
-        EnvelopeData updated = new EnvelopeData(
-                state,
+        EnvelopeData updated = service.saveDocuments(
+                envelopeId,
+                currentData,
                 List.of(
                         documents.getItem(0),
                         documents.getItem(1),
                         documents.getItem(2)
-                ),
-                currentData.imprint(),
-                currentData.imprintX(),
-                currentData.seal()
+                )
         );
 
-        if (storage.replace(envelopeId, currentData, updated)) {
+        if (updated != null) {
             currentData = updated;
         }
     }
 
-    // Shift + ЛКМ
     @Override
-    public ItemStack quickMoveStack(Player player, int index) {
-
+    public ItemStack quickMoveStack(
+            Player player,
+            int index
+    ) {
         if (!stillValid(player)
                 || index < 0
                 || index >= slots.size()
                 || index == 30 + lockedSlot
                 || !areDocumentsVisible()) {
-
             return ItemStack.EMPTY;
         }
 
@@ -341,7 +340,7 @@ public class EnvelopeMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
 
-        if (index < 3) {
+        if (index < EnvelopeData.SLOT_COUNT) {
 
             if (!moveItemStackTo(stack, 3, 39, true)) {
                 return ItemStack.EMPTY;
@@ -351,7 +350,6 @@ public class EnvelopeMenu extends AbstractContainerMenu {
 
             if (state != EnvelopeState.EMPTY
                     || !stack.is(ModItems.DOCUMENT.get())) {
-
                 return ItemStack.EMPTY;
             }
 
@@ -376,53 +374,62 @@ public class EnvelopeMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public boolean clickMenuButton(Player player, int buttonId) {
-
+    public boolean clickMenuButton(
+            Player player,
+            int buttonId
+    ) {
         if (!(player instanceof ServerPlayer serverPlayer)
-                || storage == null
+                || service == null
                 || !stillValid(player)
                 || !getCarried().isEmpty()) {
-
             return false;
         }
 
-        EnvelopeData updated;
+        EnvelopeData updated = switch (buttonId) {
 
-        if (buttonId == BUTTON_CLOSE
-                && state == EnvelopeState.EMPTY
-                && currentData.hasDocuments()) {
+            case BUTTON_CLOSE -> service.close(
+                    envelopeId,
+                    currentData
+            );
 
-            updated = currentData.close();
+            case BUTTON_OPEN -> service.open(
+                    envelopeId,
+                    currentData
+            );
 
-        } else if (buttonId == BUTTON_OPEN
-                && (state == EnvelopeState.CLOSED
-                || state == EnvelopeState.SEALED)) {
+            default -> null;
+        };
 
-            updated = currentData.open();
-
-        } else {
-
+        if (updated == null) {
             return false;
         }
 
-        if (!storage.replace(envelopeId, currentData, updated)) {
-            return false;
-        }
+        syncEnvelope(updated);
 
-        currentData = updated;
-
-        ItemStack envelope = inventory.getItem(lockedSlot);
-
-        EnvelopeItem.syncEnvelope(envelope, updated);
-
-        inventory.setChanged();
-
-        serverPlayer.closeContainer();
-
-        EnvelopeMenu.open(serverPlayer);
+        reopen(serverPlayer);
 
         return true;
     }
+
+    private void syncEnvelope(EnvelopeData updated) {
+
+        currentData = updated;
+
+        EnvelopeItem.syncEnvelope(
+                inventory.getItem(lockedSlot),
+                updated
+        );
+
+        inventory.setChanged();
+    }
+
+    private void reopen(ServerPlayer player) {
+
+        player.closeContainer();
+
+        EnvelopeMenu.open(player);
+    }
+
     public String getImprint() {
 
         return inventory.getItem(lockedSlot).getOrDefault(
@@ -449,53 +456,42 @@ public class EnvelopeMenu extends AbstractContainerMenu {
 
     public boolean canApplyStamp() {
 
-        ItemStack stamp = getCarried();
-
-        return state == EnvelopeState.CLOSED
-                && !hasImprint()
-                && stamp.getItem() instanceof StampItem
-                && StampItem.hasPattern(stamp);
+        return EnvelopeService.canApplyStamp(
+                state,
+                hasImprint(),
+                getCarried()
+        );
     }
+
     public boolean applyStamp(
             ServerPlayer player,
             int x,
             int y
     ) {
-
-        if (storage == null
-                || currentData == null
-                || !stillValid(player)
-                || currentData.hasImprint()
-                || !canApplyStamp()
-                || !EnvelopeImprintGeometry.canPlace(x, y)) {
-
+        if (service == null
+                || !stillValid(player)) {
             return false;
         }
 
-        String pattern = StampItem.getPattern(getCarried());
-
-        EnvelopeData updated = currentData.withImprint(
-                pattern,
-                x
+        EnvelopeData updated = service.applyStamp(
+                envelopeId,
+                currentData,
+                getCarried(),
+                x,
+                y
         );
 
-        if (!storage.replace(envelopeId, currentData, updated)) {
+        if (updated == null) {
             return false;
         }
 
-        currentData = updated;
-
-        EnvelopeItem.syncEnvelope(
-                inventory.getItem(lockedSlot),
-                updated
-        );
-
-        inventory.setChanged();
+        syncEnvelope(updated);
 
         broadcastChanges();
 
         return true;
     }
+
     public EnvelopeSeal getSeal() {
 
         return inventory.getItem(lockedSlot).get(
@@ -509,15 +505,11 @@ public class EnvelopeMenu extends AbstractContainerMenu {
 
     public boolean canApplySeal() {
 
-        ItemStack stack = getCarried();
-
-        return state == EnvelopeState.CLOSED
-                && hasImprint()
-                && !hasSeal()
-                && stack.getItem() instanceof SealItem
-                && SealItem.hasData(stack)
-                && SealBatch.isValidName(
-                SealItem.getSealName(stack)
+        return EnvelopeService.canApplySeal(
+                state,
+                hasImprint(),
+                hasSeal(),
+                getCarried()
         );
     }
 
@@ -536,91 +528,40 @@ public class EnvelopeMenu extends AbstractContainerMenu {
             int x,
             int y
     ) {
+        if (service == null
+                || !stillValid(player)) {
+            return false;
+        }
 
-        if (storage == null
-                || currentData == null
-                || !stillValid(player)
-                || !currentData.hasImprint()
-                || currentData.hasSeal()
-                || !canPlaceSeal(x, y)) {
+        EnvelopeService.SealResult result =
+                service.applySeal(
+                        envelopeId,
+                        currentData,
+                        getCarried(),
+                        x,
+                        y
+                );
+
+        if (!result.success()) {
+
+            if (result.errorKey() != null) {
+                player.sendOverlayMessage(
+                        Component.translatable(
+                                result.errorKey()
+                        )
+                );
+            }
 
             return false;
         }
 
-        ItemStack sealStack = getCarried();
-
-        UUID batchId = SealItem.getBatchId(sealStack);
-
-        String name = SealItem.getSealName(sealStack);
-
-        int number = SealItem.getSealNumber(sealStack);
-
-        SealStorage sealStorage = SealStorage.get(
-                player.level().getServer()
-        );
-
-        if (!sealStorage.isIssued(
-                batchId,
-                name,
-                number
-        )) {
-
-            player.sendOverlayMessage(
-                    Component.translatable(
-                            "message.silentwars.seal_invalid"
-                    )
-            );
-
-            return false;
-        }
-
-        if (storage.isSealUsed(number)) {
-
-            player.sendOverlayMessage(
-                    Component.translatable(
-                            "message.silentwars.seal_already_used"
-                    )
-            );
-
-            return false;
-        }
-
-        EnvelopeSeal seal = new EnvelopeSeal(
-                batchId,
-                name,
-                number,
-                x
-        );
-
-        EnvelopeData updated = currentData.withSeal(seal);
-
-        if (!storage.replace(
-                envelopeId,
-                currentData,
-                updated
-        )) {
-
-            return false;
-        }
-
-        currentData = updated;
-
-        sealStack.shrink(1);
-
-        if (sealStack.isEmpty()) {
+        if (getCarried().isEmpty()) {
             setCarried(ItemStack.EMPTY);
         }
 
-        EnvelopeItem.syncEnvelope(
-                inventory.getItem(lockedSlot),
-                updated
-        );
+        syncEnvelope(result.data());
 
-        inventory.setChanged();
-
-        player.closeContainer();
-
-        EnvelopeMenu.open(player);
+        reopen(player);
 
         return true;
     }
