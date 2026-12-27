@@ -8,7 +8,7 @@ import me.barbieloth.silentwars.tower.antenna.AntennaType;
 import net.minecraft.world.phys.Vec3;
 
 public final class SignalPropagationService {
-
+    public static final double RADIO_RELAY_RANGE_MULTIPLIER = 2.0;
     private SignalPropagationService() {
     }
 
@@ -20,7 +20,17 @@ public final class SignalPropagationService {
         double power =
                 configuration.power() / 100.0;
 
-        return tower.range() * Math.sqrt(power);
+        double multiplier =
+                configuration.antennaType()
+                        .equals(AntennaType.RADIO_RELAY.name())
+
+                        ? RADIO_RELAY_RANGE_MULTIPLIER
+
+                        : 1.0;
+
+        return tower.range()
+                * Math.sqrt(power)
+                * multiplier;
     }
 
     public static double azimuth(

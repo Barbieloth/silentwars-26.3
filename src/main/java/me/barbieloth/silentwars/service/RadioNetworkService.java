@@ -16,38 +16,63 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.PriorityQueue;
 
 public final class RadioNetworkService {
 
     private RadioNetworkService() {
     }
 
-    public record Repeater(
+    private record Node(
             BlockPos position,
-            double range
+            double accessRange,
+            List<RadioRelayService.Dish> dishes
     ) {
 
         public Vec3 center() {
 
             return Vec3.atCenterOf(position);
         }
+
+        public Vec3 relayCenter() {
+
+            return Vec3.atCenterOf(position)
+                    .add(0, 0.65, 0);
+        }
     }
 
-    public static List<Repeater> getRepeaters(
+    private record Visit(
+            int index,
+            double quality
+    ) {
+    }
+
+    public record Downlink(
+            Vec3 position,
+            double range,
+            double quality
+    ) {
+    }
+
+    public record Transmission(
             ServerLevel level,
-            int frequency
+            List<Downlink> downlinks
     ) {
 
-        if (frequency < 0) {
-            return List.of();
+        public Transmission {
+
+            downlinks = List.copyOf(downlinks);
         }
+    }
 
-        long frequencyHz =
-                Frequency.toHz(frequency);
+    private static List<Node> collectNodes(
+            ServerLevel level,
+            long frequencyHz
+    ) {
 
-        List<Repeater> repeaters =
-                new ArrayList<>();
+        List<Node> nodes = new ArrayList<>();
 
         for (TowerData tower
                 : TowerService.getTowers(level)) {
@@ -82,13 +107,16 @@ public final class RadioNetworkService {
                 continue;
             }
 
-            int activePorts = countActivePorts(platform);
-
-            if (activePorts > controllerItem.getTier()
-                    .getMaxAntennas()) {
+            if (countActivePorts(platform)
+                    > controllerItem.getTier().getMaxAntennas()) {
 
                 continue;
             }
+
+            double accessRange = 0;
+
+            List<RadioRelayService.Dish> dishes =
+                    new ArrayList<>();
 
             for (int slot = 0;
                  slot < platform.getAntennaSlots();
@@ -103,12 +131,6 @@ public final class RadioNetworkService {
                     continue;
                 }
 
-                if (antenna.getType()
-                        != AntennaType.OMNIDIRECTIONAL) {
-
-                    continue;
-                }
-
                 AntennaConfiguration configuration =
                         ControllerConfiguration.resolve(
                                 controller,
@@ -117,9 +139,7 @@ public final class RadioNetworkService {
                         );
 
                 if (configuration == null
-                        || !configuration.enabled()
-                        || configuration.frequencyHz()
-                        != frequencyHz) {
+                        || !configuration.enabled()) {
 
                     continue;
                 }
@@ -130,16 +150,44 @@ public final class RadioNetworkService {
                                 configuration
                         );
 
-                repeaters.add(
-                        new Repeater(
+                if (antenna.getType()
+                        == AntennaType.OMNIDIRECTIONAL
+
+                        && configuration.frequencyHz()
+                        == frequencyHz) {
+
+                    accessRange = Math.max(
+                            accessRange,
+                            range
+                    );
+                }
+
+                if (antenna.getType()
+                        == AntennaType.RADIO_RELAY) {
+
+                    dishes.add(
+                            new RadioRelayService.Dish(
+                                    configuration.frequencyHz(),
+                                    configuration.azimuth(),
+                                    range
+                            )
+                    );
+                }
+            }
+
+            if (accessRange > 0 || !dishes.isEmpty()) {
+
+                nodes.add(
+                        new Node(
                                 pos.immutable(),
-                                range
+                                accessRange,
+                                List.copyOf(dishes)
                         )
                 );
             }
         }
 
-        return List.copyOf(repeaters);
+        return List.copyOf(nodes);
     }
 
     private static int countActivePorts(
@@ -169,27 +217,175 @@ public final class RadioNetworkService {
         return count;
     }
 
-    public static double relayQuality(
+    public static Transmission prepareTransmission(
             ServerPlayer sender,
-            ServerPlayer receiver,
-            double senderReach,
-            double receiverReach,
-            List<Repeater> repeaters
+            int frequency,
+            double senderReach
     ) {
 
-        if (sender.level() != receiver.level()
-                || senderReach <= 0
+        ServerLevel level = sender.level();
+
+        if (frequency < 0 || senderReach <= 0) {
+
+            return new Transmission(
+                    level,
+                    List.of()
+            );
+        }
+
+        List<Node> nodes = collectNodes(
+                level,
+                Frequency.toHz(frequency)
+        );
+
+        Vec3 senderPosition = new Vec3(
+                sender.getX(),
+                sender.getEyeY(),
+                sender.getZ()
+        );
+
+        double[] best = new double[nodes.size()];
+
+        boolean[] settled = new boolean[nodes.size()];
+
+        PriorityQueue<Visit> queue =
+                new PriorityQueue<>(
+                        Comparator.comparingDouble(
+                                Visit::quality
+                        ).reversed()
+                );
+
+        for (int i = 0; i < nodes.size(); i++) {
+
+            Node node = nodes.get(i);
+
+            if (node.accessRange() <= 0) {
+                continue;
+            }
+
+            double quality =
+                    SignalPropagationService.linkQuality(
+                            senderPosition,
+                            node.center(),
+                            senderReach,
+                            node.accessRange()
+                    );
+
+            if (quality <= 0) {
+                continue;
+            }
+
+            best[i] = quality;
+
+            queue.add(
+                    new Visit(i, quality)
+            );
+        }
+
+        while (!queue.isEmpty()) {
+
+            Visit visit = queue.poll();
+
+            int index = visit.index();
+
+            if (settled[index]
+                    || visit.quality() < best[index]) {
+
+                continue;
+            }
+
+            settled[index] = true;
+
+            Node current = nodes.get(index);
+
+            if (current.dishes().isEmpty()) {
+                continue;
+            }
+
+            for (int i = 0; i < nodes.size(); i++) {
+
+                if (i == index
+                        || settled[i]
+                        || best[i] >= visit.quality()) {
+
+                    continue;
+                }
+
+                Node target = nodes.get(i);
+
+                if (target.dishes().isEmpty()) {
+                    continue;
+                }
+
+                double connection =
+                        RadioRelayService.connectionQuality(
+                                level,
+                                current.relayCenter(),
+                                target.relayCenter(),
+                                current.dishes(),
+                                target.dishes()
+                        );
+
+                if (connection <= 0) {
+                    continue;
+                }
+
+                double quality = Math.min(
+                        visit.quality(),
+                        connection
+                );
+
+                if (quality <= best[i]) {
+                    continue;
+                }
+
+                best[i] = quality;
+
+                queue.add(
+                        new Visit(i, quality)
+                );
+            }
+        }
+
+        List<Downlink> downlinks =
+                new ArrayList<>();
+
+        for (int i = 0; i < nodes.size(); i++) {
+
+            Node node = nodes.get(i);
+
+            if (best[i] <= 0
+                    || node.accessRange() <= 0) {
+
+                continue;
+            }
+
+            downlinks.add(
+                    new Downlink(
+                            node.center(),
+                            node.accessRange(),
+                            best[i]
+                    )
+            );
+        }
+
+        return new Transmission(
+                level,
+                downlinks
+        );
+    }
+
+    public static double relayQuality(
+            ServerPlayer receiver,
+            double receiverReach,
+            Transmission transmission
+    ) {
+
+        if (receiver.level() != transmission.level()
                 || receiverReach <= 0) {
 
             return 0;
         }
-
-        Vec3 senderPosition =
-                new Vec3(
-                        sender.getX(),
-                        sender.getEyeY(),
-                        sender.getZ()
-                );
 
         Vec3 receiverPosition =
                 new Vec3(
@@ -200,30 +396,20 @@ public final class RadioNetworkService {
 
         double best = 0;
 
-        for (Repeater repeater : repeaters) {
-
-            double upload =
-                    SignalPropagationService.linkQuality(
-                            senderPosition,
-                            repeater.center(),
-                            senderReach,
-                            repeater.range()
-                    );
-
-            if (upload <= 0) {
-                continue;
-            }
+        for (Downlink downlink : transmission.downlinks()) {
 
             double download =
                     SignalPropagationService.linkQuality(
-                            repeater.center(),
+                            downlink.position(),
                             receiverPosition,
-                            repeater.range(),
+                            downlink.range(),
                             receiverReach
                     );
 
-            double quality =
-                    Math.min(upload, download);
+            double quality = Math.min(
+                    downlink.quality(),
+                    download
+            );
 
             best = Math.max(best, quality);
 

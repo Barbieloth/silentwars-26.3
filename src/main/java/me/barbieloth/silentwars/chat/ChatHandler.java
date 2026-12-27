@@ -18,7 +18,6 @@ import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -105,15 +104,12 @@ public class ChatHandler {
             }
         }
 
-        List<RadioNetworkService.Repeater> repeaters =
-                onRadio
-
-                        ? RadioNetworkService.getRepeaters(
-                        sender.level(),
-                        frequency
-                )
-
-                        : List.of();
+        RadioNetworkService.Transmission transmission =
+                RadioNetworkService.prepareTransmission(
+                        sender,
+                        onRadio ? frequency : -1,
+                        senderReach
+                );
 
         for (ServerPlayer listener
                 : server.getPlayerList().getPlayers()) {
@@ -145,11 +141,9 @@ public class ChatHandler {
             double relayQuality = receiverReach > 0
 
                     ? RadioNetworkService.relayQuality(
-                    sender,
                     listener,
-                    senderReach,
                     receiverReach,
-                    repeaters
+                    transmission
             )
 
                     : 0;
