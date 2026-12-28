@@ -4,13 +4,13 @@ import me.barbieloth.silentwars.blockentity.MomoInactiveBlockEntity;
 import me.barbieloth.silentwars.blocks.MomoInactiveBlock;
 import me.barbieloth.silentwars.entity.MomoEntity;
 import me.barbieloth.silentwars.registry.ModBlocks;
-import net.minecraft.world.phys.shapes.Shapes;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.Shapes;
 
 public final class MomoPowerService {
 
@@ -31,8 +31,16 @@ public final class MomoPowerService {
         BlockPos pos = momo.blockPosition();
         BlockPos below = pos.below();
 
-        return level.hasChunkAt(pos)
-                && level.getBlockState(pos).isAir()
+        AABB bounds = new AABB(
+                pos.getX() + 0.075,
+                pos.getY(),
+                pos.getZ() + 0.075,
+                pos.getX() + 0.925,
+                pos.getY() + 1.85,
+                pos.getZ() + 0.925
+        );
+
+        return MomoInactiveBlock.canPlaceAt(level, pos)
                 && level.getBlockState(below).isFaceSturdy(
                 level,
                 below,
@@ -40,7 +48,7 @@ public final class MomoPowerService {
         )
                 && level.isUnobstructed(
                 momo,
-                Shapes.create(new AABB(pos))
+                Shapes.create(bounds)
         );
     }
 
@@ -51,6 +59,7 @@ public final class MomoPowerService {
         }
 
         ServerLevel level = (ServerLevel) momo.level();
+
         BlockPos pos = momo.blockPosition();
 
         MomoStoredData data = momo.createStoredData();
@@ -62,23 +71,14 @@ public final class MomoPowerService {
                         Direction.fromYRot(momo.getYRot())
                 );
 
-        if (!level.setBlock(
-                pos,
-                state,
-                Block.UPDATE_ALL
-        )) {
-            return false;
-        }
+        MomoInactiveBlockEntity inactive =
+                MomoInactiveBlock.placeFull(
+                        level,
+                        pos,
+                        state
+                );
 
-        if (!(level.getBlockEntity(pos)
-                instanceof MomoInactiveBlockEntity inactive)) {
-
-            if (level.getBlockState(pos).is(
-                    ModBlocks.MOMO_INACTIVE.get()
-            )) {
-                level.removeBlock(pos, false);
-            }
-
+        if (inactive == null) {
             return false;
         }
 

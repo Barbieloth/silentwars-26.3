@@ -221,6 +221,7 @@ public class MomoActivationMenu extends AbstractContainerMenu {
                 && level.getBlockEntity(pos) == inactive
                 && inactive.isRegistered() == registered
                 && (!registered || inactive.isOwner(player))
+                && MomoInactiveBlock.isComplete(level, pos)
                 && player.distanceToSqr(
                 pos.getX() + 0.5,
                 pos.getY() + 0.5,
@@ -260,7 +261,7 @@ public class MomoActivationMenu extends AbstractContainerMenu {
         BlockPos pos = inactive.getBlockPos();
         BlockState state = level.getBlockState(pos);
 
-        if (!level.getBlockState(pos.above()).isAir()) {
+        if (!MomoInactiveBlock.isComplete(level, pos)) {
 
             showBlockedMessage(player);
             return;
@@ -506,24 +507,18 @@ public class MomoActivationMenu extends AbstractContainerMenu {
             MomoStoredData data
     ) {
 
-        if (level.getBlockState(pos).isAir()
-                && level.setBlock(
-                pos,
-                state,
-                Block.UPDATE_ALL
-        )) {
+        MomoInactiveBlockEntity restored =
+                MomoInactiveBlock.placeFull(
+                        level,
+                        pos,
+                        state
+                );
 
-            if (level.getBlockEntity(pos)
-                    instanceof MomoInactiveBlockEntity restored) {
+        if (restored != null) {
 
-                restored.setStoredData(data);
+            restored.setStoredData(data);
 
-                return;
-            }
-
-            if (level.getBlockState(pos).is(state.getBlock())) {
-                level.removeBlock(pos, false);
-            }
+            return;
         }
 
         ItemStack stack = new ItemStack(
@@ -541,7 +536,12 @@ public class MomoActivationMenu extends AbstractContainerMenu {
         player.getInventory().add(stack);
 
         if (!stack.isEmpty()) {
-            player.drop(stack, false, Prediction.SERVER_ONLY);
+
+            player.drop(
+                    stack,
+                    false,
+                    Prediction.SERVER_ONLY
+            );
         }
     }
 }
