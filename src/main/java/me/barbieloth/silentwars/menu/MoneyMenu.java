@@ -28,7 +28,7 @@ import me.barbieloth.silentwars.economy.BankTransaction;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-
+import me.barbieloth.silentwars.blocks.AtmBlock;
 import java.util.UUID;
 
 public class MoneyMenu extends AbstractContainerMenu {
@@ -242,8 +242,7 @@ public class MoneyMenu extends AbstractContainerMenu {
 
                 || !level.hasChunkAt(atmPos)
 
-                || !level.getBlockState(atmPos)
-                .is(ModBlocks.ATM.get())
+                || !AtmBlock.isComplete(level, atmPos)
 
                 || player.distanceToSqr(
                 atmPos.getX() + 0.5,

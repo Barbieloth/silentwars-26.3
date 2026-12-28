@@ -255,5 +255,6 @@
   "momo.silentwars.layer.tights": "Колготки",
   "momo.silentwars.layer.boots": "Обувь",
   "momo.silentwars.layer.headset": "Наушники",
-  "message.silentwars.momo_blocked": "Недостаточно места для активации Момо"
+  "message.silentwars.momo_blocked": "Недостаточно места для активации Момо",
+  "money.silentwars.atm_incomplete": "Банкомат повреждён или не полностью установлен"
 }

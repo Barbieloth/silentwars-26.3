@@ -255,5 +255,6 @@
   "momo.silentwars.layer.tights": "Tights",
   "momo.silentwars.layer.boots": "Boots",
   "momo.silentwars.layer.headset": "Headset",
-  "message.silentwars.momo_blocked": "Not enough space to activate Momo"
+  "message.silentwars.momo_blocked": "Not enough space to activate Momo",
+  "money.silentwars.atm_incomplete": "ATM is damaged or incomplete"
 }

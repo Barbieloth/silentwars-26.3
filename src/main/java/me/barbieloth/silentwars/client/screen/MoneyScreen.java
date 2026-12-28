@@ -23,6 +23,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
+import me.barbieloth.silentwars.SilentWars;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 
 public class MoneyScreen
         extends AbstractContainerScreen<MoneyMenu> {
@@ -44,7 +47,20 @@ public class MoneyScreen
     private Button historyButton;
     private Button historyPrevious;
     private Button historyNext;
+    private static final Identifier WALLET_TEXTURE =
+            moneyTexture("wallet");
 
+    private static final Identifier ATM_TEXTURE =
+            moneyTexture("atm");
+
+    private static final Identifier PIN_TEXTURE =
+            moneyTexture("atm_pin");
+
+    private static final Identifier TRANSFER_TEXTURE =
+            moneyTexture("atm_transfer");
+
+    private static final Identifier HISTORY_TEXTURE =
+            moneyTexture("atm_history");
     private boolean historyPage;
     public MoneyScreen(
             MoneyMenu menu,
@@ -412,6 +428,7 @@ public class MoneyScreen
             int mouseY,
             float partialTick
     ) {
+
         super.extractBackground(
                 graphics,
                 mouseX,
@@ -419,20 +436,17 @@ public class MoneyScreen
                 partialTick
         );
 
-        graphics.fill(
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                getBackgroundTexture(),
                 leftPos,
                 topPos,
-                leftPos + imageWidth,
-                topPos + imageHeight,
-                0xFF292F34
-        );
-
-        graphics.fill(
-                leftPos + 5,
-                topPos + 23,
-                leftPos + imageWidth - 5,
-                topPos + 43,
-                0xFF172522
+                0,
+                0,
+                imageWidth,
+                imageHeight,
+                250,
+                234
         );
     }
 
@@ -702,5 +716,33 @@ public class MoneyScreen
                 0xFFFFFFFF,
                 false
         );
+    }
+    private static Identifier moneyTexture(String name) {
+
+        return Identifier.fromNamespaceAndPath(
+                SilentWars.MODID,
+                "textures/gui/gui_" + name + ".png"
+        );
+    }
+
+    private Identifier getBackgroundTexture() {
+
+        if (!menu.isAtm()) {
+            return WALLET_TEXTURE;
+        }
+
+        if (!menu.authenticated()) {
+            return PIN_TEXTURE;
+        }
+
+        if (historyPage) {
+            return HISTORY_TEXTURE;
+        }
+
+        if (transferPage) {
+            return TRANSFER_TEXTURE;
+        }
+
+        return ATM_TEXTURE;
     }
 }

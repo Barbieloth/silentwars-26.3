@@ -1,7 +1,36 @@
 {
   "variants": {
-    "": {
-      "model": "silentwars:block/atm"
+    "facing=north,half=lower": {
+      "model": "silentwars:block/atm_lower",
+      "y": 0
+    },
+    "facing=north,half=upper": {
+      "model": "silentwars:block/atm_upper",
+      "y": 0
+    },
+    "facing=east,half=lower": {
+      "model": "silentwars:block/atm_lower",
+      "y": 90
+    },
+    "facing=east,half=upper": {
+      "model": "silentwars:block/atm_upper",
+      "y": 90
+    },
+    "facing=south,half=lower": {
+      "model": "silentwars:block/atm_lower",
+      "y": 180
+    },
+    "facing=south,half=upper": {
+      "model": "silentwars:block/atm_upper",
+      "y": 180
+    },
+    "facing=west,half=lower": {
+      "model": "silentwars:block/atm_lower",
+      "y": 270
+    },
+    "facing=west,half=upper": {
+      "model": "silentwars:block/atm_upper",
+      "y": 270
     }
   }
 }
