@@ -34,3 +34,10 @@ Test
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="geckolib"
+type="required"
+versionRange="[5.5.7,5.6)"
+ordering="AFTER"
+side="BOTH"

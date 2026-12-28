@@ -25,6 +25,7 @@ import me.barbieloth.silentwars.config.ServerConfig;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import me.barbieloth.silentwars.network.BankTransferPayload;
+import me.barbieloth.silentwars.registry.ModEntities;
 
 @Mod(SilentWars.MODID)
 public class SilentWars {
@@ -49,6 +50,11 @@ public class SilentWars {
         modBus.addListener(SaveSealPackPayload::register);
         modBus.addListener(SaveDocumentPayload::register);
         modBus.addListener(BankTransferPayload::register);
+        ModEntities.ENTITIES.register(modBus);
+
+        modBus.addListener(
+                ModEntities::registerAttributes
+        );
         modBus.addListener(ApplySealPayload::register);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         modBus.addListener(TowerMapPayload::register);

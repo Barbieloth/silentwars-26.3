@@ -22,6 +22,8 @@ import me.barbieloth.silentwars.client.renderer.TowerPlatformRenderer;
 import me.barbieloth.silentwars.registry.ModBlockEntities;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import me.barbieloth.silentwars.items.RadioReceiverItem;
+import me.barbieloth.silentwars.registry.ModEntities;
+import me.barbieloth.silentwars.client.renderer.MomoRenderer;
 
 @Mod(value = SilentWars.MODID, dist = Dist.CLIENT)
 public class SilentWarsClient {
@@ -116,6 +118,10 @@ public class SilentWarsClient {
                 ModMenus.TOWER_MENU.get(),
                 TowerScreen::new
         );
+        event.register(
+                ModMenus.MOMO_MENU.get(),
+                MomoScreen::new
+        );
     }
     private static void registerTooltips(
             RegisterClientTooltipComponentFactoriesEvent event
@@ -131,6 +137,10 @@ public class SilentWarsClient {
         event.registerBlockEntityRenderer(
                 ModBlockEntities.TOWER_PLATFORM.get(),
                 TowerPlatformRenderer::new
+        );
+        event.registerEntityRenderer(
+                ModEntities.MOMO.get(),
+                context -> new MomoRenderer<>(context)
         );
     }
 }

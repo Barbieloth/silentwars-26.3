@@ -1,0 +1,220 @@
+package me.barbieloth.silentwars.entity;
+
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
+
+import me.barbieloth.silentwars.menu.MomoMenu;
+
+import momo.motion.MomoDirector;
+
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+public class MomoEntity extends PathfinderMob implements GeoEntity {
+
+    private static final String CONTROLLER = "momo_controller";
+
+    private static final MomoDirector.Clip[] CLIPS =
+            MomoDirector.Clip.values();
+
+    private static final EntityDataAccessor<Integer> ANIMATION_STATE =
+            SynchedEntityData.defineId(
+                    MomoEntity.class,
+                    EntityDataSerializers.INT
+            );
+
+    private static final RawAnimation[] ANIMATIONS =
+            new RawAnimation[CLIPS.length];
+
+    static {
+        for (int i = 0; i < CLIPS.length; i++) {
+
+            MomoDirector.Clip clip = CLIPS[i];
+
+            ANIMATIONS[i] = switch (clip.mode) {
+
+                case LOOP -> RawAnimation.begin()
+                        .thenLoop(clip.animation);
+
+                case ONCE -> RawAnimation.begin()
+                        .thenPlay(clip.animation);
+
+                case HOLD -> RawAnimation.begin()
+                        .thenPlayAndHold(clip.animation);
+            };
+        }
+    }
+
+    private final AnimatableInstanceCache cache =
+            GeckoLibUtil.createInstanceCache(this);
+
+    private int remainingTicks;
+
+    private int lastRenderedState = -1;
+
+    public MomoEntity(
+            EntityType<? extends PathfinderMob> type,
+            Level level
+    ) {
+        super(type, level);
+
+        setNoAi(true);
+        setPersistenceRequired();
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+
+        return createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 20.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.25)
+                .add(Attributes.FOLLOW_RANGE, 32.0);
+    }
+
+    @Override
+    protected void defineSynchedData(
+            SynchedEntityData.Builder builder
+    ) {
+        super.defineSynchedData(builder);
+
+        builder.define(
+                ANIMATION_STATE,
+                MomoDirector.Clip.IDLE.ordinal()
+        );
+    }
+
+    public int getAnimationIndex() {
+
+        int index = entityData.get(ANIMATION_STATE) & 63;
+
+        return index < CLIPS.length
+                ? index
+                : MomoDirector.Clip.IDLE.ordinal();
+    }
+
+    public void playAnimation(int index) {
+
+        if (level().isClientSide()
+                || index < 0
+                || index >= CLIPS.length) {
+            return;
+        }
+
+        MomoDirector.Clip clip = CLIPS[index];
+
+        int state = entityData.get(ANIMATION_STATE);
+
+        int nextState = ((state + 64) & ~63) | index;
+
+        entityData.set(
+                ANIMATION_STATE,
+                nextState
+        );
+
+        remainingTicks =
+                clip.mode == MomoDirector.Mode.ONCE
+                        ? clip.ticks + clip.fadeTicks
+                        : 0;
+    }
+
+    @Override
+    public void tick() {
+
+        super.tick();
+
+        if (!level().isClientSide()
+                && remainingTicks > 0) {
+
+            remainingTicks--;
+
+            if (remainingTicks == 0) {
+
+                playAnimation(
+                        MomoDirector.Clip.IDLE.ordinal()
+                );
+            }
+        }
+    }
+
+    @Override
+    protected InteractionResult mobInteract(
+            Player player,
+            InteractionHand hand
+    ) {
+
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
+
+        if (player instanceof ServerPlayer serverPlayer) {
+
+            MomoMenu.open(serverPlayer, this);
+        }
+
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void registerControllers(
+            AnimatableManager.ControllerRegistrar controllers
+    ) {
+
+        controllers.add(
+                new AnimationController<MomoEntity>(
+                        CONTROLLER,
+                        3,
+                        test -> {
+
+                            MomoEntity momo = test.animatable();
+
+                            int state = momo.entityData.get(
+                                    ANIMATION_STATE
+                            );
+
+                            int index = momo.getAnimationIndex();
+
+                            MomoDirector.Clip clip = CLIPS[index];
+
+                            if (state != momo.lastRenderedState) {
+
+                                if (momo.lastRenderedState != -1
+                                        && (momo.lastRenderedState & 63)
+                                        == index) {
+
+                                    test.controller().reset();
+                                }
+
+                                test.controller()
+                                        .setTransitionTicks(
+                                                clip.fadeTicks
+                                        );
+
+                                momo.lastRenderedState = state;
+                            }
+
+                            return test.setAndContinue(
+                                    ANIMATIONS[index]
+                            );
+                        }
+                )
+        );
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+}

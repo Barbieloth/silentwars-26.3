@@ -63,4 +63,13 @@ public class ModMenus {
                     MoneyMenu::new
             )
     );
+    public static final DeferredHolder<
+            MenuType<?>,
+            MenuType<MomoMenu>> MOMO_MENU =
+            MENUS.register(
+                    "momo_menu",
+                    () -> IMenuTypeExtension.create(
+                            MomoMenu::new
+                    )
+            );
 }
