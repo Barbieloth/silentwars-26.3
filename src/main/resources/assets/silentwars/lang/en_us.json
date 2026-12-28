@@ -170,5 +170,16 @@
   "money.silentwars.status.3": "No banknotes of this denomination",
   "money.silentwars.status.4": "Limit exceeded",
   "money.silentwars.status.5": "Insufficient funds",
-  "money.silentwars.status.6": "Inventory is full"
+  "money.silentwars.status.6": "Inventory is full",
+  "money.silentwars.recipient": "Recipient card number",
+  "money.silentwars.amount": "Transfer amount (EHR)",
+  "money.silentwars.transfer": "Send money",
+  "money.silentwars.transfers": "Bank transfers",
+  "money.silentwars.cash": "Cash operations",
+  "money.silentwars.status.7": "Transfer successful",
+  "money.silentwars.status.8": "Recipient card unavailable",
+  "money.silentwars.status.9": "Cannot transfer to yourself",
+  "money.silentwars.status.10": "Invalid amount",
+  "money.silentwars.status.11": "Recipient balance limit exceeded",
+  "money.silentwars.status.12": "Card unavailable"
 }

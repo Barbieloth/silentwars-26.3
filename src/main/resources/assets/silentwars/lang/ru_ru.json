@@ -170,5 +170,16 @@
   "money.silentwars.status.3": "Нет купюр данного номинала",
   "money.silentwars.status.4": "Превышен лимит",
   "money.silentwars.status.5": "Недостаточно средств",
-  "money.silentwars.status.6": "Инвентарь заполнен"
+  "money.silentwars.status.6": "Инвентарь заполнен",
+  "money.silentwars.recipient": "Номер карты получателя",
+  "money.silentwars.amount": "Сумма перевода (ЕГР)",
+  "money.silentwars.transfer": "Перевести",
+  "money.silentwars.transfers": "Банковские переводы",
+  "money.silentwars.cash": "Операции с наличными",
+  "money.silentwars.status.7": "Перевод выполнен",
+  "money.silentwars.status.8": "Карта получателя недоступна",
+  "money.silentwars.status.9": "Нельзя перевести деньги себе",
+  "money.silentwars.status.10": "Некорректная сумма",
+  "money.silentwars.status.11": "Превышен лимит получателя",
+  "money.silentwars.status.12": "Карта недоступна"
 }

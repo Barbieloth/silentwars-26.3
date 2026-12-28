@@ -546,4 +546,61 @@ public class MoneyMenu extends AbstractContainerMenu {
 
         return ItemStack.EMPTY;
     }
+    public void transfer(
+            ServerPlayer player,
+            String recipientNumber,
+            int amount
+    ) {
+        if (!atm
+                || lockedItem == null
+                || player.containerMenu != this
+                || !stillValid(player)
+                || !authenticated()
+                || !getCarried().isEmpty()) {
+            return;
+        }
+
+        UUID senderId = cardId();
+
+        if (!senderId.equals(authenticatedCard)
+                || bank().locked(senderId)) {
+
+            data[AUTH] = 0;
+            authenticatedCard = null;
+            pin.setLength(0);
+            data[STATUS] = 12;
+
+            refresh();
+            broadcastChanges();
+            return;
+        }
+
+        BankStorage.TransferResult result = bank().transfer(
+                senderId,
+                recipientNumber,
+                amount
+        );
+
+        data[STATUS] = switch (result) {
+            case SUCCESS -> 7;
+            case RECIPIENT_INVALID -> 8;
+            case SELF_TRANSFER -> 9;
+            case INVALID_AMOUNT -> 10;
+            case LIMIT_EXCEEDED -> 11;
+            case SENDER_INVALID -> 12;
+            case INSUFFICIENT_FUNDS -> 5;
+        };
+
+        refresh();
+        broadcastChanges();
+    }
+
+    @Override
+    public void broadcastChanges() {
+        if (lockedItem != null) {
+            refresh();
+        }
+
+        super.broadcastChanges();
+    }
 }

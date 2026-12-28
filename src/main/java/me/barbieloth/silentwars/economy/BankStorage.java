@@ -273,6 +273,80 @@ public final class BankStorage extends SavedData {
             UUID id,
             CardData card,
             String pin
+    ){}
+    public enum TransferResult {
+        SUCCESS,
+        INVALID_AMOUNT,
+        SENDER_INVALID,
+        RECIPIENT_INVALID,
+        SELF_TRANSFER,
+        INSUFFICIENT_FUNDS,
+        LIMIT_EXCEEDED
+    }
+
+    public TransferResult transfer(
+            UUID senderId,
+            String recipientNumber,
+            int amount
     ) {
+        if (amount <= 0 || amount > BankAccount.MAX_BALANCE) {
+            return TransferResult.INVALID_AMOUNT;
+        }
+
+        BankAccount sender = accounts.get(senderId);
+
+        if (sender == null
+                || sender.card().expired()
+                || locked(senderId)) {
+            return TransferResult.SENDER_INVALID;
+        }
+
+        if (recipientNumber == null
+                || !recipientNumber.matches("[0-9]{16}")) {
+            return TransferResult.RECIPIENT_INVALID;
+        }
+
+        if (sender.card().number().equals(recipientNumber)) {
+            return TransferResult.SELF_TRANSFER;
+        }
+
+        UUID recipientId = null;
+        BankAccount recipient = null;
+
+        for (var entry : accounts.entrySet()) {
+            if (entry.getValue().card().number().equals(recipientNumber)) {
+                recipientId = entry.getKey();
+                recipient = entry.getValue();
+                break;
+            }
+        }
+
+        if (recipient == null || recipient.card().expired()) {
+            return TransferResult.RECIPIENT_INVALID;
+        }
+
+        if (sender.balance() < amount) {
+            return TransferResult.INSUFFICIENT_FUNDS;
+        }
+
+        long updated = (long) recipient.balance() + amount;
+
+        if (updated > BankAccount.MAX_BALANCE) {
+            return TransferResult.LIMIT_EXCEEDED;
+        }
+
+        accounts.put(
+                senderId,
+                sender.withBalance(sender.balance() - amount)
+        );
+
+        accounts.put(
+                recipientId,
+                recipient.withBalance((int) updated)
+        );
+
+        setDirty();
+
+        return TransferResult.SUCCESS;
     }
 }
