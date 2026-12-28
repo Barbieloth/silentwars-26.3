@@ -23,6 +23,11 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
+import me.barbieloth.silentwars.economy.BankTransaction;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 
 import java.util.UUID;
 
@@ -40,8 +45,22 @@ public class MoneyMenu extends AbstractContainerMenu {
     private static final int BALANCE_HIGH = 13;
     private static final int PIN_LENGTH = 14;
     private static final int STATUS = 15;
+    public static final int HISTORY_OPEN = 60;
+    public static final int HISTORY_PREVIOUS = 61;
+    public static final int HISTORY_NEXT = 62;
+    public static final int HISTORY_CLOSE = 63;
 
-    private final int[] data = new int[16];
+    public static final int HISTORY_ROWS = 4;
+
+    private static final int HISTORY_TOTAL = 16;
+    private static final int HISTORY_PAGE = 17;
+    private static final int HISTORY_OFFSET = 18;
+    private static final int HISTORY_ENTRY_SIZE = 10;
+
+    private boolean historyOpen;
+    private final int[] data = new int[
+            HISTORY_OFFSET + HISTORY_ROWS * HISTORY_ENTRY_SIZE
+            ];
 
     private final Inventory inventory;
     private final boolean atm;
@@ -280,6 +299,11 @@ public class MoneyMenu extends AbstractContainerMenu {
 
             handlePin(buttonId);
 
+        }else if (atm
+                && buttonId >= HISTORY_OPEN
+                && buttonId <= HISTORY_CLOSE) {
+
+            handleHistoryButton(buttonId);
         } else if (buttonId >= DEPOSIT
                 && buttonId < DEPOSIT + WalletData.SIZE) {
 
@@ -371,10 +395,25 @@ public class MoneyMenu extends AbstractContainerMenu {
                 return;
             }
 
-            CashService.take(
+            int moved = CashService.take(
                     inventory,
                     index,
                     available
+            );
+
+            int actualAmount = moved
+                    * CashItem.DENOMINATIONS.get(index);
+
+            if (actualAmount != amount) {
+                bank().changeBalance(
+                        cardId(),
+                        actualAmount - amount
+                );
+            }
+
+            bank().recordCash(
+                    cardId(),
+                    actualAmount
             );
 
         } else {
@@ -431,13 +470,18 @@ public class MoneyMenu extends AbstractContainerMenu {
             );
 
             if (moved == 0) {
-
                 bank().changeBalance(
                         cardId(),
                         value
                 );
 
                 data[STATUS] = 6;
+
+            } else {
+                bank().recordCash(
+                        cardId(),
+                        -value
+                );
             }
 
         } else {
@@ -494,7 +538,15 @@ public class MoneyMenu extends AbstractContainerMenu {
         if (lockedItem == null) {
             return;
         }
+        if (atm && authenticated()
+                && (!Objects.equals(cardId(), authenticatedCard)
+                || bank().locked(cardId()))) {
 
+            data[AUTH] = 0;
+            authenticatedCard = null;
+            historyOpen = false;
+            pin.setLength(0);
+        }
         data[PIN_LENGTH] = pin.length();
 
         if (!atm) {
@@ -527,6 +579,7 @@ public class MoneyMenu extends AbstractContainerMenu {
                             : 0
             );
         }
+        refreshHistory();
     }
 
     @Override
@@ -602,5 +655,170 @@ public class MoneyMenu extends AbstractContainerMenu {
         }
 
         super.broadcastChanges();
+    }
+    private void handleHistoryButton(int buttonId) {
+        switch (buttonId) {
+            case HISTORY_OPEN -> {
+                historyOpen = true;
+                data[HISTORY_PAGE] = 0;
+            }
+
+            case HISTORY_PREVIOUS -> {
+                if (historyOpen) {
+                    data[HISTORY_PAGE] = Math.max(
+                            0,
+                            data[HISTORY_PAGE] - 1
+                    );
+                }
+            }
+
+            case HISTORY_NEXT -> {
+                if (historyOpen) {
+                    data[HISTORY_PAGE] = Math.min(
+                            historyPageCount() - 1,
+                            data[HISTORY_PAGE] + 1
+                    );
+                }
+            }
+
+            case HISTORY_CLOSE -> {
+                historyOpen = false;
+                data[HISTORY_PAGE] = 0;
+            }
+        }
+    }
+
+    public int historyPage() {
+        return data[HISTORY_PAGE];
+    }
+
+    public int historyTotal() {
+        return data[HISTORY_TOTAL];
+    }
+
+    public int historyPageCount() {
+        return Math.max(
+                1,
+                (historyTotal() + HISTORY_ROWS - 1)
+                        / HISTORY_ROWS
+        );
+    }
+
+    private void writeWords(
+            int offset,
+            long value,
+            int count
+    ) {
+        for (int i = 0; i < count; i++) {
+            data[offset + i] =
+                    (int) ((value >>> (i * 16)) & 0xFFFF);
+        }
+    }
+
+    private long readWords(
+            int offset,
+            int count
+    ) {
+        long value = 0;
+
+        for (int i = 0; i < count; i++) {
+            value |= (long) (data[offset + i] & 0xFFFF)
+                    << (i * 16);
+        }
+
+        return value;
+    }
+
+    public BankTransaction historyEntry(int row) {
+        if (row < 0 || row >= HISTORY_ROWS) {
+            return null;
+        }
+
+        int offset = HISTORY_OFFSET
+                + row * HISTORY_ENTRY_SIZE;
+
+        int kind = data[offset];
+
+        if (kind == 0) {
+            return null;
+        }
+
+        return new BankTransaction(
+                kind,
+                readWords(offset + 5, 4),
+                (int) readWords(offset + 1, 2),
+                (int) readWords(offset + 3, 2),
+                data[offset + 9]
+        );
+    }
+
+    private void refreshHistory() {
+        Arrays.fill(
+                data,
+                HISTORY_OFFSET,
+                data.length,
+                0
+        );
+
+        if (!atm
+                || !historyOpen
+                || !authenticated()
+                || !Objects.equals(cardId(), authenticatedCard)
+                || bank().locked(cardId())) {
+
+            historyOpen = false;
+            data[HISTORY_TOTAL] = 0;
+            data[HISTORY_PAGE] = 0;
+
+            return;
+        }
+
+        List<BankTransaction> transactions =
+                bank().history(cardId());
+
+        data[HISTORY_TOTAL] = transactions.size();
+
+        data[HISTORY_PAGE] = Math.clamp(
+                data[HISTORY_PAGE],
+                0,
+                historyPageCount() - 1
+        );
+
+        int start = historyPage() * HISTORY_ROWS;
+
+        for (int row = 0; row < HISTORY_ROWS; row++) {
+            int index = start + row;
+
+            if (index >= transactions.size()) {
+                break;
+            }
+
+            BankTransaction transaction = transactions.get(index);
+
+            int offset = HISTORY_OFFSET
+                    + row * HISTORY_ENTRY_SIZE;
+
+            data[offset] = transaction.kind();
+
+            writeWords(
+                    offset + 1,
+                    transaction.delta(),
+                    2
+            );
+
+            writeWords(
+                    offset + 3,
+                    transaction.balance(),
+                    2
+            );
+
+            writeWords(
+                    offset + 5,
+                    transaction.timestamp(),
+                    4
+            );
+
+            data[offset + 9] = transaction.counterparty();
+        }
     }
 }

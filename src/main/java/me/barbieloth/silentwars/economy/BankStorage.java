@@ -19,6 +19,7 @@ import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.List;
 
 public final class BankStorage extends SavedData {
 
@@ -335,18 +336,71 @@ public final class BankStorage extends SavedData {
             return TransferResult.LIMIT_EXCEEDED;
         }
 
+        long timestamp = System.currentTimeMillis();
+
         accounts.put(
                 senderId,
                 sender.withBalance(sender.balance() - amount)
+                        .withTransaction(
+                                BankTransaction.TRANSFER_OUT,
+                                timestamp,
+                                -amount,
+                                lastFour(recipient.card().number())
+                        )
         );
 
         accounts.put(
                 recipientId,
                 recipient.withBalance((int) updated)
+                        .withTransaction(
+                                BankTransaction.TRANSFER_IN,
+                                timestamp,
+                                amount,
+                                lastFour(sender.card().number())
+                        )
         );
 
         setDirty();
 
         return TransferResult.SUCCESS;
+    }
+    public List<BankTransaction> history(UUID id) {
+        BankAccount account = accounts.get(id);
+
+        return account == null
+                ? List.of()
+                : account.history();
+    }
+
+    public void recordCash(UUID id, int delta) {
+        BankAccount account = accounts.get(id);
+
+        if (account == null || delta == 0) {
+            return;
+        }
+
+        int kind = delta > 0
+                ? BankTransaction.DEPOSIT
+                : BankTransaction.WITHDRAW;
+
+        accounts.put(
+                id,
+                account.withTransaction(
+                        kind,
+                        System.currentTimeMillis(),
+                        delta,
+                        -1
+                )
+        );
+
+        setDirty();
+    }
+
+    private static int lastFour(String number) {
+        if (number == null || !number.matches("[0-9]{16}")) {
+            return -1;
+        }
+
+        return Integer.parseInt(number.substring(12));
     }
 }

@@ -15,7 +15,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import me.barbieloth.silentwars.economy.BankTransaction;
 
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,7 +37,15 @@ public class MoneyScreen
     private Button pageButton;
 
     private boolean transferPage;
+    private static final DateTimeFormatter HISTORY_DATE =
+            DateTimeFormatter.ofPattern("dd.MM.yy HH:mm")
+                    .withZone(ZoneId.systemDefault());
 
+    private Button historyButton;
+    private Button historyPrevious;
+    private Button historyNext;
+
+    private boolean historyPage;
     public MoneyScreen(
             MoneyMenu menu,
             Inventory inventory,
@@ -76,6 +89,7 @@ public class MoneyScreen
         if (menu.isAtm()) {
             initPin();
             initTransfer();
+            initHistory();
         }
 
         updateButtons();
@@ -172,14 +186,24 @@ public class MoneyScreen
                                         "money.silentwars.transfers"
                                 ),
                                 button -> {
-                                    transferPage = !transferPage;
+                                    if (historyPage) {
+                                        historyPage = false;
+                                        transferPage = true;
+
+                                        sendButton(
+                                                MoneyMenu.HISTORY_CLOSE
+                                        );
+                                    } else {
+                                        transferPage = !transferPage;
+                                    }
+
                                     updateButtons();
                                 }
                         )
                         .bounds(
                                 leftPos + 10,
                                 topPos + 190,
-                                230,
+                                112,
                                 20
                         )
                         .build()
@@ -274,9 +298,12 @@ public class MoneyScreen
 
         if (!authorized) {
             transferPage = false;
+            historyPage = false;
         }
 
-        boolean showCash = authorized && !transferPage;
+        boolean showCash = authorized
+                && !transferPage
+                && !historyPage;
 
         for (Button button : moneyButtons) {
             button.visible = showCash;
@@ -292,7 +319,11 @@ public class MoneyScreen
             return;
         }
 
-        boolean showTransfer = menu.authenticated() && transferPage;
+        boolean showTransfer = menu.authenticated()
+                && transferPage;
+
+        boolean showHistory = menu.authenticated()
+                && historyPage;
 
         pageButton.visible = menu.authenticated();
         pageButton.active = menu.authenticated();
@@ -322,6 +353,30 @@ public class MoneyScreen
             recipientBox.setFocused(false);
             amountBox.setFocused(false);
         }
+
+        if (historyButton == null) {
+            return;
+        }
+
+        historyButton.visible = menu.authenticated();
+        historyButton.active = menu.authenticated();
+
+        historyButton.setMessage(
+                Component.translatable(
+                        historyPage
+                                ? "money.silentwars.cash"
+                                : "money.silentwars.history"
+                )
+        );
+
+        historyPrevious.visible = showHistory;
+        historyNext.visible = showHistory;
+
+        historyPrevious.active = showHistory
+                && menu.historyPage() > 0;
+
+        historyNext.active = showHistory
+                && menu.historyPage() < menu.historyPageCount() - 1;
     }
 
     @Override
@@ -409,7 +464,9 @@ public class MoneyScreen
                     false
             );
 
-            if (transferPage) {
+            if (historyPage) {
+                drawHistory(graphics);
+            } else if (transferPage) {
                 drawTransferLabels(graphics);
             } else {
                 drawCashLabels(graphics);
@@ -498,6 +555,151 @@ public class MoneyScreen
                 10,
                 99,
                 0xFFE0E4E7,
+                false
+        );
+    }
+    private void initHistory() {
+        historyButton = addRenderableWidget(
+                Button.builder(
+                                Component.translatable(
+                                        "money.silentwars.history"
+                                ),
+                                button -> {
+                                    historyPage = !historyPage;
+                                    transferPage = false;
+
+                                    sendButton(
+                                            historyPage
+                                                    ? MoneyMenu.HISTORY_OPEN
+                                                    : MoneyMenu.HISTORY_CLOSE
+                                    );
+
+                                    updateButtons();
+                                }
+                        )
+                        .bounds(
+                                leftPos + 128,
+                                topPos + 190,
+                                112,
+                                20
+                        )
+                        .build()
+        );
+
+        historyPrevious = addButton(
+                "<",
+                10,
+                170,
+                35,
+                MoneyMenu.HISTORY_PREVIOUS
+        );
+
+        historyNext = addButton(
+                ">",
+                205,
+                170,
+                35,
+                MoneyMenu.HISTORY_NEXT
+        );
+    }
+    private void drawHistory(GuiGraphicsExtractor graphics) {
+        if (menu.historyTotal() == 0) {
+            graphics.text(
+                    font,
+                    Component.translatable(
+                            "money.silentwars.history_empty"
+                    ),
+                    10,
+                    76,
+                    0xFFE0E4E7,
+                    false
+            );
+        }
+
+        for (int row = 0; row < MoneyMenu.HISTORY_ROWS; row++) {
+            BankTransaction transaction = menu.historyEntry(row);
+
+            if (transaction == null) {
+                continue;
+            }
+
+            int y = 48 + row * 30;
+
+            String amount = transaction.delta() > 0
+                    ? "+" + transaction.delta()
+                    : Integer.toString(transaction.delta());
+
+            int color = transaction.delta() > 0
+                    ? 0xFF9DE6AE
+                    : 0xFFFF9A91;
+
+            graphics.text(
+                    font,
+                    Component.translatable(
+                            "money.silentwars.transaction."
+                                    + transaction.kind()
+                    ),
+                    10,
+                    y,
+                    0xFFE0E4E7,
+                    false
+            );
+
+            graphics.text(
+                    font,
+                    Component.literal(amount),
+                    240 - font.width(amount),
+                    y,
+                    color,
+                    false
+            );
+
+            String details = HISTORY_DATE.format(
+                    Instant.ofEpochMilli(
+                            transaction.timestamp()
+                    )
+            );
+
+            if (transaction.counterparty() >= 0) {
+                details += "  **** " + String.format(
+                        Locale.ROOT,
+                        "%04d",
+                        transaction.counterparty()
+                );
+            }
+
+            graphics.text(
+                    font,
+                    Component.literal(details),
+                    10,
+                    y + 10,
+                    0xFF9DA6AC,
+                    false
+            );
+
+            graphics.text(
+                    font,
+                    Component.translatable(
+                            "money.silentwars.total",
+                            transaction.balance()
+                    ),
+                    10,
+                    y + 20,
+                    0xFF9DA6AC,
+                    false
+            );
+        }
+
+        String page = (menu.historyPage() + 1)
+                + " / "
+                + menu.historyPageCount();
+
+        graphics.text(
+                font,
+                Component.literal(page),
+                125 - font.width(page) / 2,
+                176,
+                0xFFFFFFFF,
                 false
         );
     }

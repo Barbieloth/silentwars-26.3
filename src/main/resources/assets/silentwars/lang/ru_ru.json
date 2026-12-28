@@ -181,5 +181,11 @@
   "money.silentwars.status.9": "Нельзя перевести деньги себе",
   "money.silentwars.status.10": "Некорректная сумма",
   "money.silentwars.status.11": "Превышен лимит получателя",
-  "money.silentwars.status.12": "Карта недоступна"
+  "money.silentwars.status.12": "Карта недоступна",
+  "money.silentwars.history": "История",
+  "money.silentwars.history_empty": "История операций пуста",
+  "money.silentwars.transaction.1": "Пополнение",
+  "money.silentwars.transaction.2": "Снятие",
+  "money.silentwars.transaction.3": "Исходящий перевод",
+  "money.silentwars.transaction.4": "Входящий перевод"
 }

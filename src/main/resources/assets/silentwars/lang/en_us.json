@@ -181,5 +181,11 @@
   "money.silentwars.status.9": "Cannot transfer to yourself",
   "money.silentwars.status.10": "Invalid amount",
   "money.silentwars.status.11": "Recipient balance limit exceeded",
-  "money.silentwars.status.12": "Card unavailable"
+  "money.silentwars.status.12": "Card unavailable",
+  "money.silentwars.history": "History",
+  "money.silentwars.history_empty": "No transactions",
+  "money.silentwars.transaction.1": "Cash deposit",
+  "money.silentwars.transaction.2": "Cash withdrawal",
+  "money.silentwars.transaction.3": "Outgoing transfer",
+  "money.silentwars.transaction.4": "Incoming transfer"
 }
