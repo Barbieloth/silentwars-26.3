@@ -30,7 +30,7 @@ public final class TowerMountGeometry {
     ) {
         return new Mount(
                 x / 16.0,
-                5.0 / 16.0,
+                16.0 / 16.0,
                 z / 16.0,
                 azimuth
         );

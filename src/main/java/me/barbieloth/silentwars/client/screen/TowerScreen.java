@@ -14,23 +14,28 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-
+import me.barbieloth.silentwars.SilentWars;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import java.math.BigDecimal;
 import java.util.Objects;
 
 public class TowerScreen
         extends AbstractContainerScreen<TowerMenu> {
 
-    private static final int BACKGROUND = 0xFF171D23;
-    private static final int PANEL = 0xFF222B34;
-    private static final int BORDER = 0xFF52616D;
-    private static final int SLOT_COLOR = 0xFF10161C;
-    private static final int TEXT = 0xFFD3DDE3;
-    private static final int SECONDARY_TEXT = 0xFF8A9CAA;
-    private static final int GREEN = 0xFF53C987;
-    private static final int RED = 0xFFD96767;
-    private static final int WARNING = 0xFFDBAD55;
+    private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath(
+                    SilentWars.MODID,
+                    "textures/gui/tower.png"
+            );
 
+    private static final int BORDER = 0xFF516575;
+    private static final int SLOT_COLOR = 0xFF101920;
+    private static final int TEXT = 0xFFE1EBEF;
+    private static final int SECONDARY_TEXT = 0xFFAAC0CB;
+    private static final int GREEN = 0xFF59E0AA;
+    private static final int RED = 0xFFFF7770;
+    private static final int WARNING = 0xFFF4B957;
     private EditBox frequencyBox;
     private EditBox azimuthBox;
     private EditBox powerBox;
@@ -330,44 +335,17 @@ public class TowerScreen
                 partialTick
         );
 
-        graphics.fill(
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                TEXTURE,
                 leftPos,
                 topPos,
-                leftPos + imageWidth,
-                topPos + imageHeight,
-                BORDER
-        );
-
-        graphics.fill(
-                leftPos + 1,
-                topPos + 1,
-                leftPos + imageWidth - 1,
-                topPos + imageHeight - 1,
-                BACKGROUND
-        );
-
-        graphics.fill(
-                leftPos + 8,
-                topPos + 34,
-                leftPos + 112,
-                topPos + 100,
-                PANEL
-        );
-
-        graphics.fill(
-                leftPos + 118,
-                topPos + 34,
-                leftPos + 188,
-                topPos + 100,
-                PANEL
-        );
-
-        graphics.fill(
-                leftPos + 196,
-                topPos + 8,
-                leftPos + 308,
-                topPos + 212,
-                PANEL
+                0,
+                0,
+                imageWidth,
+                imageHeight,
+                312,
+                220
         );
 
         for (int i = 0; i < menu.getAntennaSlots(); i++) {

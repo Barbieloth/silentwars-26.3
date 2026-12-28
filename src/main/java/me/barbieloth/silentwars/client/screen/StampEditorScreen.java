@@ -244,19 +244,10 @@ public class StampEditorScreen
                 39,
                 40,
                 178,
-                178,
+                204,
                 256,
                 256
         );
-
-        graphics.fill(
-                leftPos,
-                topPos + 178,
-                leftPos + 178,
-                topPos + 204,
-                0xFFEDBF96
-        );
-
     }
 
     private void drawPixels(GuiGraphicsExtractor graphics) {
@@ -268,8 +259,8 @@ public class StampEditorScreen
                 int py = GRID_Y + y * CELL_SIZE + 1;
 
                 int color = pixels[y * StampPattern.SIZE + x]
-                        ? 0xFF352016
-                        : 0xFF945D40;
+                        ? 0xFF872F2D
+                        : 0xFFE8E0C9;
 
                 graphics.fill(
                         px,
@@ -288,6 +279,7 @@ public class StampEditorScreen
             int mouseX,
             int mouseY
     ) {
+
         drawPixels(graphics);
 
         graphics.text(
@@ -295,7 +287,7 @@ public class StampEditorScreen
                 title,
                 8,
                 5,
-                0xFF403020,
+                0xFF273B44,
                 false
         );
     }

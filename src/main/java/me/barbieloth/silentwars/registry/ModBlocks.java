@@ -50,6 +50,7 @@ public class ModBlocks {
                     () -> BlockBehaviour.Properties.of()
                             .strength(3.0F, 5.0F)
                             .sound(SoundType.METAL)
+                            .noOcclusion()
                             .pushReaction(PushReaction.IMMOVEABLE)
             );
 

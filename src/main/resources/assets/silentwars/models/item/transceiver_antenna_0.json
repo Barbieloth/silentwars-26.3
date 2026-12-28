@@ -1,103 +1,372 @@
 {
-	"format_version": "26.3",
-	"credit": "Made with Blockbench",
-	"texture_size": [32, 32],
-	"textures": {
-		"0": "silentwars:item/transceiver",
-		"particle": "silentwars:item/transceiver"
-	},
-	"elements": [
-		{
-			"from": [7.5, 9.15, 5.5],
-			"to": [8.5, 9.65, 6.5],
-			"rotation": {"angle": 0, "axis": "y", "origin": [-0.5, 3.25, -0.5]},
-			"faces": {
-				"north": {"uv": [8, 11, 8.5, 11.25], "texture": "#0"},
-				"east": {"uv": [11, 8, 11.5, 8.25], "texture": "#0"},
-				"south": {"uv": [8.5, 11, 9, 11.25], "texture": "#0"},
-				"west": {"uv": [11, 8.5, 11.5, 8.75], "texture": "#0"},
-				"up": {"uv": [10.5, 9, 11, 9.5], "texture": "#0"},
-				"down": {"uv": [9.5, 10.5, 10, 11], "texture": "#0"}
-			}
-		},
-		{
-			"from": [7.7, 8.95, 5.7],
-			"to": [8.3, 9.15, 6.3],
-			"rotation": {"angle": 0, "axis": "y", "origin": [-0.5, 2.25, -0.5]},
-			"faces": {
-				"north": {"uv": [9.5, 11, 9.75, 11.25], "texture": "#0"},
-				"east": {"uv": [10, 11, 10.25, 11.25], "texture": "#0"},
-				"south": {"uv": [10.5, 11, 10.75, 11.25], "texture": "#0"},
-				"west": {"uv": [11, 10.5, 11.25, 10.75], "texture": "#0"},
-				"up": {"uv": [11, 11, 11.25, 11.25], "texture": "#0"},
-				"down": {"uv": [0, 11.5, 0.25, 11.75], "texture": "#0"}
-			}
-		},
-		{
-			"from": [7.6, 7.15, 5.6],
-			"to": [8.4, 8.95, 6.4],
-			"rotation": {"angle": 0, "axis": "y", "origin": [-0.5, 0.25, -0.5]},
-			"faces": {
-				"north": {"uv": [10, 5.5, 10.5, 6.5], "texture": "#0"},
-				"east": {"uv": [6, 10, 6.5, 11], "texture": "#0"},
-				"south": {"uv": [6.5, 10, 7, 11], "texture": "#0"},
-				"west": {"uv": [7, 10, 7.5, 11], "texture": "#0"},
-				"up": {"uv": [10.5, 8.5, 11, 9], "texture": "#0"},
-				"down": {"uv": [9, 10.5, 9.5, 11], "texture": "#0"}
-			}
-		},
-		{
-			"from": [7.5, 6.4, 5.5],
-			"to": [8.5, 8.9, 6.5],
-			"rotation": {"angle": 0, "axis": "y", "origin": [-0.5, -1, -0.5]},
-			"faces": {
-				"north": {"uv": [7, 2, 7.5, 3.25], "texture": "#0"},
-				"east": {"uv": [3, 7, 3.5, 8.25], "texture": "#0"},
-				"south": {"uv": [3.5, 7, 4, 8.25], "texture": "#0"},
-				"west": {"uv": [4, 7, 4.5, 8.25], "texture": "#0"},
-				"up": {"uv": [0.5, 8.5, 1, 9], "texture": "#0"},
-				"down": {"uv": [4, 8.5, 4.5, 9], "texture": "#0"}
-			}
-		}
-	],
-	"display": {
-		"thirdperson_righthand": {
-			"translation": [0, 2.75, -1.5]
-		},
-		"thirdperson_lefthand": {
-			"rotation": [0, -180, 0],
-			"translation": [0, 2.25, -2.25]
-		},
-		"firstperson_righthand": {
-			"rotation": [0, 45, 0],
-			"translation": [2.25, 8.75, 0]
-		},
-		"firstperson_lefthand": {
-			"rotation": [0, -135, 0],
-			"translation": [1.5, 9, 0]
-		},
-		"ground": {
-			"translation": [0, 5.25, 0]
-		},
-		"gui": {
-			"rotation": [0, 90, 0],
-			"translation": [0, 1, 0]
-		},
-		"fixed": {
-			"rotation": [0, -90, 0]
-		},
-		"on_shelf": {
-			"rotation": [0, 90, 0],
-			"translation": [0, 0, -3]
-		}
-	},
-	"groups": [
-		{
-			"name": "group",
-			"origin": [-0.5, 7, -0.5],
-			"scope": 0,
-			"color": 0,
-			"children": [0, 1, 2, 3]
-		}
-	]
+  "format_version": "26.3",
+  "texture_size": [
+    32,
+    32
+  ],
+  "textures": {
+    "0": "silentwars:item/transceiver",
+    "particle": "silentwars:item/transceiver"
+  },
+  "elements": [
+    {
+      "name": "Socket",
+      "from": [
+        7.43,
+        8.4,
+        5.43
+      ],
+      "to": [
+        8.57,
+        8.94,
+        6.57
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#0",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#0",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "Band",
+      "from": [
+        7.485,
+        8.94,
+        5.485
+      ],
+      "to": [
+        8.515,
+        9.12,
+        6.515
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            12,
+            0,
+            16,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            12,
+            0,
+            16,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#0",
+          "uv": [
+            12,
+            0,
+            16,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            12,
+            0,
+            16,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            12,
+            0,
+            16,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#0",
+          "uv": [
+            12,
+            0,
+            16,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "Tip band",
+      "from": [
+        7.63,
+        9.12,
+        5.63
+      ],
+      "to": [
+        8.37,
+        9.18,
+        6.37
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#0",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#0",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "name": "Tip",
+      "from": [
+        7.57,
+        9.18,
+        5.57
+      ],
+      "to": [
+        8.43,
+        9.65,
+        6.43
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#0",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#0",
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        2.75,
+        -1.5
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        -180,
+        0
+      ],
+      "translation": [
+        0,
+        2.25,
+        -2.25
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        2.25,
+        8.75,
+        0
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -135,
+        0
+      ],
+      "translation": [
+        1.5,
+        9,
+        0
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        5.25,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        -3
+      ]
+    }
+  }
 }

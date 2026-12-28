@@ -28,9 +28,12 @@ public class TowerPlatformBlock
         extends Block implements EntityBlock {
 
     private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(3, 0, 3, 13, 3, 13),
-            Block.box(0.5, 3, 0.5, 15.5, 4.5, 15.5),
-            Block.box(5, 4.5, 5, 11, 8, 11)
+            Block.box(2, 0, 2, 14, 12.5, 14),
+            Block.box(0, 12.5, 0, 16, 16, 3.6),
+            Block.box(0, 12.5, 12.4, 16, 16, 16),
+            Block.box(0, 12.5, 3.6, 3.6, 16, 12.4),
+            Block.box(12.4, 12.5, 3.6, 16, 16, 12.4),
+            Block.box(4, 3, 13, 12, 12, 16)
     );
 
     private final int antennaSlots;

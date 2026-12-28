@@ -122,7 +122,16 @@ public class RadioTowerBlock extends Block {
         return InteractionResult.SUCCESS;
     }
     private static final VoxelShape MAST_SHAPE =
-            Block.box(3, 0, 3, 13, 16, 13);
+            Block.box(2, 0, 2, 14, 16, 14);
+
+    private static final VoxelShape ANTENNA_SHAPE = Shapes.or(
+            Block.box(2, 0, 2, 14, 12.5, 14),
+            Block.box(0, 12.5, 0, 16, 16, 3.6),
+            Block.box(0, 12.5, 12.4, 16, 16, 16),
+            Block.box(0, 12.5, 3.6, 3.6, 16, 12.4),
+            Block.box(12.4, 12.5, 3.6, 16, 16, 12.4),
+            Block.box(4, 3, 13, 12, 12, 16)
+    );
 
     @Override
     protected VoxelShape getShape(
@@ -132,7 +141,7 @@ public class RadioTowerBlock extends Block {
             CollisionContext context
     ) {
         return antenna
-                ? Shapes.block()
+                ? ANTENNA_SHAPE
                 : MAST_SHAPE;
     }
 }

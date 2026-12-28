@@ -11,7 +11,9 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-
+import me.barbieloth.silentwars.SilentWars;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class SealPackEditorScreen
@@ -19,7 +21,11 @@ public class SealPackEditorScreen
 
     private EditBox nameBox;
     private Button saveButton;
-
+    private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath(
+                    SilentWars.MODID,
+                    "textures/gui/gui_seal_pack_editor.png"
+            );
     public SealPackEditorScreen(
             SealPackEditorMenu menu,
             Inventory inventory,
@@ -134,20 +140,17 @@ public class SealPackEditorScreen
                 partialTick
         );
 
-        graphics.fill(
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                TEXTURE,
                 leftPos,
                 topPos,
-                leftPos + imageWidth,
-                topPos + imageHeight,
-                0xFF6B5C3E
-        );
-
-        graphics.fill(
-                leftPos + 2,
-                topPos + 2,
-                leftPos + imageWidth - 2,
-                topPos + imageHeight - 2,
-                0xFFD5C583
+                18,
+                70,
+                220,
+                116,
+                256,
+                256
         );
     }
 

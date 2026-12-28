@@ -227,7 +227,7 @@ public class EnvelopeScreen
                 py - 1,
                 px + 17,
                 py + 17,
-                0xFF6B5C3E
+                0xFF41555B
         );
 
         graphics.fill(
@@ -235,9 +235,10 @@ public class EnvelopeScreen
                 py,
                 px + 16,
                 py + 16,
-                locked ? 0xFF9C6651 : 0xFFB4A570
+                locked ? 0xFFAD5B49 : 0xFF94A7AA
         );
     }
+
     @Override
     public boolean mouseClicked(
             MouseButtonEvent event,

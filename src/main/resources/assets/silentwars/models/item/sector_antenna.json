@@ -1,973 +1,890 @@
 {
-  "ambientocclusion": true,
   "textures": {
-    "hardware": "silentwars:block/telecom_hardware",
-    "particle": "silentwars:block/telecom_hardware"
+    "skin": "silentwars:item/sector_antenna",
+    "particle": "#skin"
   },
   "elements": [
     {
-      "name": "mounting rail",
       "from": [
-        6.0,
-        0.4,
-        5.5
+        5,
+        0,
+        6
       ],
       "to": [
-        10.0,
-        1.4,
-        10.5
+        11,
+        1,
+        10
       ],
       "faces": {
         "north": {
           "uv": [
-            4,
-            0,
-            8,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            4,
-            4,
-            8,
-            8
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            4,
-            0,
-            8,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            0.0,
+            12.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            4,
-            0,
-            8,
-            4
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            4,
-            0,
-            8,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "rear support",
+      "from": [
+        6.5,
+        1,
+        6.5
+      ],
+      "to": [
+        9.5,
+        2,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
       "from": [
         7,
-        1.4,
-        6.8
+        2,
+        7
       ],
       "to": [
         9,
         4,
-        8.8
+        9
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "mount bolt",
       "from": [
-        6.4,
-        1.4,
+        5.25,
+        2.25,
         6
       ],
       "to": [
-        6.9,
-        1.7,
-        6.5
+        10.75,
+        15.25,
+        9
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            12.0,
+            8.0,
+            16.0,
+            12.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "mount bolt",
       "from": [
-        9.1,
-        1.4,
-        6
-      ],
-      "to": [
-        9.6,
-        1.7,
-        6.5
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "south": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "east": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "up": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "down": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        }
-      }
-    },
-    {
-      "name": "rear housing",
-      "from": [
-        5.1,
-        2,
-        6.8
-      ],
-      "to": [
-        10.9,
-        14.8,
-        9.0
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "south": {
-          "uv": [
-            4,
-            4,
-            8,
-            8
-          ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "east": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "up": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "down": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
-        }
-      }
-    },
-    {
-      "name": "radome shell",
-      "from": [
-        4.9,
-        1.9,
+        5,
+        2.2,
         9
       ],
       "to": [
-        11.1,
-        15.0,
-        11.4
+        11,
+        15.6,
+        11
       ],
       "faces": {
         "north": {
           "uv": [
-            12,
-            0,
-            16,
-            4
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            0,
-            4,
-            4,
-            8
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            12,
-            0,
-            16,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            12,
-            0,
-            16,
-            4
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            12,
-            0,
-            16,
-            4
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            12,
-            0,
-            16,
-            4
+            8.0,
+            4.0,
+            12.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "radome face",
       "from": [
-        5.4,
+        5.3,
         2.5,
+        11
+      ],
+      "to": [
+        10.7,
+        15.3,
+        11.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            4.0,
+            12.0,
+            8.0
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        4.9,
+        2.35,
+        8.8
+      ],
+      "to": [
+        11.1,
+        3.1,
         11.4
       ],
-      "to": [
-        10.6,
-        14.4,
-        11.8
-      ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            12,
-            12,
-            16
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            0,
-            4,
-            4,
-            8
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            12,
-            12,
-            16
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            12,
-            12,
-            16
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            12,
-            12,
-            16
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            12,
-            12,
-            16
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "upper cap",
       "from": [
         4.9,
-        14.8,
-        8.9
+        14.65,
+        8.8
       ],
       "to": [
         11.1,
-        15.3,
-        11.6
+        15.4,
+        11.4
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "lower cap",
       "from": [
-        4.9,
-        1.6,
-        8.9
-      ],
-      "to": [
-        11.1,
-        2.1,
-        11.6
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "south": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "east": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "up": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "down": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        }
-      }
-    },
-    {
-      "name": "rear clamp",
-      "from": [
-        4.7,
+        5,
         4,
-        6.5
+        5.5
       ],
       "to": [
-        11.3,
-        4.6,
-        7.1
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "east": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "up": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
-        }
-      }
-    },
-    {
-      "name": "rear clamp",
-      "from": [
+        11,
         4.7,
+        6.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
         12,
-        6.5
+        5.5
       ],
       "to": [
-        11.3,
-        12.6,
-        7.1
+        11,
+        12.7,
+        6.1
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            8.0,
+            8.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "RF socket",
       "from": [
-        5.75,
-        0.9,
-        9.7
+        5.7,
+        1.4,
+        10
       ],
       "to": [
-        6.25,
-        1.6,
-        10.2
+        6.3,
+        2.2,
+        10.6
       ],
       "faces": {
         "north": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            12,
-            4,
-            16,
-            8
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "RF socket",
       "from": [
-        7.75,
-        0.9,
-        9.7
+        7.7,
+        1.4,
+        10
       ],
       "to": [
-        8.25,
-        1.6,
-        10.2
+        8.3,
+        2.2,
+        10.6
       ],
       "faces": {
         "north": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            12,
-            4,
-            16,
-            8
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "RF socket",
       "from": [
-        9.75,
-        0.9,
-        9.7
+        9.7,
+        1.4,
+        10
       ],
       "to": [
-        10.25,
-        1.6,
-        10.2
+        10.3,
+        2.2,
+        10.6
       ],
       "faces": {
         "north": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            12,
-            4,
-            16,
-            8
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            4.0,
+            16.0,
+            8.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            12,
-            4,
-            16,
-            8
+            12.0,
+            4.0,
+            16.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     }
@@ -975,19 +892,14 @@
   "display": {
     "gui": {
       "rotation": [
-        25,
-        30,
-        0
-      ],
-      "translation": [
-        0,
-        0,
+        24,
+        -34,
         0
       ],
       "scale": [
-        0.83,
-        0.83,
-        0.83
+        0.81,
+        0.81,
+        0.81
       ]
     },
     "ground": {
@@ -1092,5 +1004,6 @@
         0.62
       ]
     }
-  }
+  },
+  "ambientocclusion": true
 }

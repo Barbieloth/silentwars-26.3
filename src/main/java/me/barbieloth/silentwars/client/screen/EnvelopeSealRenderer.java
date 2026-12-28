@@ -11,11 +11,11 @@ import net.minecraft.network.chat.Component;
 
 public final class EnvelopeSealRenderer {
 
-    private static final int PAPER_COLOR = 0xFFE0DFC2;
-    private static final int BORDER_COLOR = 0xFF68745A;
-    private static final int BAND_COLOR = 0xFF7D9276;
-    private static final int TEXT_COLOR = 0xFF30382B;
-    private static final int TORN_COLOR = 0xFFA59376;
+    private static final int PAPER_COLOR = 0xFFF5EFD8;
+    private static final int BORDER_COLOR = 0xFF17454A;
+    private static final int BAND_COLOR = 0xFF24877B;
+    private static final int TEXT_COLOR = 0xFF172E35;
+    private static final int TORN_COLOR = 0xFFBA8861;
 
     private EnvelopeSealRenderer() {
     }

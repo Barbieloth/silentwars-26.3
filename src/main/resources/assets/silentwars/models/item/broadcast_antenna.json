@@ -1,1594 +1,1638 @@
 {
-  "ambientocclusion": true,
   "textures": {
-    "hardware": "silentwars:block/telecom_hardware",
-    "particle": "silentwars:block/telecom_hardware"
+    "skin": "silentwars:item/broadcast_antenna",
+    "particle": "#skin"
   },
   "elements": [
     {
-      "name": "mounting rail",
       "from": [
-        5.5,
-        0.4,
-        5.5
+        5,
+        0,
+        6
       ],
       "to": [
-        10.5,
-        1.4,
-        10.5
+        11,
+        1,
+        10
       ],
       "faces": {
         "north": {
           "uv": [
-            4,
-            0,
-            8,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            4,
-            4,
-            8,
-            8
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            4,
-            0,
-            8,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            0.0,
+            12.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            4,
-            0,
-            8,
-            4
+            4.0,
+            4.0,
+            8.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            4,
-            0,
-            8,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "rear support",
+      "from": [
+        6.5,
+        1,
+        6.5
+      ],
+      "to": [
+        9.5,
+        2,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
       "from": [
         7,
-        1.4,
-        6.8
+        2,
+        7
       ],
       "to": [
         9,
         4,
-        8.8
+        9
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "mount bolt",
       "from": [
-        5.9,
-        1.4,
-        6
+        7.35,
+        4,
+        7.35
       ],
       "to": [
-        6.4,
-        1.7,
-        6.5
+        8.65,
+        10,
+        8.65
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            8.0,
+            4.0,
+            12.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            8.0,
+            4.0,
+            12.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            8.0,
+            4.0,
+            12.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            8.0,
+            4.0,
+            12.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            8.0,
+            4.0,
+            12.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            8.0,
+            4.0,
+            12.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "mount bolt",
       "from": [
-        9.6,
-        1.4,
-        6
+        7.25,
+        9.5,
+        1
       ],
       "to": [
-        10.1,
-        1.7,
-        6.5
+        8.75,
+        10.5,
+        15
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            0.0,
+            12.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "pole",
       "from": [
-        7.4,
-        1.4,
-        7.4
+        1,
+        10.5,
+        1.5
       ],
       "to": [
-        8.6,
-        10.1,
-        8.6
+        15,
+        11.25,
+        2.2
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "horizontal boom",
       "from": [
-        7.3,
-        9.2,
-        1.0
+        7.1,
+        10.35,
+        1.35
       ],
       "to": [
-        8.7,
-        10.2,
-        15.5
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "south": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "east": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "up": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "down": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
-        }
-      }
-    },
-    {
-      "name": "dipole 0",
-      "from": [
-        1.0,
-        10.2,
-        1.65
-      ],
-      "to": [
-        15.0,
-        10.85,
+        8.9,
+        11.4,
         2.35
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "insulator 0",
       "from": [
-        7.2,
-        9.95,
-        1.35
+        2,
+        10.5,
+        4.0
       ],
       "to": [
-        8.8,
-        10.3,
-        2.65
+        14,
+        11.25,
+        4.7
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            4,
-            12,
-            8
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "dipole 1",
       "from": [
-        2.0,
-        10.2,
-        4.45
+        7.1,
+        10.35,
+        3.85
       ],
       "to": [
-        14.0,
-        10.85,
-        5.1499999999999995
+        8.9,
+        11.4,
+        4.85
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "insulator 1",
       "from": [
-        7.2,
-        9.95,
-        4.1499999999999995
+        2.75,
+        10.5,
+        6.5
       ],
       "to": [
-        8.8,
-        10.3,
-        5.45
+        13.25,
+        11.25,
+        7.2
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            4,
-            12,
-            8
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "dipole 2",
       "from": [
-        2.9000000000000004,
-        10.2,
-        7.25
+        7.1,
+        10.35,
+        6.35
       ],
       "to": [
-        13.1,
-        10.85,
-        7.949999999999999
+        8.9,
+        11.4,
+        7.35
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "insulator 2",
       "from": [
-        7.2,
-        9.95,
-        6.949999999999999
+        3.5,
+        10.5,
+        9.0
       ],
       "to": [
-        8.8,
-        10.3,
-        8.25
+        12.5,
+        11.25,
+        9.7
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            4,
-            12,
-            8
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "dipole 3",
       "from": [
-        3.8,
-        10.2,
-        10.05
+        7.1,
+        10.35,
+        8.85
       ],
       "to": [
-        12.2,
-        10.85,
-        10.75
+        8.9,
+        11.4,
+        9.85
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "insulator 3",
       "from": [
-        7.2,
-        9.95,
-        9.75
+        4.25,
+        10.5,
+        11.5
       ],
       "to": [
-        8.8,
-        10.3,
-        11.05
+        11.75,
+        11.25,
+        12.2
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            4,
-            12,
-            8
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "dipole 4",
       "from": [
-        4.7,
-        10.2,
-        13.450000000000001
+        7.1,
+        10.35,
+        11.35
       ],
       "to": [
-        11.3,
-        10.85,
-        14.15
+        8.9,
+        11.4,
+        12.35
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            4.0,
+            4.0,
+            8.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "insulator 4",
       "from": [
-        7.2,
-        9.95,
-        13.15
+        5,
+        10.5,
+        14.0
       ],
       "to": [
-        8.8,
-        10.3,
-        14.450000000000001
+        11,
+        11.25,
+        14.7
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            4,
-            12,
-            8
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            4,
-            12,
-            8
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "reflector top",
       "from": [
-        1.1,
-        13,
-        1.6
+        7.1,
+        10.35,
+        13.85
       ],
       "to": [
-        14.9,
+        8.9,
+        11.4,
+        14.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        7.5,
+        1.5
+      ],
+      "to": [
+        15,
+        8.15,
+        2.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
         13.5,
+        1.5
+      ],
+      "to": [
+        15,
+        14.15,
         2.2
       ],
       "faces": {
         "north": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            8,
-            0,
-            12,
-            4
+            0.0,
+            0.0,
+            4.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "reflector bottom",
       "from": [
-        1.1,
-        7.3,
-        1.6
+        1.6,
+        8,
+        1.65
       ],
       "to": [
-        14.9,
-        7.8,
-        2.2
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "south": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "east": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "up": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        },
-        "down": {
-          "uv": [
-            8,
-            0,
-            12,
-            4
-          ],
-          "texture": "#hardware"
-        }
-      }
-    },
-    {
-      "name": "reflector post",
-      "from": [
-        1.78,
-        7.6,
-        1.7
-      ],
-      "to": [
-        2.22,
-        13.2,
+        2.0500000000000003,
+        13.55,
         2.1
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "reflector post",
       "from": [
-        5.58,
-        7.6,
-        1.7
+        5.6,
+        8,
+        1.65
       ],
       "to": [
-        6.02,
-        13.2,
+        6.05,
+        13.55,
         2.1
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "reflector post",
       "from": [
-        9.979999999999999,
-        7.6,
-        1.7
+        10,
+        8,
+        1.65
       ],
       "to": [
-        10.42,
-        13.2,
+        10.45,
+        13.55,
         2.1
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "reflector post",
       "from": [
-        13.78,
-        7.6,
-        1.7
+        14,
+        8,
+        1.65
       ],
       "to": [
-        14.22,
-        13.2,
+        14.45,
+        13.55,
         2.1
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            4,
-            4
+            4.0,
+            0.0,
+            8.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     },
     {
-      "name": "balun",
       "from": [
-        6.8,
-        8.1,
-        4
+        6.75,
+        8.2,
+        3.5
       ],
       "to": [
-        9.2,
-        9.2,
-        6.0
+        9.25,
+        9.5,
+        6
       ],
       "faces": {
         "north": {
           "uv": [
-            4,
-            0,
-            8,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "south": {
           "uv": [
-            4,
-            4,
-            8,
-            8
+            4.0,
+            12.0,
+            8.0,
+            16.0
           ],
-          "texture": "#hardware"
-        },
-        "west": {
-          "uv": [
-            4,
-            0,
-            8,
-            4
-          ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "east": {
           "uv": [
-            4,
-            0,
-            8,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            0.0,
+            12.0,
+            4.0
+          ],
+          "texture": "#skin"
         },
         "up": {
           "uv": [
-            4,
-            0,
-            8,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         },
         "down": {
           "uv": [
-            4,
-            0,
-            8,
-            4
+            8.0,
+            0.0,
+            12.0,
+            4.0
           ],
-          "texture": "#hardware"
+          "texture": "#skin"
         }
       }
     }
@@ -1596,19 +1640,14 @@
   "display": {
     "gui": {
       "rotation": [
-        25,
-        30,
-        0
-      ],
-      "translation": [
-        0,
-        0,
+        24,
+        -34,
         0
       ],
       "scale": [
-        0.83,
-        0.83,
-        0.83
+        0.81,
+        0.81,
+        0.81
       ]
     },
     "ground": {
@@ -1713,5 +1752,6 @@
         0.62
       ]
     }
-  }
+  },
+  "ambientocclusion": true
 }

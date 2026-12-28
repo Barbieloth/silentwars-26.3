@@ -462,7 +462,7 @@ public class DocumentScreen
                 ),
                 8,
                 5,
-                0xFF827767,
+                0xFF485B5F,
                 false
         );
 
