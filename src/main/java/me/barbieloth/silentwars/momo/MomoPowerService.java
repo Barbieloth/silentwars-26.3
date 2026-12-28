@@ -4,7 +4,7 @@ import me.barbieloth.silentwars.blockentity.MomoInactiveBlockEntity;
 import me.barbieloth.silentwars.blocks.MomoInactiveBlock;
 import me.barbieloth.silentwars.entity.MomoEntity;
 import me.barbieloth.silentwars.registry.ModBlocks;
-
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -22,7 +22,6 @@ public final class MomoPowerService {
         if (!(momo.level() instanceof ServerLevel level)
                 || !momo.isAlive()
                 || !momo.hasOwner()
-                || !momo.onGround()
                 || momo.isPassenger()
                 || momo.isVehicle()) {
 
@@ -39,10 +38,10 @@ public final class MomoPowerService {
                 below,
                 Direction.UP
         )
-                && level.getEntities(
+                && level.isUnobstructed(
                 momo,
-                new AABB(pos)
-        ).isEmpty();
+                Shapes.create(new AABB(pos))
+        );
     }
 
     public static boolean shutdown(MomoEntity momo) {

@@ -6,6 +6,7 @@ import me.barbieloth.silentwars.registry.ModMenus;
 import momo.motion.MomoDirector;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
+import me.barbieloth.silentwars.SilentWars;
 
 public class MomoMenu extends AbstractContainerMenu {
 
@@ -157,14 +159,34 @@ public class MomoMenu extends AbstractContainerMenu {
         if (buttonId == SHUTDOWN_BUTTON
                 || buttonId == MomoDirector.Clip.SHUTDOWN.ordinal()) {
 
-            if (momo.beginShutdown(serverPlayer)) {
+            SilentWars.LOGGER.info(
+                    "Momo shutdown requested. Key authorized: {}",
+                    momo.canAdminister(serverPlayer)
+            );
+
+            if (!momo.canAdminister(serverPlayer)) {
 
                 serverPlayer.closeContainer();
 
-                return true;
+                serverPlayer.sendOverlayMessage(
+                        Component.translatable(
+                                "label.silentwars.momo_key_missing"
+                        )
+                );
+
+                return false;
             }
 
-            return false;
+            boolean success = momo.beginShutdown(serverPlayer);
+
+            serverPlayer.closeContainer();
+
+            SilentWars.LOGGER.info(
+                    "Momo shutdown accepted: {}",
+                    success
+            );
+
+            return success;
         }
 
         if (buttonId == TRANSFER_BUTTON) {
