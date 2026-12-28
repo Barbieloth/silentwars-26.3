@@ -34,7 +34,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.RADIO_MAST.get());
                         output.accept(ModItems.TOWER_PLATFORM_4.get());
                         output.accept(ModItems.TOWER_PLATFORM_8.get());
-
+                        output.accept(ModItems.MOMO_INACTIVE.get());
                         output.accept(ModItems.SECTOR_ANTENNA.get());
                         output.accept(ModItems.RADIO_RELAY_ANTENNA.get());
                         output.accept(ModItems.MASSIVE_MIMO_ANTENNA.get());

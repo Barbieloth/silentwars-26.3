@@ -7,6 +7,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import me.barbieloth.silentwars.menu.MomoActivationMenu;
 
 public class ModMenus {
 
@@ -72,4 +73,13 @@ public class ModMenus {
                             MomoMenu::new
                     )
             );
+    public static final DeferredHolder<
+            MenuType<?>,
+            MenuType<MomoActivationMenu>>
+            MOMO_ACTIVATION_MENU = MENUS.register(
+            "momo_activation",
+            () -> IMenuTypeExtension.create(
+                    MomoActivationMenu::new
+            )
+    );
 }

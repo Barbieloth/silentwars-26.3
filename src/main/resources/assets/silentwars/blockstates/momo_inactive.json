@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "silentwars:block/momo_inactive"
+    },
+    "facing=south": {
+      "model": "silentwars:block/momo_inactive"
+    },
+    "facing=west": {
+      "model": "silentwars:block/momo_inactive"
+    },
+    "facing=east": {
+      "model": "silentwars:block/momo_inactive"
+    }
+  }
+}

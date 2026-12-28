@@ -241,5 +241,19 @@
   "animation.momo.pickup": "Pick Up",
   "animation.momo.sit": "Sit",
   "animation.momo.hurt": "Hurt",
-  "animation.momo.death": "Emergency Shutdown"
+  "animation.momo.death": "Emergency Shutdown",
+  "block.silentwars.momo_inactive": "Выключенная Момо",
+  "menu.silentwars.momo_activation": "Активация Момо",
+  "label.silentwars.momo_name": "Имя персонажа",
+  "button.silentwars.momo_activate": "Активировать",
+  "button.silentwars.momo_animations": "Анимации",
+  "button.silentwars.momo_outfit": "Гардероб",
+  "label.silentwars.momo_on": "Вкл.",
+  "label.silentwars.momo_off": "Выкл.",
+  "momo.silentwars.layer.dress": "Платье",
+  "momo.silentwars.layer.skirt": "Юбка",
+  "momo.silentwars.layer.tights": "Колготки",
+  "momo.silentwars.layer.boots": "Обувь",
+  "momo.silentwars.layer.headset": "Наушники",
+  "message.silentwars.momo_blocked": "Недостаточно места для активации Момо"
 }

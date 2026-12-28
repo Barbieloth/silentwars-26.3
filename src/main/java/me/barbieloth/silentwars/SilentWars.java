@@ -26,6 +26,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import me.barbieloth.silentwars.network.BankTransferPayload;
 import me.barbieloth.silentwars.registry.ModEntities;
+import me.barbieloth.silentwars.network.MomoActivatePayload;
 
 @Mod(SilentWars.MODID)
 public class SilentWars {
@@ -51,6 +52,7 @@ public class SilentWars {
         modBus.addListener(SaveDocumentPayload::register);
         modBus.addListener(BankTransferPayload::register);
         ModEntities.ENTITIES.register(modBus);
+        modBus.addListener(MomoActivatePayload::register);
 
         modBus.addListener(
                 ModEntities::registerAttributes

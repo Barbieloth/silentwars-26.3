@@ -23,6 +23,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class MomoEntity extends PathfinderMob implements GeoEntity {
 
@@ -30,7 +32,14 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
     private static final MomoDirector.Clip[] CLIPS =
             MomoDirector.Clip.values();
+    public static final int ALL_OUTFIT =
+            (1 << MomoDirector.Layer.values().length) - 1;
 
+    private static final EntityDataAccessor<Integer> OUTFIT_STATE =
+            SynchedEntityData.defineId(
+                    MomoEntity.class,
+                    EntityDataSerializers.INT
+            );
     private static final EntityDataAccessor<Integer> ANIMATION_STATE =
             SynchedEntityData.defineId(
                     MomoEntity.class,
@@ -89,7 +98,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
             SynchedEntityData.Builder builder
     ) {
         super.defineSynchedData(builder);
-
+        builder.define(OUTFIT_STATE, ALL_OUTFIT);
         builder.define(
                 ANIMATION_STATE,
                 MomoDirector.Clip.IDLE.ordinal()
@@ -216,5 +225,51 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
+    }
+    public int getOutfitMask() {
+        return entityData.get(OUTFIT_STATE);
+    }
+
+    public boolean isLayerVisible(MomoDirector.Layer layer) {
+        return (getOutfitMask() & (1 << layer.ordinal())) != 0;
+    }
+
+    public void toggleOutfit(int index) {
+        if (level().isClientSide()) {
+            return;
+        }
+
+        if (index < 0
+                || index >= MomoDirector.Layer.values().length) {
+            return;
+        }
+
+        entityData.set(
+                OUTFIT_STATE,
+                getOutfitMask() ^ (1 << index)
+        );
+    }
+
+    @Override
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+
+        output.putInt(
+                "momo_outfit",
+                getOutfitMask()
+        );
+    }
+
+    @Override
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+
+        entityData.set(
+                OUTFIT_STATE,
+                input.getIntOr(
+                        "momo_outfit",
+                        ALL_OUTFIT
+                ) & ALL_OUTFIT
+        );
     }
 }

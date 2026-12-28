@@ -3,7 +3,7 @@ package me.barbieloth.silentwars.registry;
 import me.barbieloth.silentwars.SilentWars;
 import me.barbieloth.silentwars.blocks.RadioTowerBlock;
 import me.barbieloth.silentwars.blocks.TowerPlatformBlock;
-
+import me.barbieloth.silentwars.blocks.MomoInactiveBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
@@ -30,7 +30,16 @@ public class ModBlocks {
                             .noOcclusion()
                             .pushReaction(PushReaction.IMMOVEABLE)
             );
-
+    public static final DeferredBlock<MomoInactiveBlock> MOMO_INACTIVE =
+            BLOCKS.registerBlock(
+                    "momo_inactive",
+                    MomoInactiveBlock::new,
+                    () -> BlockBehaviour.Properties.of()
+                            .strength(2.0F, 4.0F)
+                            .sound(SoundType.METAL)
+                            .noOcclusion()
+                            .pushReaction(PushReaction.IMMOVEABLE)
+            );
     public static final DeferredBlock<RadioTowerBlock> RADIO_ANTENNA =
             BLOCKS.registerBlock(
                     "radio_antenna",

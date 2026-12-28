@@ -5,7 +5,7 @@ import me.barbieloth.silentwars.blockentity.TowerPlatformBlockEntity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-
+import me.barbieloth.silentwars.blockentity.MomoInactiveBlockEntity;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -30,4 +30,15 @@ public class ModBlockEntities {
                             ModBlocks.TOWER_PLATFORM_8.get()
                     )
             );
+    public static final DeferredHolder<
+            BlockEntityType<?>,
+            BlockEntityType<MomoInactiveBlockEntity>>
+            MOMO_INACTIVE = BLOCK_ENTITIES.register(
+            "momo_inactive",
+            () -> new BlockEntityType<>(
+                    MomoInactiveBlockEntity::new,
+                    true,
+                    ModBlocks.MOMO_INACTIVE.get()
+            )
+    );
 }

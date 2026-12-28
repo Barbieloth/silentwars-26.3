@@ -1,5 +1,6 @@
 package me.barbieloth.silentwars.client.screen;
 
+import me.barbieloth.silentwars.SilentWars;
 import me.barbieloth.silentwars.menu.MomoMenu;
 
 import momo.motion.MomoDirector;
@@ -8,154 +9,240 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
-public class MomoScreen
-        extends AbstractContainerScreen<MomoMenu> {
+import java.util.Locale;
+
+public class MomoScreen extends AbstractContainerScreen<MomoMenu> {
+
+    private static final Identifier ANIMATION_TEXTURE =
+            Identifier.fromNamespaceAndPath(
+                    SilentWars.MODID,
+                    "textures/gui/momo_animations.png"
+            );
+
+    private static final Identifier OUTFIT_TEXTURE =
+            Identifier.fromNamespaceAndPath(
+                    SilentWars.MODID,
+                    "textures/gui/momo_outfit.png"
+            );
 
     private static final MomoDirector.Clip[] CLIPS =
             MomoDirector.Clip.values();
 
+    private static final MomoDirector.Layer[] LAYERS =
+            MomoDirector.Layer.values();
+
     private static final int PAGE_SIZE = 8;
 
-    private final Button[] animationButtons =
-            new Button[PAGE_SIZE];
+    private static final int PAGE_COUNT =
+            (CLIPS.length + PAGE_SIZE - 1) / PAGE_SIZE;
 
-    private Button previousButton;
-    private Button nextButton;
+    private final Button[] animations = new Button[PAGE_SIZE];
 
-    private int page = 0;
+    private final Button[] clothes = new Button[LAYERS.length];
+
+    private Button animationsTab;
+    private Button outfitTab;
+    private Button previous;
+    private Button next;
+
+    private boolean outfitPage;
+    private int page;
 
     public MomoScreen(
             MomoMenu menu,
             Inventory inventory,
             Component title
     ) {
-
-        super(menu, inventory, title, 310, 164);
+        super(menu, inventory, title, 310, 180);
     }
 
     @Override
     protected void init() {
-
         super.init();
 
-        for (int i = 0; i < PAGE_SIZE; i++) {
+        animationsTab = addButton(
+                Component.translatable(
+                        "button.silentwars.momo_animations"
+                ),
+                9, 26, 144, 20,
+                button -> showOutfit(false)
+        );
 
-            int index = i;
+        outfitTab = addButton(
+                Component.translatable(
+                        "button.silentwars.momo_outfit"
+                ),
+                157, 26, 144, 20,
+                button -> showOutfit(true)
+        );
 
-            int x = 8 + i % 2 * 149;
-            int y = 32 + i / 2 * 23;
+        for (int i = 0; i < animations.length; i++) {
+            final int index = i;
 
-            animationButtons[i] = addRenderableWidget(
-
-                    Button.builder(
-                                    Component.empty(),
-                                    button -> selectAnimation(
-                                            page * PAGE_SIZE + index
-                                    )
-                            )
-                            .bounds(
-                                    leftPos + x,
-                                    topPos + y,
-                                    145,
-                                    20
-                            )
-                            .build()
+            animations[i] = addButton(
+                    Component.empty(),
+                    9 + 148 * (i % 2),
+                    53 + 23 * (i / 2),
+                    144,
+                    20,
+                    button -> sendButton(
+                            page * PAGE_SIZE + index
+                    )
             );
         }
 
-        previousButton = addRenderableWidget(
+        previous = addButton(
+                Component.literal("<"),
+                9, 150, 34, 20,
+                button -> {
+                    if (page > 0) {
+                        page--;
+                        refresh();
+                    }
+                }
+        );
 
-                Button.builder(
-                                Component.literal("<"),
-                                button -> changePage(-1)
-                        )
+        next = addButton(
+                Component.literal(">"),
+                267, 150, 34, 20,
+                button -> {
+                    if (page + 1 < PAGE_COUNT) {
+                        page++;
+                        refresh();
+                    }
+                }
+        );
+
+        for (int i = 0; i < LAYERS.length; i++) {
+            final int index = i;
+
+            clothes[i] = addButton(
+                    Component.empty(),
+                    138,
+                    52 + 24 * i,
+                    163,
+                    20,
+                    button -> sendButton(
+                            MomoMenu.OUTFIT_BUTTON_OFFSET + index
+                    )
+            );
+        }
+
+        refresh();
+    }
+
+    private Button addButton(
+            Component label,
+            int x,
+            int y,
+            int width,
+            int height,
+            Button.OnPress action
+    ) {
+        return addRenderableWidget(
+                Button.builder(label, action)
                         .bounds(
-                                leftPos + 8,
-                                topPos + 135,
-                                36,
-                                20
+                                leftPos + x,
+                                topPos + y,
+                                width,
+                                height
                         )
                         .build()
         );
-
-        nextButton = addRenderableWidget(
-
-                Button.builder(
-                                Component.literal(">"),
-                                button -> changePage(1)
-                        )
-                        .bounds(
-                                leftPos + 266,
-                                topPos + 135,
-                                36,
-                                20
-                        )
-                        .build()
-        );
-
-        updateButtons();
     }
 
-    private int pageCount() {
+    private void showOutfit(boolean show) {
+        outfitPage = show;
 
-        return (CLIPS.length + PAGE_SIZE - 1)
-                / PAGE_SIZE;
+        refresh();
     }
 
-    private void changePage(int direction) {
+    private void refresh() {
+        animationsTab.active = outfitPage;
+        outfitTab.active = !outfitPage;
 
-        page = Math.clamp(
-                page + direction,
-                0,
-                pageCount() - 1
-        );
-
-        updateButtons();
-    }
-
-    private void updateButtons() {
-
-        for (int i = 0; i < PAGE_SIZE; i++) {
-
+        for (int i = 0; i < animations.length; i++) {
             int index = page * PAGE_SIZE + i;
 
-            boolean valid = index < CLIPS.length;
+            Button button = animations[i];
 
-            animationButtons[i].visible = valid;
-            animationButtons[i].active = valid;
+            button.visible =
+                    !outfitPage && index < CLIPS.length;
 
-            if (valid) {
+            if (index < CLIPS.length) {
+                String key = CLIPS[index].name()
+                        .toLowerCase(Locale.ROOT);
 
-                animationButtons[i].setMessage(
-                        Component.translatable(
-                                CLIPS[index].animation
+                button.setMessage(
+                        Component.translatableWithFallback(
+                                "animation.silentwars.momo." + key,
+                                key.replace('_', ' ')
                         )
                 );
             }
         }
 
-        previousButton.active = page > 0;
+        previous.visible = !outfitPage;
+        next.visible = !outfitPage;
 
-        nextButton.active = page < pageCount() - 1;
-    }
+        previous.active = page > 0;
+        next.active = page + 1 < PAGE_COUNT;
 
-    private void selectAnimation(int index) {
-
-        if (index < 0 || index >= CLIPS.length) {
-            return;
+        for (Button button : clothes) {
+            button.visible = outfitPage;
         }
 
+        updateClothes();
+    }
+
+    private void updateClothes() {
+        for (int i = 0; i < LAYERS.length; i++) {
+
+            String key = LAYERS[i].name()
+                    .toLowerCase(Locale.ROOT);
+
+            boolean visible = menu.isLayerVisible(i);
+
+            clothes[i].setMessage(
+                    Component.translatable(
+                            "momo.silentwars.layer." + key
+                    ).append(": ").append(
+                            Component.translatable(
+                                    visible
+                                            ? "label.silentwars.momo_on"
+                                            : "label.silentwars.momo_off"
+                            ).withColor(
+                                    visible
+                                            ? 0x88DD99
+                                            : 0xDC8899
+                            )
+                    )
+            );
+        }
+    }
+
+    private void sendButton(int id) {
         Minecraft minecraft = Minecraft.getInstance();
 
         if (minecraft.gameMode != null) {
-
             minecraft.gameMode.handleInventoryButtonClick(
                     menu.containerId,
-                    index
+                    id
             );
+        }
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+
+        if (outfitPage) {
+            updateClothes();
         }
     }
 
@@ -166,7 +253,6 @@ public class MomoScreen
             int mouseY,
             float partialTick
     ) {
-
         super.extractBackground(
                 graphics,
                 mouseX,
@@ -174,20 +260,19 @@ public class MomoScreen
                 partialTick
         );
 
-        graphics.fill(
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                outfitPage
+                        ? OUTFIT_TEXTURE
+                        : ANIMATION_TEXTURE,
                 leftPos,
                 topPos,
-                leftPos + imageWidth,
-                topPos + imageHeight,
-                0xFF252B33
-        );
-
-        graphics.fill(
-                leftPos + 5,
-                topPos + 5,
-                leftPos + imageWidth - 5,
-                topPos + 25,
-                0xFF182D30
+                0,
+                0,
+                imageWidth,
+                imageHeight,
+                310,
+                180
         );
     }
 
@@ -197,26 +282,27 @@ public class MomoScreen
             int mouseX,
             int mouseY
     ) {
-
         graphics.text(
                 font,
                 title,
+                28,
                 10,
-                11,
-                0xFF90D8CF,
+                0xFFFFEAF3,
                 false
         );
 
-        String pageText =
-                (page + 1) + " / " + pageCount();
+        if (!outfitPage) {
+            String pageText =
+                    (page + 1) + " / " + PAGE_COUNT;
 
-        graphics.text(
-                font,
-                Component.literal(pageText),
-                (imageWidth - font.width(pageText)) / 2,
-                141,
-                0xFFFFFFFF,
-                false
-        );
+            graphics.text(
+                    font,
+                    Component.literal(pageText),
+                    155 - font.width(pageText) / 2,
+                    156,
+                    0xFFFFD6E9,
+                    false
+            );
+        }
     }
 }

@@ -24,6 +24,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import me.barbieloth.silentwars.items.RadioReceiverItem;
 import me.barbieloth.silentwars.registry.ModEntities;
 import me.barbieloth.silentwars.client.renderer.MomoRenderer;
+import me.barbieloth.silentwars.client.screen.MomoActivationScreen;
+import me.barbieloth.silentwars.client.renderer.MomoInactiveRenderer;
 
 @Mod(value = SilentWars.MODID, dist = Dist.CLIENT)
 public class SilentWarsClient {
@@ -122,6 +124,10 @@ public class SilentWarsClient {
                 ModMenus.MOMO_MENU.get(),
                 MomoScreen::new
         );
+        event.register(
+                ModMenus.MOMO_ACTIVATION_MENU.get(),
+                MomoActivationScreen::new
+        );
     }
     private static void registerTooltips(
             RegisterClientTooltipComponentFactoriesEvent event
@@ -141,6 +147,10 @@ public class SilentWarsClient {
         event.registerEntityRenderer(
                 ModEntities.MOMO.get(),
                 context -> new MomoRenderer<>(context)
+        );
+        event.registerBlockEntityRenderer(
+                ModBlockEntities.MOMO_INACTIVE.get(),
+                MomoInactiveRenderer::new
         );
     }
 }
