@@ -23,7 +23,8 @@ public class MomoScreen extends AbstractContainerScreen<MomoMenu> {
                     SilentWars.MODID,
                     "textures/gui/momo_animations.png"
             );
-
+    private Button shutdownButton;
+    private Button transferButton;
     private static final Identifier OUTFIT_TEXTURE =
             Identifier.fromNamespaceAndPath(
                     SilentWars.MODID,
@@ -58,7 +59,7 @@ public class MomoScreen extends AbstractContainerScreen<MomoMenu> {
             Inventory inventory,
             Component title
     ) {
-        super(menu, inventory, title, 310, 180);
+        super(menu, inventory, title, 310, 222);
     }
 
     @Override
@@ -132,7 +133,23 @@ public class MomoScreen extends AbstractContainerScreen<MomoMenu> {
                     )
             );
         }
+        shutdownButton = addButton(
+                Component.translatable(
+                        "button.silentwars.momo_shutdown"
+                ),
+                9, 196, 144, 20,
+                button -> sendButton(MomoMenu.SHUTDOWN_BUTTON)
+        );
 
+        transferButton = addButton(
+                Component.translatable(
+                        "button.silentwars.momo_transfer"
+                ),
+                157, 196, 144, 20,
+                button -> sendButton(MomoMenu.TRANSFER_BUTTON)
+        );
+
+        updateSecurity();
         refresh();
     }
 
@@ -198,6 +215,7 @@ public class MomoScreen extends AbstractContainerScreen<MomoMenu> {
         }
 
         updateClothes();
+        updateSecurity();
     }
 
     private void updateClothes() {
@@ -239,7 +257,10 @@ public class MomoScreen extends AbstractContainerScreen<MomoMenu> {
 
     @Override
     protected void containerTick() {
+
         super.containerTick();
+
+        updateSecurity();
 
         if (outfitPage) {
             updateClothes();
@@ -253,6 +274,7 @@ public class MomoScreen extends AbstractContainerScreen<MomoMenu> {
             int mouseY,
             float partialTick
     ) {
+
         super.extractBackground(
                 graphics,
                 mouseX,
@@ -269,10 +291,26 @@ public class MomoScreen extends AbstractContainerScreen<MomoMenu> {
                 topPos,
                 0,
                 0,
-                imageWidth,
-                imageHeight,
+                310,
+                180,
                 310,
                 180
+        );
+
+        graphics.fill(
+                leftPos,
+                topPos + 180,
+                leftPos + 310,
+                topPos + 222,
+                0xFFAD7397
+        );
+
+        graphics.fill(
+                leftPos + 2,
+                topPos + 181,
+                leftPos + 308,
+                topPos + 220,
+                0xFF251C2D
         );
     }
 
@@ -303,6 +341,47 @@ public class MomoScreen extends AbstractContainerScreen<MomoMenu> {
                     0xFFFFD6E9,
                     false
             );
+        }
+        graphics.text(
+                font,
+                Component.translatable(
+                        menu.isTransferPending()
+                                ? "label.silentwars.momo_transfer_pending"
+                                : menu.hasAccessKey()
+                                ? "label.silentwars.momo_key_authorized"
+                                : "label.silentwars.momo_key_missing"
+                ),
+                9,
+                185,
+                menu.hasAccessKey()
+                        ? 0xFF88DD99
+                        : 0xFFDC8899,
+                false
+        );
+    }
+    private void updateSecurity() {
+
+        shutdownButton.active = menu.hasAccessKey();
+
+        transferButton.active =
+                menu.hasAccessKey()
+                        || menu.isTransferPending();
+
+        transferButton.setMessage(
+                Component.translatable(
+                        menu.isTransferPending()
+                                ? "button.silentwars.momo_cancel_transfer"
+                                : "button.silentwars.momo_transfer"
+                )
+        );
+
+        for (int i = 0; i < animations.length; i++) {
+
+            int index = page * PAGE_SIZE + i;
+
+            animations[i].active =
+                    index != MomoDirector.Clip.SHUTDOWN.ordinal()
+                            || menu.hasAccessKey();
         }
     }
 }

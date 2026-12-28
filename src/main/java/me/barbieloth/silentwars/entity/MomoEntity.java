@@ -29,9 +29,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import me.barbieloth.silentwars.momo.MomoStoredData;
+import me.barbieloth.silentwars.momo.MomoPowerService;
+
+import net.minecraft.server.level.ServerLevel;
 
 public class MomoEntity extends PathfinderMob implements GeoEntity {
+    private static final int TRANSFER_DURATION = 20 * 120;
 
+    private int transferTicks;
+    private int shutdownTicks;
     private static final String CONTROLLER = "momo_controller";
     private MomoIdentity identity;
     private static final MomoDirector.Clip[] CLIPS =
@@ -148,8 +155,49 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
         super.tick();
 
-        if (!level().isClientSide()
-                && remainingTicks > 0) {
+        if (level().isClientSide() || !isAlive()) {
+            return;
+        }
+
+        if (transferTicks > 0) {
+            transferTicks--;
+        }
+
+        if (shutdownTicks > 0) {
+
+            shutdownTicks--;
+
+            if (shutdownTicks == 0) {
+
+                if (!MomoPowerService.shutdown(this)) {
+
+                    playAnimation(
+                            MomoDirector.Clip.IDLE.ordinal()
+                    );
+
+                    if (level() instanceof ServerLevel level
+                            && identity != null) {
+
+                        ServerPlayer owner = level.getServer()
+                                .getPlayerList()
+                                .getPlayer(identity.ownerId());
+
+                        if (owner != null) {
+
+                            owner.sendOverlayMessage(
+                                    Component.translatable(
+                                            "message.silentwars.momo_shutdown_blocked"
+                                    )
+                            );
+                        }
+                    }
+                }
+            }
+
+            return;
+        }
+
+        if (remainingTicks > 0) {
 
             remainingTicks--;
 
@@ -172,35 +220,43 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
             return InteractionResult.PASS;
         }
 
-        if (player instanceof ServerPlayer serverPlayer) {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return InteractionResult.SUCCESS;
+        }
 
-            if (!hasOwner()) {
+        if (isShuttingDown()) {
+            return InteractionResult.SUCCESS;
+        }
 
-                ItemStack key = player.getMainHandItem();
+        if (!hasOwner()) {
 
-                if (!MomoKeyItem.isBlank(key)) {
+            ItemStack key = player.getMainHandItem();
 
-                    player.sendOverlayMessage(
-                            Component.translatable(
-                                    "message.silentwars.momo_unregistered"
-                            )
-                    );
+            if (!MomoKeyItem.isBlank(key)) {
 
-                    return InteractionResult.SUCCESS;
-                }
+                player.sendOverlayMessage(
+                        Component.translatable(
+                                "message.silentwars.momo_unregistered"
+                        )
+                );
 
-                MomoIdentity newIdentity =
-                        MomoIdentity.create(player.getUUID());
-
-                if (initializeIdentity(newIdentity)) {
-
-                    MomoKeyItem.bind(key, newIdentity);
-
-                    player.getInventory().setChanged();
-                }
+                return InteractionResult.SUCCESS;
             }
 
-            if (!isOwner(player)) {
+            MomoIdentity newIdentity =
+                    MomoIdentity.create(player.getUUID());
+
+            if (initializeIdentity(newIdentity)) {
+
+                MomoKeyItem.bind(key, newIdentity);
+
+                player.getInventory().setChanged();
+            }
+        }
+
+        if (!isOwner(player)) {
+
+            if (!acceptOwnershipTransfer(serverPlayer)) {
 
                 player.sendOverlayMessage(
                         Component.translatable(
@@ -210,9 +266,9 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
                 return InteractionResult.SUCCESS;
             }
-
-            MomoMenu.open(serverPlayer, this);
         }
+
+        MomoMenu.open(serverPlayer, this);
 
         return InteractionResult.SUCCESS;
     }
@@ -369,5 +425,195 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
         return isAccessKey(player.getMainHandItem())
                 || isAccessKey(player.getOffhandItem());
+    }
+    public MomoStoredData createStoredData() {
+
+        return new MomoStoredData(
+                identity,
+                getName().getString(),
+                getOutfitMask(),
+                getHealth()
+        );
+    }
+
+    public void restoreStoredData(MomoStoredData data) {
+
+        if (level().isClientSide()
+                || data == null
+                || identity != null) {
+            return;
+        }
+
+        if (!initializeIdentity(data.identity())) {
+            return;
+        }
+
+        setCustomName(Component.literal(data.name()));
+        setCustomNameVisible(true);
+
+        entityData.set(
+                OUTFIT_STATE,
+                data.outfit() & ALL_OUTFIT
+        );
+
+        float health = data.health();
+
+        if (!Float.isFinite(health)) {
+            health = getMaxHealth();
+        }
+
+        setHealth(
+                Math.max(
+                        0.01F,
+                        Math.min(health, getMaxHealth())
+                )
+        );
+    }
+    public boolean isTransferPending() {
+        return transferTicks > 0;
+    }
+
+    public boolean isShuttingDown() {
+        return shutdownTicks > 0;
+    }
+
+    public boolean beginOwnershipTransfer(
+            ServerPlayer owner
+    ) {
+
+        if (!canAdminister(owner)
+                || !isAlive()
+                || isShuttingDown()
+                || owner.level() != level()
+                || owner.distanceToSqr(this) > 64) {
+
+            return false;
+        }
+
+        transferTicks = TRANSFER_DURATION;
+
+        owner.sendOverlayMessage(
+                Component.translatable(
+                        "message.silentwars.momo_transfer_started"
+                )
+        );
+
+        return true;
+    }
+
+    public boolean cancelOwnershipTransfer(
+            ServerPlayer owner
+    ) {
+
+        if (!isOwner(owner)
+                || !isTransferPending()
+                || owner.level() != level()
+                || owner.distanceToSqr(this) > 64) {
+
+            return false;
+        }
+
+        transferTicks = 0;
+
+        owner.sendOverlayMessage(
+                Component.translatable(
+                        "message.silentwars.momo_transfer_cancelled"
+                )
+        );
+
+        return true;
+    }
+
+    public boolean acceptOwnershipTransfer(
+            ServerPlayer newOwner
+    ) {
+
+        if (!isTransferPending()
+                || isShuttingDown()
+                || !isAlive()
+                || isOwner(newOwner)
+                || identity == null
+                || newOwner.level() != level()
+                || newOwner.distanceToSqr(this) > 64) {
+
+            return false;
+        }
+
+        ItemStack key = newOwner.getMainHandItem();
+
+        if (!isAccessKey(key)) {
+            key = newOwner.getOffhandItem();
+        }
+
+        if (!isAccessKey(key)) {
+            return false;
+        }
+
+        MomoIdentity replacement =
+                identity.transferTo(newOwner.getUUID());
+
+        if (!MomoKeyItem.rekey(
+                key,
+                identity,
+                replacement
+        )) {
+            return false;
+        }
+
+        identity = replacement;
+
+        transferTicks = 0;
+
+        newOwner.getInventory().setChanged();
+
+        newOwner.sendOverlayMessage(
+                Component.translatable(
+                        "message.silentwars.momo_transfer_success"
+                )
+        );
+
+        return true;
+    }
+    public boolean beginShutdown(ServerPlayer player) {
+
+        if (!canAdminister(player)
+                || isShuttingDown()
+                || !isAlive()
+                || player.level() != level()
+                || player.distanceToSqr(this) > 64) {
+
+            return false;
+        }
+
+        if (!MomoPowerService.canShutdown(this)) {
+
+            player.sendOverlayMessage(
+                    Component.translatable(
+                            "message.silentwars.momo_shutdown_blocked"
+                    )
+            );
+
+            return false;
+        }
+
+        transferTicks = 0;
+
+        MomoDirector.Clip clip =
+                MomoDirector.Clip.SHUTDOWN;
+
+        playAnimation(clip.ordinal());
+
+        shutdownTicks = Math.max(
+                1,
+                clip.ticks + clip.fadeTicks
+        );
+
+        player.sendOverlayMessage(
+                Component.translatable(
+                        "message.silentwars.momo_shutting_down"
+                )
+        );
+
+        return true;
     }
 }

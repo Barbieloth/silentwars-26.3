@@ -189,7 +189,8 @@ public class ModItems {
     public static final DeferredItem<BlockItem> MOMO_INACTIVE =
             ITEMS.registerSimpleBlockItem(
                     "momo_inactive",
-                    ModBlocks.MOMO_INACTIVE
+                    ModBlocks.MOMO_INACTIVE,
+                    properties -> properties.stacksTo(1)
             );
     public static final DeferredItem<MomoKeyItem> MOMO_KEY =
             ITEMS.registerItem(

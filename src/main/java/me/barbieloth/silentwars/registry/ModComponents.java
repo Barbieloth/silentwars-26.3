@@ -20,7 +20,7 @@ import me.barbieloth.silentwars.signal.FmBand;
 import me.barbieloth.silentwars.economy.CardData;
 import me.barbieloth.silentwars.economy.WalletData;
 import me.barbieloth.silentwars.momo.MomoKeyData;
-
+import me.barbieloth.silentwars.momo.MomoStoredData;
 public class ModComponents {
     public static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, SilentWars.MODID);
@@ -46,7 +46,17 @@ public class ModComponents {
                     b -> b.persistent(UUIDUtil.STRING_CODEC)
                             .networkSynchronized(UUIDUtil.STREAM_CODEC)
             );
-
+    public static final DeferredHolder<
+            DataComponentType<?>,
+            DataComponentType<MomoStoredData>>
+            MOMO_STORED_DATA = COMPONENTS.registerComponentType(
+            "momo_stored_data",
+            builder -> builder
+                    .persistent(MomoStoredData.CODEC)
+                    .networkSynchronized(
+                            MomoStoredData.STREAM_CODEC
+                    )
+    );
     public static final DeferredHolder<
             DataComponentType<?>, DataComponentType<Integer>> ENVELOPE_STATE =
             COMPONENTS.registerComponentType(

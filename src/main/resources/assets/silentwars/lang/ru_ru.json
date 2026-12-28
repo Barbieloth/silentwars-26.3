@@ -263,5 +263,21 @@
   "tooltip.silentwars.momo_key_serial": "Андроид: %s",
   "label.silentwars.momo_key": "Ключ доступа",
   "message.silentwars.momo_access_denied": "Доступ запрещён. Вы не являетесь владельцем андроида",
-  "message.silentwars.momo_unregistered": "Для регистрации необходим незарегистрированный ключ"
+  "message.silentwars.momo_unregistered": "Для регистрации необходим незарегистрированный ключ",
+  "button.silentwars.momo_shutdown": "Выключить",
+  "button.silentwars.momo_transfer": "Передать права",
+  "button.silentwars.momo_cancel_transfer": "Отменить передачу",
+  "button.silentwars.momo_reactivate": "Включить",
+
+  "menu.silentwars.momo_reactivation": "Повторная активация",
+
+  "label.silentwars.momo_key_authorized": "Ключ авторизован",
+  "label.silentwars.momo_key_missing": "Требуется ключ доступа",
+  "label.silentwars.momo_transfer_pending": "Ожидание нового владельца",
+
+  "message.silentwars.momo_transfer_started": "Передайте ключ новому владельцу. У вас есть 120 секунд.",
+  "message.silentwars.momo_transfer_cancelled": "Передача собственности отменена.",
+  "message.silentwars.momo_transfer_success": "Вы стали новым владельцем андроида.",
+  "message.silentwars.momo_shutting_down": "Выполняется безопасное выключение...",
+  "message.silentwars.momo_shutdown_blocked": "Недостаточно места для выключения."
 }

@@ -112,4 +112,28 @@ public class MomoKeyItem extends Item {
                 ).withStyle(ChatFormatting.GRAY)
         );
     }
+    public static boolean rekey(
+            ItemStack stack,
+            MomoIdentity previous,
+            MomoIdentity replacement
+    ) {
+
+        if (!matches(stack, previous)
+                || replacement == null
+                || !previous.androidId().equals(
+                replacement.androidId()
+        )) {
+            return false;
+        }
+
+        stack.set(
+                ModComponents.MOMO_KEY_DATA.get(),
+                new MomoKeyData(
+                        replacement.androidId(),
+                        replacement.keyId()
+                )
+        );
+
+        return true;
+    }
 }

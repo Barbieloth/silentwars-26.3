@@ -2,7 +2,8 @@ package me.barbieloth.silentwars.momo;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.core.UUIDUtil;
 
 import java.util.UUID;
@@ -29,8 +30,29 @@ public record MomoIdentity(
                                     .forGetter(MomoIdentity::keyId)
 
                     ).apply(instance, MomoIdentity::new)
+
+            );
+    public static final StreamCodec<ByteBuf, MomoIdentity> STREAM_CODEC =
+            StreamCodec.composite(
+                    UUIDUtil.STREAM_CODEC,
+                    MomoIdentity::ownerId,
+
+                    UUIDUtil.STREAM_CODEC,
+                    MomoIdentity::androidId,
+
+                    UUIDUtil.STREAM_CODEC,
+                    MomoIdentity::keyId,
+
+                    MomoIdentity::new
             );
 
+    public MomoIdentity transferTo(UUID newOwner) {
+        return new MomoIdentity(
+                newOwner,
+                androidId,
+                UUID.randomUUID()
+        );
+    }
     public static MomoIdentity create(UUID ownerId) {
 
         return new MomoIdentity(

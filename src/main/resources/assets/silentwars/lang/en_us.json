@@ -263,5 +263,21 @@
   "tooltip.silentwars.momo_key_serial": "Android: %s",
   "label.silentwars.momo_key": "Access key",
   "message.silentwars.momo_access_denied": "Access denied. You do not own this android",
-  "message.silentwars.momo_unregistered": "An unregistered security key is required"
+  "message.silentwars.momo_unregistered": "An unregistered security key is required",
+  "button.silentwars.momo_shutdown": "Shut down",
+  "button.silentwars.momo_transfer": "Transfer ownership",
+  "button.silentwars.momo_cancel_transfer": "Cancel transfer",
+  "button.silentwars.momo_reactivate": "Power on",
+
+  "menu.silentwars.momo_reactivation": "Android reactivation",
+
+  "label.silentwars.momo_key_authorized": "Access key authorized",
+  "label.silentwars.momo_key_missing": "Access key required",
+  "label.silentwars.momo_transfer_pending": "Awaiting new owner",
+
+  "message.silentwars.momo_transfer_started": "Hand the key to the new owner. You have 120 seconds.",
+  "message.silentwars.momo_transfer_cancelled": "Ownership transfer cancelled.",
+  "message.silentwars.momo_transfer_success": "You are now the owner of this android.",
+  "message.silentwars.momo_shutting_down": "Performing safe shutdown...",
+  "message.silentwars.momo_shutdown_blocked": "Not enough space to shut down."
 }

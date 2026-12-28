@@ -44,7 +44,9 @@ public class MomoActivationScreen
     protected void init() {
         super.init();
 
-        String previousName = nameBox == null
+        String previousName = menu.isRegistered()
+                ? menu.getStoredName()
+                : nameBox == null
                 ? ""
                 : nameBox.getValue();
 
@@ -64,13 +66,15 @@ public class MomoActivationScreen
         );
 
         nameBox.setValue(previousName);
-
+        nameBox.setEditable(!menu.isRegistered());
         addRenderableWidget(nameBox);
 
         activateButton = addRenderableWidget(
                 Button.builder(
                         Component.translatable(
-                                "button.silentwars.momo_activate"
+                                menu.isRegistered()
+                                        ? "button.silentwars.momo_reactivate"
+                                        : "button.silentwars.momo_activate"
                         ),
                         button -> activate()
                 ).bounds(
@@ -89,12 +93,12 @@ public class MomoActivationScreen
     }
 
     private void updateButton() {
-
         activateButton.active =
-                MomoActivationMenu.validName(
+                (menu.isRegistered()
+                        || MomoActivationMenu.validName(
                         nameBox.getValue().strip()
-                )
-                        && menu.hasBlankKey()
+                ))
+                        && menu.hasAcceptedKey()
                         && menu.getCarried().isEmpty();
     }
 
@@ -102,9 +106,11 @@ public class MomoActivationScreen
 
         String name = nameBox.getValue().strip();
 
-        if (!MomoActivationMenu.validName(name)
-                || !menu.hasBlankKey()
+        if ((!menu.isRegistered()
+                && !MomoActivationMenu.validName(name))
+                || !menu.hasAcceptedKey()
                 || !menu.getCarried().isEmpty()) {
+
             return;
         }
 

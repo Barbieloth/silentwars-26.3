@@ -18,9 +18,17 @@ public class MomoMenu extends AbstractContainerMenu {
 
     public static final int OUTFIT_BUTTON_OFFSET = 100;
 
+    public static final int SHUTDOWN_BUTTON = 200;
+    public static final int TRANSFER_BUTTON = 201;
+
+    private static final int KEY_PRESENT = 1;
+    private static final int TRANSFER_PENDING = 2;
+
     private final MomoEntity momo;
+    private final Player viewer;
 
     private final DataSlot outfit = DataSlot.standalone();
+    private final DataSlot security = DataSlot.standalone();
 
     public MomoMenu(
             int containerId,
@@ -35,9 +43,11 @@ public class MomoMenu extends AbstractContainerMenu {
             Inventory inventory,
             MomoEntity momo
     ) {
+
         super(ModMenus.MOMO_MENU.get(), containerId);
 
         this.momo = momo;
+        this.viewer = inventory.player;
 
         outfit.set(
                 momo == null
@@ -45,16 +55,22 @@ public class MomoMenu extends AbstractContainerMenu {
                         : momo.getOutfitMask()
         );
 
+        updateSecurity();
+
         addDataSlot(outfit);
+        addDataSlot(security);
     }
 
     public static void open(
             ServerPlayer player,
             MomoEntity momo
     ) {
-        if (!momo.isOwner(player)) {
+
+        if (!momo.isOwner(player)
+                || momo.isShuttingDown()) {
             return;
         }
+
         player.openMenu(
                 new SimpleMenuProvider(
                         (id, inventory, p) ->
@@ -69,14 +85,45 @@ public class MomoMenu extends AbstractContainerMenu {
         );
     }
 
+    private void updateSecurity() {
+
+        if (momo == null) {
+            return;
+        }
+
+        int flags = 0;
+
+        if (momo.canAdminister(viewer)) {
+            flags |= KEY_PRESENT;
+        }
+
+        if (momo.isTransferPending()) {
+            flags |= TRANSFER_PENDING;
+        }
+
+        security.set(flags);
+    }
+
+    public boolean hasAccessKey() {
+        return (security.get() & KEY_PRESENT) != 0;
+    }
+
+    public boolean isTransferPending() {
+        return (security.get() & TRANSFER_PENDING) != 0;
+    }
+
     public boolean isLayerVisible(int index) {
         return (outfit.get() & (1 << index)) != 0;
     }
 
     @Override
     public void broadcastChanges() {
+
         if (momo != null) {
+
             outfit.set(momo.getOutfitMask());
+
+            updateSecurity();
         }
 
         super.broadcastChanges();
@@ -88,6 +135,7 @@ public class MomoMenu extends AbstractContainerMenu {
         return momo == null
                 || (momo.isAlive()
                 && momo.isOwner(player)
+                && !momo.isShuttingDown()
                 && momo.level() == player.level()
                 && player.distanceToSqr(momo) <= 64);
     }
@@ -97,11 +145,37 @@ public class MomoMenu extends AbstractContainerMenu {
             Player player,
             int buttonId
     ) {
+
         if (!(player instanceof ServerPlayer serverPlayer)
                 || player.containerMenu != this
                 || momo == null
                 || !stillValid(player)) {
+
             return false;
+        }
+
+        if (buttonId == SHUTDOWN_BUTTON
+                || buttonId == MomoDirector.Clip.SHUTDOWN.ordinal()) {
+
+            if (momo.beginShutdown(serverPlayer)) {
+
+                serverPlayer.closeContainer();
+
+                return true;
+            }
+
+            return false;
+        }
+
+        if (buttonId == TRANSFER_BUTTON) {
+
+            boolean success = momo.isTransferPending()
+                    ? momo.cancelOwnershipTransfer(serverPlayer)
+                    : momo.beginOwnershipTransfer(serverPlayer);
+
+            broadcastChanges();
+
+            return success;
         }
 
         int layerIndex = buttonId - OUTFIT_BUTTON_OFFSET;

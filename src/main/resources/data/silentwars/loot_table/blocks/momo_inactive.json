@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "silentwars:momo_inactive"
+          "name": "silentwars:momo_inactive",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "silentwars:momo_stored_data"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

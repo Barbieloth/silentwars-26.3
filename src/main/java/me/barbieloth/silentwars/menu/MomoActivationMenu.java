@@ -9,12 +9,15 @@ import me.barbieloth.silentwars.registry.ModEntities;
 import me.barbieloth.silentwars.registry.ModMenus;
 
 import momo.motion.MomoDirector;
-
+import me.barbieloth.silentwars.momo.MomoStoredData;
+import me.barbieloth.silentwars.registry.ModItems;
+import me.barbieloth.silentwars.registry.ModComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -33,7 +36,8 @@ public class MomoActivationMenu extends AbstractContainerMenu {
 
     private final SimpleContainer keyContainer =
             new SimpleContainer(1);
-
+    private final boolean registered;
+    private final String storedName;
     public MomoActivationMenu(
             int containerId,
             Inventory inventory,
@@ -43,7 +47,9 @@ public class MomoActivationMenu extends AbstractContainerMenu {
         this(
                 containerId,
                 inventory,
-                (MomoInactiveBlockEntity) null
+                null,
+                buffer.readBoolean(),
+                buffer.readUtf(32767)
         );
     }
 
@@ -53,12 +59,33 @@ public class MomoActivationMenu extends AbstractContainerMenu {
             MomoInactiveBlockEntity inactive
     ) {
 
+        this(
+                containerId,
+                inventory,
+                inactive,
+                inactive.isRegistered(),
+                inactive.isRegistered()
+                        ? inactive.getStoredData().name()
+                        : ""
+        );
+    }
+
+    private MomoActivationMenu(
+            int containerId,
+            Inventory inventory,
+            MomoInactiveBlockEntity inactive,
+            boolean registered,
+            String storedName
+    ) {
+
         super(
                 ModMenus.MOMO_ACTIVATION_MENU.get(),
                 containerId
         );
 
         this.inactive = inactive;
+        this.registered = registered;
+        this.storedName = storedName;
 
         addKeySlot();
         addPlayerSlots(inventory);
@@ -71,8 +98,7 @@ public class MomoActivationMenu extends AbstractContainerMenu {
 
                     @Override
                     public boolean mayPlace(ItemStack stack) {
-
-                        return MomoKeyItem.isBlank(stack);
+                        return acceptsKey(stack);
                     }
 
                     @Override
@@ -130,6 +156,24 @@ public class MomoActivationMenu extends AbstractContainerMenu {
             MomoInactiveBlockEntity inactive
     ) {
 
+        if (inactive.isRegistered()
+                && !inactive.isOwner(player)) {
+
+            player.sendOverlayMessage(
+                    Component.translatable(
+                            "message.silentwars.momo_access_denied"
+                    )
+            );
+
+            return;
+        }
+
+        boolean registered = inactive.isRegistered();
+
+        String name = registered
+                ? inactive.getStoredData().name()
+                : "";
+
         player.openMenu(
                 new SimpleMenuProvider(
                         (id, inventory, p) ->
@@ -139,10 +183,15 @@ public class MomoActivationMenu extends AbstractContainerMenu {
                                         inactive
                                 ),
                         Component.translatable(
-                                "menu.silentwars.momo_activation"
+                                registered
+                                        ? "menu.silentwars.momo_reactivation"
+                                        : "menu.silentwars.momo_activation"
                         )
                 ),
-                buffer -> {}
+                buffer -> {
+                    buffer.writeBoolean(registered);
+                    buffer.writeUtf(name, 32767);
+                }
         );
     }
 
@@ -170,6 +219,8 @@ public class MomoActivationMenu extends AbstractContainerMenu {
                 && player.level() == level
                 && level.hasChunkAt(pos)
                 && level.getBlockEntity(pos) == inactive
+                && inactive.isRegistered() == registered
+                && (!registered || inactive.isOwner(player))
                 && player.distanceToSqr(
                 pos.getX() + 0.5,
                 pos.getY() + 0.5,
@@ -185,17 +236,26 @@ public class MomoActivationMenu extends AbstractContainerMenu {
         if (player.containerMenu != this
                 || inactive == null
                 || !stillValid(player)
-                || !validName(input)
-                || !hasBlankKey()
+                || !hasAcceptedKey()
                 || !getCarried().isEmpty()) {
+
             return;
         }
 
-        if (!(inactive.getLevel() instanceof ServerLevel level)) {
+        if (!registered && !validName(input)) {
+            return;
+        }
+
+        if (!(inactive.getLevel()
+                instanceof ServerLevel level)) {
+
             return;
         }
 
         ItemStack key = keyContainer.getItem(0);
+
+        MomoStoredData storedData =
+                inactive.getStoredData();
 
         BlockPos pos = inactive.getBlockPos();
         BlockState state = level.getBlockState(pos);
@@ -206,9 +266,6 @@ public class MomoActivationMenu extends AbstractContainerMenu {
             return;
         }
 
-        MomoIdentity identity =
-                MomoIdentity.create(player.getUUID());
-
         MomoEntity momo = new MomoEntity(
                 ModEntities.MOMO.get(),
                 level
@@ -218,53 +275,95 @@ public class MomoActivationMenu extends AbstractContainerMenu {
                 pos.getX() + 0.5,
                 pos.getY(),
                 pos.getZ() + 0.5,
-                state.getValue(MomoInactiveBlock.FACING).toYRot(),
+                state.getValue(
+                        MomoInactiveBlock.FACING
+                ).toYRot(),
                 0
         );
 
-        momo.setCustomName(
-                Component.literal(input.strip())
-        );
+        MomoIdentity identity;
 
-        momo.setCustomNameVisible(true);
-        momo.setPersistenceRequired();
+        if (registered) {
 
-        if (!momo.initializeIdentity(identity)) {
-            return;
+            if (storedData == null
+                    || !MomoKeyItem.matches(
+                    key,
+                    storedData.identity()
+            )) {
+
+                return;
+            }
+
+            identity = storedData.identity();
+
+            momo.restoreStoredData(storedData);
+
+            if (!identity.equals(momo.getIdentity())) {
+                return;
+            }
+
+        } else {
+
+            identity = MomoIdentity.create(
+                    player.getUUID()
+            );
+
+            momo.setCustomName(
+                    Component.literal(input.strip())
+            );
+
+            momo.setCustomNameVisible(true);
+
+            if (!momo.initializeIdentity(identity)) {
+                return;
+            }
         }
+
+        momo.setPersistenceRequired();
 
         if (!level.removeBlock(pos, false)) {
             return;
         }
 
-        if (!level.noCollision(momo, momo.getBoundingBox())
-                || !level.addFreshEntity(momo)) {
+        if (!level.noCollision(
+                momo,
+                momo.getBoundingBox()
+        ) || !level.addFreshEntity(momo)) {
 
-            level.setBlock(
+            restoreInactive(
+                    player,
+                    level,
                     pos,
                     state,
-                    Block.UPDATE_ALL
+                    storedData
             );
 
             showBlockedMessage(player);
+
             player.closeContainer();
 
             return;
         }
 
-        if (keyContainer.getItem(0) != key
-                || !MomoKeyItem.bind(key, identity)) {
+        if (!registered) {
 
-            momo.discard();
+            if (keyContainer.getItem(0) != key
+                    || !MomoKeyItem.bind(key, identity)) {
 
-            level.setBlock(
-                    pos,
-                    state,
-                    Block.UPDATE_ALL
-            );
+                momo.discard();
 
-            player.closeContainer();
-            return;
+                restoreInactive(
+                        player,
+                        level,
+                        pos,
+                        state,
+                        storedData
+                );
+
+                player.closeContainer();
+
+                return;
+            }
         }
 
         keyContainer.setChanged();
@@ -329,7 +428,7 @@ public class MomoActivationMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
 
-        } else if (MomoKeyItem.isBlank(stack)) {
+        } else if (acceptsKey(stack)) {
 
             if (!moveItemStackTo(
                     stack,
@@ -361,5 +460,88 @@ public class MomoActivationMenu extends AbstractContainerMenu {
         slot.onTake(player, stack);
 
         return original;
+    }
+    public boolean isRegistered() {
+        return registered;
+    }
+
+    public String getStoredName() {
+        return storedName;
+    }
+
+    private boolean acceptsKey(ItemStack stack) {
+
+        if (!registered) {
+            return MomoKeyItem.isBlank(stack);
+        }
+
+        if (inactive != null) {
+
+            MomoStoredData data =
+                    inactive.getStoredData();
+
+            return data != null
+                    && MomoKeyItem.matches(
+                    stack,
+                    data.identity()
+            );
+        }
+
+        return stack.getItem() instanceof MomoKeyItem
+                && stack.getCount() == 1
+                && MomoKeyItem.getData(stack) != null;
+    }
+
+    public boolean hasAcceptedKey() {
+
+        return acceptsKey(
+                keyContainer.getItem(0)
+        );
+    }
+    private void restoreInactive(
+            ServerPlayer player,
+            ServerLevel level,
+            BlockPos pos,
+            BlockState state,
+            MomoStoredData data
+    ) {
+
+        if (level.getBlockState(pos).isAir()
+                && level.setBlock(
+                pos,
+                state,
+                Block.UPDATE_ALL
+        )) {
+
+            if (level.getBlockEntity(pos)
+                    instanceof MomoInactiveBlockEntity restored) {
+
+                restored.setStoredData(data);
+
+                return;
+            }
+
+            if (level.getBlockState(pos).is(state.getBlock())) {
+                level.removeBlock(pos, false);
+            }
+        }
+
+        ItemStack stack = new ItemStack(
+                ModItems.MOMO_INACTIVE.get()
+        );
+
+        if (data != null) {
+
+            stack.set(
+                    ModComponents.MOMO_STORED_DATA.get(),
+                    data
+            );
+        }
+
+        player.getInventory().add(stack);
+
+        if (!stack.isEmpty()) {
+            player.drop(stack, false, Prediction.SERVER_ONLY);
+        }
     }
 }
