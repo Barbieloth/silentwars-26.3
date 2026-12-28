@@ -23,6 +23,7 @@ import me.barbieloth.silentwars.items.BroadcastMicrophoneItem;
 import me.barbieloth.silentwars.items.CashItem;
 import me.barbieloth.silentwars.items.WalletItem;
 import me.barbieloth.silentwars.items.BankCardItem;
+import me.barbieloth.silentwars.items.MomoKeyItem;
 
 import java.util.List;
 
@@ -189,5 +190,11 @@ public class ModItems {
             ITEMS.registerSimpleBlockItem(
                     "momo_inactive",
                     ModBlocks.MOMO_INACTIVE
+            );
+    public static final DeferredItem<MomoKeyItem> MOMO_KEY =
+            ITEMS.registerItem(
+                    "momo_key",
+                    MomoKeyItem::new,
+                    properties -> properties.stacksTo(1)
             );
 }

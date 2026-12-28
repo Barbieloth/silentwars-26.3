@@ -10,7 +10,11 @@ import com.geckolib.util.GeckoLibUtil;
 import me.barbieloth.silentwars.menu.MomoMenu;
 
 import momo.motion.MomoDirector;
+import me.barbieloth.silentwars.momo.MomoIdentity;
+import me.barbieloth.silentwars.items.MomoKeyItem;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -29,7 +33,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 public class MomoEntity extends PathfinderMob implements GeoEntity {
 
     private static final String CONTROLLER = "momo_controller";
-
+    private MomoIdentity identity;
     private static final MomoDirector.Clip[] CLIPS =
             MomoDirector.Clip.values();
     public static final int ALL_OUTFIT =
@@ -170,6 +174,43 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
         if (player instanceof ServerPlayer serverPlayer) {
 
+            if (!hasOwner()) {
+
+                ItemStack key = player.getMainHandItem();
+
+                if (!MomoKeyItem.isBlank(key)) {
+
+                    player.sendOverlayMessage(
+                            Component.translatable(
+                                    "message.silentwars.momo_unregistered"
+                            )
+                    );
+
+                    return InteractionResult.SUCCESS;
+                }
+
+                MomoIdentity newIdentity =
+                        MomoIdentity.create(player.getUUID());
+
+                if (initializeIdentity(newIdentity)) {
+
+                    MomoKeyItem.bind(key, newIdentity);
+
+                    player.getInventory().setChanged();
+                }
+            }
+
+            if (!isOwner(player)) {
+
+                player.sendOverlayMessage(
+                        Component.translatable(
+                                "message.silentwars.momo_access_denied"
+                        )
+                );
+
+                return InteractionResult.SUCCESS;
+            }
+
             MomoMenu.open(serverPlayer, this);
         }
 
@@ -252,16 +293,24 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public void addAdditionalSaveData(ValueOutput output) {
+
         super.addAdditionalSaveData(output);
 
         output.putInt(
                 "momo_outfit",
                 getOutfitMask()
         );
+
+        output.storeNullable(
+                "momo_identity",
+                MomoIdentity.CODEC,
+                identity
+        );
     }
 
     @Override
     public void readAdditionalSaveData(ValueInput input) {
+
         super.readAdditionalSaveData(input);
 
         entityData.set(
@@ -271,5 +320,54 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                         ALL_OUTFIT
                 ) & ALL_OUTFIT
         );
+
+        identity = input.read(
+                "momo_identity",
+                MomoIdentity.CODEC
+        ).orElse(null);
+    }
+    public MomoIdentity getIdentity() {
+        return identity;
+    }
+
+    public boolean initializeIdentity(MomoIdentity identity) {
+
+        if (level().isClientSide()
+                || this.identity != null
+                || identity == null) {
+            return false;
+        }
+
+        this.identity = identity;
+
+        return true;
+    }
+
+    public boolean hasOwner() {
+        return identity != null;
+    }
+
+    public boolean isOwner(Player player) {
+
+        return identity != null
+                && identity.ownerId().equals(player.getUUID());
+    }
+
+    public boolean isAccessKey(ItemStack stack) {
+
+        return MomoKeyItem.matches(
+                stack,
+                identity
+        );
+    }
+
+    public boolean canAdminister(Player player) {
+
+        if (level().isClientSide() || !isOwner(player)) {
+            return false;
+        }
+
+        return isAccessKey(player.getMainHandItem())
+                || isAccessKey(player.getOffhandItem());
     }
 }

@@ -256,5 +256,12 @@
   "momo.silentwars.layer.boots": "Обувь",
   "momo.silentwars.layer.headset": "Наушники",
   "message.silentwars.momo_blocked": "Недостаточно места для активации Момо",
-  "money.silentwars.atm_incomplete": "Банкомат повреждён или не полностью установлен"
+  "money.silentwars.atm_incomplete": "Банкомат повреждён или не полностью установлен",
+  "item.silentwars.momo_key": "Ключ безопасности андроида",
+  "tooltip.silentwars.momo_key_blank": "Не зарегистрирован",
+  "tooltip.silentwars.momo_key_bound": "Привязан к андроиду",
+  "tooltip.silentwars.momo_key_serial": "Андроид: %s",
+  "label.silentwars.momo_key": "Ключ доступа",
+  "message.silentwars.momo_access_denied": "Доступ запрещён. Вы не являетесь владельцем андроида",
+  "message.silentwars.momo_unregistered": "Для регистрации необходим незарегистрированный ключ"
 }

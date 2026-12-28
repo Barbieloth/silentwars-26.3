@@ -24,7 +24,11 @@ public class MomoActivationScreen
                     SilentWars.MODID,
                     "textures/gui/momo_activation.png"
             );
-
+    private static final Identifier INVENTORY_TEXTURE =
+            Identifier.fromNamespaceAndPath(
+                    SilentWars.MODID,
+                    "textures/gui/momo_activation_inventory.png"
+            );
     private EditBox nameBox;
     private Button activateButton;
 
@@ -33,7 +37,7 @@ public class MomoActivationScreen
             Inventory inventory,
             Component title
     ) {
-        super(menu, inventory, title, 220, 126);
+        super(menu, inventory, title, 220, 244);
     }
 
     @Override
@@ -70,11 +74,11 @@ public class MomoActivationScreen
                         ),
                         button -> activate()
                 ).bounds(
-                        leftPos + 87,
-                        topPos + 84,
-                        122,
-                        20
-                ).build()
+                leftPos + 87,
+                topPos + 132,
+                122,
+                20
+            ).build()
         );
 
         nameBox.setResponder(value -> updateButton());
@@ -85,16 +89,22 @@ public class MomoActivationScreen
     }
 
     private void updateButton() {
+
         activateButton.active =
                 MomoActivationMenu.validName(
                         nameBox.getValue().strip()
-                );
+                )
+                        && menu.hasBlankKey()
+                        && menu.getCarried().isEmpty();
     }
 
     private void activate() {
+
         String name = nameBox.getValue().strip();
 
-        if (!MomoActivationMenu.validName(name)) {
+        if (!MomoActivationMenu.validName(name)
+                || !menu.hasBlankKey()
+                || !menu.getCarried().isEmpty()) {
             return;
         }
 
@@ -126,6 +136,7 @@ public class MomoActivationScreen
             int mouseY,
             float partialTick
     ) {
+
         super.extractBackground(
                 graphics,
                 mouseX,
@@ -140,10 +151,39 @@ public class MomoActivationScreen
                 topPos,
                 0,
                 0,
-                imageWidth,
-                imageHeight,
+                220,
+                126,
                 220,
                 126
+        );
+
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                INVENTORY_TEXTURE,
+                leftPos,
+                topPos + 126,
+                0,
+                0,
+                220,
+                118,
+                220,
+                118
+        );
+
+        graphics.fill(
+                leftPos + 183,
+                topPos + 85,
+                leftPos + 201,
+                topPos + 103,
+                0xFFAD7397
+        );
+
+        graphics.fill(
+                leftPos + 184,
+                topPos + 86,
+                leftPos + 200,
+                topPos + 102,
+                0xFF15121D
         );
     }
 
@@ -153,6 +193,7 @@ public class MomoActivationScreen
             int mouseX,
             int mouseY
     ) {
+
         graphics.text(
                 font,
                 title,
@@ -172,5 +213,32 @@ public class MomoActivationScreen
                 0xFFFFD6E9,
                 false
         );
+
+        graphics.text(
+                font,
+                Component.translatable(
+                        "label.silentwars.momo_key"
+                ),
+                90,
+                90,
+                0xFFFFD6E9,
+                false
+        );
+
+        graphics.text(
+                font,
+                playerInventoryTitle,
+                29,
+                152,
+                0xFFFFD6E9,
+                false
+        );
+    }
+    @Override
+    protected void containerTick() {
+
+        super.containerTick();
+
+        updateButton();
     }
 }

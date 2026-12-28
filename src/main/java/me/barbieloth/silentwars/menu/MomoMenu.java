@@ -52,6 +52,9 @@ public class MomoMenu extends AbstractContainerMenu {
             ServerPlayer player,
             MomoEntity momo
     ) {
+        if (!momo.isOwner(player)) {
+            return;
+        }
         player.openMenu(
                 new SimpleMenuProvider(
                         (id, inventory, p) ->
@@ -81,8 +84,10 @@ public class MomoMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
+
         return momo == null
                 || (momo.isAlive()
+                && momo.isOwner(player)
                 && momo.level() == player.level()
                 && player.distanceToSqr(momo) <= 64);
     }

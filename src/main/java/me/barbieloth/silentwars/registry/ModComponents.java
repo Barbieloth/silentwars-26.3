@@ -19,6 +19,7 @@ import net.minecraft.core.GlobalPos;
 import me.barbieloth.silentwars.signal.FmBand;
 import me.barbieloth.silentwars.economy.CardData;
 import me.barbieloth.silentwars.economy.WalletData;
+import me.barbieloth.silentwars.momo.MomoKeyData;
 
 public class ModComponents {
     public static final DeferredRegister.DataComponents COMPONENTS =
@@ -242,6 +243,17 @@ public class ModComponents {
                     .persistent(CardData.CODEC)
                     .networkSynchronized(
                             CardData.STREAM_CODEC
+                    )
+    );
+    public static final DeferredHolder<
+            DataComponentType<?>,
+            DataComponentType<MomoKeyData>>
+            MOMO_KEY_DATA = COMPONENTS.registerComponentType(
+            "momo_key_data",
+            builder -> builder
+                    .persistent(MomoKeyData.CODEC)
+                    .networkSynchronized(
+                            MomoKeyData.STREAM_CODEC
                     )
     );
 }

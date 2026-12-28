@@ -256,5 +256,12 @@
   "momo.silentwars.layer.boots": "Boots",
   "momo.silentwars.layer.headset": "Headset",
   "message.silentwars.momo_blocked": "Not enough space to activate Momo",
-  "money.silentwars.atm_incomplete": "ATM is damaged or incomplete"
+  "money.silentwars.atm_incomplete": "ATM is damaged or incomplete",
+  "item.silentwars.momo_key": "Android Security Key",
+  "tooltip.silentwars.momo_key_blank": "Unregistered",
+  "tooltip.silentwars.momo_key_bound": "Paired with android",
+  "tooltip.silentwars.momo_key_serial": "Android: %s",
+  "label.silentwars.momo_key": "Access key",
+  "message.silentwars.momo_access_denied": "Access denied. You do not own this android",
+  "message.silentwars.momo_unregistered": "An unregistered security key is required"
 }

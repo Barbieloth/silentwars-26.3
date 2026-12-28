@@ -41,6 +41,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.OMNIDIRECTIONAL_ANTENNA.get());
                         output.accept(ModItems.BROADCAST_ANTENNA.get());
                         output.accept(ModItems.SATELLITE_ANTENNA.get());
+                        output.accept(ModItems.MOMO_KEY.get());
 
                         output.accept(ModItems.CONTROLLER_BASIC.get());
                         output.accept(ModItems.CONTROLLER_PROFESSIONAL.get());
