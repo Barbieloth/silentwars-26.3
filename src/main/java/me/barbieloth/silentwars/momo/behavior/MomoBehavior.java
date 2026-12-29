@@ -49,6 +49,12 @@ public final class MomoBehavior {
 
     private double previousX;
     private double previousZ;
+    private final MomoDoorController doors;
+    private final MomoLadderController ladder;
+
+    private double previousY;
+
+    private int airTicks;
 
     public MomoBehavior(MomoEntity momo) {
 
@@ -57,8 +63,10 @@ public final class MomoBehavior {
         this.director = new MomoDirector(
                 momo.getRandom().nextLong()
         );
-    }
 
+        this.doors = new MomoDoorController(momo);
+        this.ladder = new MomoLadderController(momo);
+    }
     public MomoMode getMode() {
         return mode;
     }
@@ -81,11 +89,14 @@ public final class MomoBehavior {
     public void beforeTick(boolean blocked) {
 
         previousX = momo.getX();
+        previousY = momo.getY();
         previousZ = momo.getZ();
 
         if (blocked) {
 
             pause();
+
+            doors.tick(false);
 
             return;
         }
@@ -104,6 +115,8 @@ public final class MomoBehavior {
 
             case RETURN_HOME -> tickReturnHome();
         }
+
+        doors.tick(true);
     }
 
     private ServerPlayer getOwner() {
@@ -149,6 +162,16 @@ public final class MomoBehavior {
         if (distance > FOLLOW_LIMIT * FOLLOW_LIMIT) {
 
             stopMovement();
+
+            momo.setLookingAtOwner(false);
+
+            return;
+        }
+
+        if (ladder.tick(owner.blockPosition())) {
+
+            following = true;
+            running = false;
 
             momo.setLookingAtOwner(false);
 
@@ -201,7 +224,6 @@ public final class MomoBehavior {
             running = false;
         }
     }
-
     private void tickStay() {
 
         stopMovement();
@@ -297,6 +319,7 @@ public final class MomoBehavior {
         }
 
         double dx = momo.getX() - previousX;
+        double dy = momo.getY() - previousY;
         double dz = momo.getZ() - previousZ;
 
         double movement = dx * dx + dz * dz;
@@ -310,17 +333,54 @@ public final class MomoBehavior {
             movementGrace--;
         }
 
+        boolean inWater = momo.isInWater();
+
+        boolean climbing =
+                momo.onClimbable() || ladder.isClimbing();
+
+        if (!momo.onGround()
+                && !inWater
+                && !climbing) {
+
+            if (airTicks == 0) {
+
+                director.cancel();
+            }
+
+            airTicks++;
+
+            momo.setAutomaticAnimation(
+                    dy > 0.015
+                            ? MomoDirector.Clip.JUMP
+                            : MomoDirector.Clip.FALL
+            );
+
+            return;
+        }
+
+        boolean landed =
+                airTicks >= 3
+                        && momo.onGround()
+                        && !inWater
+                        && !climbing;
+
+        airTicks = 0;
+
+        if (landed) {
+
+            director.play(MomoDirector.Clip.LAND);
+        }
+
         MomoDirector.Clip base =
                 MomoDirector.Clip.IDLE;
 
-        if (momo.isInWater()) {
+        if (inWater) {
 
             base = MomoDirector.Clip.SWIM;
 
-        } else if (!momo.onGround()
-                && momo.getDeltaMovement().y < -0.1) {
+        } else if (climbing) {
 
-            base = MomoDirector.Clip.FALL;
+            base = MomoDirector.Clip.WALK;
 
         } else if (mode == MomoMode.SIT
                 && momo.onGround()) {
@@ -336,8 +396,7 @@ public final class MomoBehavior {
                     : MomoDirector.Clip.WALK;
         }
 
-        MomoDirector.Cue cue =
-                director.update(base);
+        MomoDirector.Cue cue = director.update(base);
 
         momo.setAutomaticAnimation(
                 cue.clip()
@@ -485,14 +544,20 @@ public final class MomoBehavior {
 
         momo.getNavigation().stop();
 
+        ladder.cancel();
+
         running = false;
         following = false;
+
         followCooldown = 0;
         movementGrace = 0;
     }
 
     public void pause() {
+
         homeCooldown = 0;
+        airTicks = 0;
+
         stopMovement();
 
         momo.setLookingAtOwner(false);
@@ -579,7 +644,6 @@ public final class MomoBehavior {
     private void navigateHome(boolean stayAfterArrival) {
 
         if (!(momo.level() instanceof ServerLevel level)) {
-
             return;
         }
 
@@ -595,6 +659,24 @@ public final class MomoBehavior {
         }
 
         double distance = getHomeDistanceSqr();
+
+        if (distance > HOME_RETURN_LIMIT * HOME_RETURN_LIMIT
+                || !level.hasChunkAt(home)) {
+
+            stopMovement();
+
+            return;
+        }
+
+        if ((distance > 1.0 || ladder.isActive())
+                && ladder.tick(home)) {
+
+            running = false;
+
+            momo.setLookingAtOwner(false);
+
+            return;
+        }
 
         if (distance <= 1.0) {
 
@@ -612,16 +694,7 @@ public final class MomoBehavior {
 
         momo.setLookingAtOwner(false);
 
-        if (distance > HOME_RETURN_LIMIT * HOME_RETURN_LIMIT
-                || !level.hasChunkAt(home)) {
-
-            stopMovement();
-
-            return;
-        }
-
         if (!momo.getNavigation().isDone()) {
-
             return;
         }
 

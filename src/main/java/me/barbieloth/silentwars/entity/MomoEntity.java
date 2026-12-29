@@ -36,6 +36,8 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import me.barbieloth.silentwars.momo.behavior.MomoBehavior;
 import me.barbieloth.silentwars.momo.behavior.MomoMode;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.level.pathfinder.PathType;
 
 public class MomoEntity extends PathfinderMob implements GeoEntity {
     private static final int TRANSFER_DURATION = 20 * 120;
@@ -104,6 +106,24 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
         setNoAi(false);
         setPersistenceRequired();
+
+        getNavigation().setCanOpenDoors(true);
+        getNavigation().setCanFloat(true);
+
+        setPathfindingMalus(PathType.LAVA, -1.0F);
+
+        setPathfindingMalus(PathType.FIRE, -1.0F);
+        setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0F);
+
+        setPathfindingMalus(PathType.DAMAGING, -1.0F);
+        setPathfindingMalus(PathType.DAMAGING_IN_NEIGHBOR, -1.0F);
+
+        setPathfindingMalus(PathType.DAMAGE_CAUTIOUS, -1.0F);
+
+        setPathfindingMalus(PathType.POWDER_SNOW, -1.0F);
+        setPathfindingMalus(PathType.ON_TOP_OF_POWDER_SNOW, -1.0F);
+
+        setPathfindingMalus(PathType.WATER, 8.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -912,5 +932,50 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         );
 
         return true;
+    }
+    @Override
+    public int getMaxFallDistance() {
+        return 2;
+    }
+    @Override
+    public boolean hurtServer(
+            ServerLevel level,
+            DamageSource source,
+            float damage
+    ) {
+
+        float previousHealth = getHealth();
+
+        boolean result = super.hurtServer(
+                level,
+                source,
+                damage
+        );
+
+        if (!result
+                || !isAlive()
+                || getHealth() >= previousHealth) {
+
+            return result;
+        }
+
+        if (shutdownTicks > 0) {
+
+            shutdownTicks = 0;
+            remainingTicks = 0;
+        }
+
+        if (getAnimationIndex()
+                == MomoDirector.Clip.HURT.ordinal()
+                && remainingTicks > 0) {
+
+            return result;
+        }
+
+        playAnimation(
+                MomoDirector.Clip.HURT.ordinal()
+        );
+
+        return result;
     }
 }
