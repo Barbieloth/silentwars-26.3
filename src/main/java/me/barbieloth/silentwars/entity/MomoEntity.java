@@ -34,6 +34,7 @@ import me.barbieloth.silentwars.momo.MomoPowerService;
 
 import net.minecraft.server.level.ServerLevel;
 import me.barbieloth.silentwars.momo.behavior.MomoBehavior;
+import me.barbieloth.silentwars.momo.behavior.MomoMode;
 
 public class MomoEntity extends PathfinderMob implements GeoEntity {
     private static final int TRANSFER_DURATION = 20 * 120;
@@ -402,6 +403,10 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 MomoIdentity.CODEC,
                 identity
         );
+        output.putInt(
+                "momo_mode",
+                getMode().id()
+        );
     }
 
     @Override
@@ -422,6 +427,14 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 MomoIdentity.CODEC
         ).orElse(null);
         setNoAi(false);
+        behavior.setMode(
+                MomoMode.fromId(
+                        input.getIntOr(
+                                "momo_mode",
+                                MomoMode.WANDER.id()
+                        )
+                )
+        );
     }
     public MomoIdentity getIdentity() {
         return identity;
@@ -473,7 +486,8 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 identity,
                 getName().getString(),
                 getOutfitMask(),
-                getHealth()
+                getHealth(),
+                getMode().id()
         );
     }
 
@@ -502,7 +516,9 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         if (!Float.isFinite(health)) {
             health = getMaxHealth();
         }
-
+        behavior.setMode(
+                MomoMode.fromId(data.modeId())
+        );
         setHealth(
                 Math.max(
                         0.01F,
@@ -604,7 +620,9 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         identity = replacement;
 
         transferTicks = 0;
+        remainingTicks = 0;
 
+        behavior.setMode(MomoMode.STAY);
         newOwner.getInventory().setChanged();
 
         newOwner.sendOverlayMessage(
@@ -737,5 +755,37 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                     clip.ordinal()
             );
         }
+    }
+    public MomoMode getMode() {
+
+        return behavior.getMode();
+    }
+
+    public boolean changeMode(
+            ServerPlayer player,
+            MomoMode mode
+    ) {
+
+        if (level().isClientSide()
+                || mode == null
+                || !isAlive()
+                || !isOwner(player)
+                || isShuttingDown()
+                || isTransferPending()
+                || player.level() != level()
+                || player.distanceToSqr(this) > 64) {
+
+            return false;
+        }
+
+        if (getAnimationIndex()
+                != MomoDirector.Clip.BOOT_UP.ordinal()) {
+
+            remainingTicks = 0;
+        }
+
+        behavior.setMode(mode);
+
+        return true;
     }
 }

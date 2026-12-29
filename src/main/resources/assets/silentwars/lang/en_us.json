@@ -279,5 +279,17 @@
   "message.silentwars.momo_transfer_cancelled": "Ownership transfer cancelled.",
   "message.silentwars.momo_transfer_success": "You are now the owner of this android.",
   "message.silentwars.momo_shutting_down": "Performing safe shutdown...",
-  "message.silentwars.momo_shutdown_blocked": "Not enough space to shut down."
+  "message.silentwars.momo_shutdown_blocked": "Not enough space to shut down.",
+  "button.silentwars.momo_control": "Control",
+  "label.silentwars.momo_current_mode": "Mode: %s",
+
+  "mode.silentwars.momo.follow": "Follow",
+  "mode.silentwars.momo.stay": "Stay",
+  "mode.silentwars.momo.sit": "Sit",
+  "mode.silentwars.momo.wander": "Free roam",
+
+  "mode.silentwars.momo.follow.description": "Follows the registered owner.",
+  "mode.silentwars.momo.stay.description": "Remains at the current position.",
+  "mode.silentwars.momo.sit.description": "Sits until a new command is given.",
+  "mode.silentwars.momo.wander.description": "Freely explores the surrounding area."
 }

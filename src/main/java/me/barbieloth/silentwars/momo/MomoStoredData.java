@@ -3,6 +3,8 @@ package me.barbieloth.silentwars.momo;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import me.barbieloth.silentwars.momo.behavior.MomoMode;
+
 import io.netty.buffer.ByteBuf;
 
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -12,8 +14,25 @@ public record MomoStoredData(
         MomoIdentity identity,
         String name,
         int outfit,
-        float health
+        float health,
+        int modeId
 ) {
+
+    public MomoStoredData(
+            MomoIdentity identity,
+            String name,
+            int outfit,
+            float health
+    ) {
+
+        this(
+                identity,
+                name,
+                outfit,
+                health,
+                MomoMode.WANDER.id()
+        );
+    }
 
     public static final Codec<MomoStoredData> CODEC =
             RecordCodecBuilder.create(instance ->
@@ -32,7 +51,14 @@ public record MomoStoredData(
 
                             Codec.FLOAT
                                     .fieldOf("health")
-                                    .forGetter(MomoStoredData::health)
+                                    .forGetter(MomoStoredData::health),
+
+                            Codec.INT
+                                    .optionalFieldOf(
+                                            "mode",
+                                            MomoMode.WANDER.id()
+                                    )
+                                    .forGetter(MomoStoredData::modeId)
 
                     ).apply(instance, MomoStoredData::new)
             );
@@ -50,6 +76,9 @@ public record MomoStoredData(
 
                     ByteBufCodecs.FLOAT,
                     MomoStoredData::health,
+
+                    ByteBufCodecs.VAR_INT,
+                    MomoStoredData::modeId,
 
                     MomoStoredData::new
             );

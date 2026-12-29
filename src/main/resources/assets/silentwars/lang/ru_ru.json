@@ -279,5 +279,17 @@
   "message.silentwars.momo_transfer_cancelled": "Передача собственности отменена.",
   "message.silentwars.momo_transfer_success": "Вы стали новым владельцем андроида.",
   "message.silentwars.momo_shutting_down": "Выполняется безопасное выключение...",
-  "message.silentwars.momo_shutdown_blocked": "Недостаточно места для выключения."
+  "message.silentwars.momo_shutdown_blocked": "Недостаточно места для выключения.",
+  "button.silentwars.momo_control": "Управление",
+  "label.silentwars.momo_current_mode": "Режим: %s",
+
+  "mode.silentwars.momo.follow": "Следовать",
+  "mode.silentwars.momo.stay": "Оставаться",
+  "mode.silentwars.momo.sit": "Сесть",
+  "mode.silentwars.momo.wander": "Свободный режим",
+
+  "mode.silentwars.momo.follow.description": "Следует за своим владельцем.",
+  "mode.silentwars.momo.stay.description": "Остаётся на текущем месте.",
+  "mode.silentwars.momo.sit.description": "Сидит до получения новой команды.",
+  "mode.silentwars.momo.wander.description": "Свободно гуляет по территории."
 }

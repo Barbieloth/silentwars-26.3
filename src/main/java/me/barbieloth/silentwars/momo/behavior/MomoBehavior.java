@@ -17,19 +17,29 @@ public final class MomoBehavior {
     private static final int VERTICAL_RADIUS = 3;
 
     private static final double WALK_SPEED = 0.65;
+    private static final double FOLLOW_SPEED = 0.90;
     private static final double RUN_SPEED = 1.20;
 
     private static final double LOOK_DISTANCE = 6.0;
 
+    private static final double FOLLOW_START = 4.0;
+    private static final double FOLLOW_STOP = 2.5;
+    private static final double FOLLOW_RUN = 8.0;
+    private static final double FOLLOW_LIMIT = 32.0;
+
     private final MomoEntity momo;
     private final MomoDirector director;
+
+    private MomoMode mode = MomoMode.WANDER;
 
     private BlockPos anchor;
 
     private int movementCooldown = 100;
     private int movementGrace;
+    private int followCooldown;
 
     private boolean running;
+    private boolean following;
     private boolean paused;
 
     private double previousX;
@@ -44,14 +54,29 @@ public final class MomoBehavior {
         );
     }
 
+    public MomoMode getMode() {
+        return mode;
+    }
+
+    public void setMode(MomoMode newMode) {
+
+        if (newMode == null) {
+            return;
+        }
+
+        mode = newMode;
+
+        anchor = null;
+
+        pause();
+
+        movementCooldown = 40;
+    }
+
     public void beforeTick(boolean blocked) {
 
         previousX = momo.getX();
         previousZ = momo.getZ();
-
-        if (anchor == null) {
-            anchor = momo.blockPosition();
-        }
 
         if (blocked) {
 
@@ -61,6 +86,135 @@ public final class MomoBehavior {
         }
 
         paused = false;
+
+        switch (mode) {
+
+            case FOLLOW -> tickFollow();
+
+            case STAY -> tickStay();
+
+            case SIT -> tickSit();
+
+            case WANDER -> tickWander();
+        }
+    }
+
+    private ServerPlayer getOwner() {
+
+        if (!(momo.level() instanceof ServerLevel level)
+                || momo.getIdentity() == null) {
+
+            return null;
+        }
+
+        ServerPlayer owner = level.getServer()
+                .getPlayerList()
+                .getPlayer(
+                        momo.getIdentity().ownerId()
+                );
+
+        if (owner == null
+                || owner.level() != level
+                || !owner.isAlive()
+                || owner.isSpectator()) {
+
+            return null;
+        }
+
+        return owner;
+    }
+
+    private void tickFollow() {
+
+        ServerPlayer owner = getOwner();
+
+        if (owner == null) {
+
+            stopMovement();
+
+            momo.setLookingAtOwner(false);
+
+            return;
+        }
+
+        double distance = momo.distanceToSqr(owner);
+
+        if (distance > FOLLOW_LIMIT * FOLLOW_LIMIT) {
+
+            stopMovement();
+
+            momo.setLookingAtOwner(false);
+
+            return;
+        }
+
+        if (distance <= FOLLOW_STOP * FOLLOW_STOP) {
+
+            stopMovement();
+
+            updateLook();
+
+            return;
+        }
+
+        if (!following
+                && distance <= FOLLOW_START * FOLLOW_START) {
+
+            stopMovement();
+
+            updateLook();
+
+            return;
+        }
+
+        following = true;
+
+        momo.setLookingAtOwner(false);
+
+        if (followCooldown > 0) {
+
+            followCooldown--;
+
+            return;
+        }
+
+        followCooldown = 10;
+
+        running =
+                distance > FOLLOW_RUN * FOLLOW_RUN;
+
+        double speed = running
+                ? RUN_SPEED
+                : FOLLOW_SPEED;
+
+        if (!momo.getNavigation().moveTo(owner, speed)) {
+
+            momo.getNavigation().stop();
+
+            running = false;
+        }
+    }
+
+    private void tickStay() {
+
+        stopMovement();
+
+        updateLook();
+    }
+
+    private void tickSit() {
+
+        stopMovement();
+
+        momo.setLookingAtOwner(false);
+    }
+
+    private void tickWander() {
+
+        if (anchor == null) {
+
+            anchor = momo.blockPosition();
+        }
 
         if (!momo.getNavigation().isDone()) {
 
@@ -136,7 +290,14 @@ public final class MomoBehavior {
 
             base = MomoDirector.Clip.FALL;
 
-        } else if (movementGrace > 0) {
+        } else if (mode == MomoMode.SIT
+                && momo.onGround()) {
+
+            base = MomoDirector.Clip.SIT;
+
+        } else if (mode != MomoMode.STAY
+                && mode != MomoMode.SIT
+                && movementGrace > 0) {
 
             base = running
                     ? MomoDirector.Clip.RUN
@@ -146,7 +307,9 @@ public final class MomoBehavior {
         MomoDirector.Cue cue =
                 director.update(base);
 
-        momo.setAutomaticAnimation(cue.clip());
+        momo.setAutomaticAnimation(
+                cue.clip()
+        );
     }
 
     private void startRandomMovement() {
@@ -156,6 +319,7 @@ public final class MomoBehavior {
         }
 
         if (!isInsideArea(momo.blockPosition())) {
+
             anchor = momo.blockPosition();
         }
 
@@ -217,6 +381,7 @@ public final class MomoBehavior {
                     .asBlockPos();
 
             if (!isInsideArea(pos)) {
+
                 return false;
             }
         }
@@ -242,9 +407,7 @@ public final class MomoBehavior {
 
     private void updateLook() {
 
-        if (!(momo.level() instanceof ServerLevel level)
-                || momo.getIdentity() == null
-                || momo.getAnimationIndex()
+        if (momo.getAnimationIndex()
                 != MomoDirector.Clip.IDLE.ordinal()) {
 
             momo.setLookingAtOwner(false);
@@ -252,16 +415,9 @@ public final class MomoBehavior {
             return;
         }
 
-        ServerPlayer owner = level.getServer()
-                .getPlayerList()
-                .getPlayer(
-                        momo.getIdentity().ownerId()
-                );
+        ServerPlayer owner = getOwner();
 
         if (owner == null
-                || owner.level() != level
-                || !owner.isAlive()
-                || owner.isSpectator()
                 || momo.distanceToSqr(owner)
                 > LOOK_DISTANCE * LOOK_DISTANCE
                 || !momo.hasLineOfSight(owner)) {
@@ -286,14 +442,22 @@ public final class MomoBehavior {
                 100 + momo.getRandom().nextInt(141);
     }
 
-    public void pause() {
+    private void stopMovement() {
 
         momo.getNavigation().stop();
 
+        running = false;
+        following = false;
+        followCooldown = 0;
+        movementGrace = 0;
+    }
+
+    public void pause() {
+
+        stopMovement();
+
         momo.setLookingAtOwner(false);
 
-        running = false;
-        movementGrace = 0;
         movementCooldown = 80;
 
         if (!paused) {
@@ -302,5 +466,12 @@ public final class MomoBehavior {
 
             paused = true;
         }
+
+        momo.setAutomaticAnimation(
+                mode == MomoMode.SIT
+                        && momo.onGround()
+                        ? MomoDirector.Clip.SIT
+                        : MomoDirector.Clip.IDLE
+        );
     }
 }

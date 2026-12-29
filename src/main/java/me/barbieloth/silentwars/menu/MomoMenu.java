@@ -15,6 +15,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 import me.barbieloth.silentwars.SilentWars;
+import me.barbieloth.silentwars.momo.behavior.MomoMode;
 
 public class MomoMenu extends AbstractContainerMenu {
 
@@ -25,7 +26,10 @@ public class MomoMenu extends AbstractContainerMenu {
 
     private static final int KEY_PRESENT = 1;
     private static final int TRANSFER_PENDING = 2;
+    public static final int MODE_BUTTON_OFFSET = 210;
 
+    private final DataSlot currentMode =
+            DataSlot.standalone();
     private final MomoEntity momo;
     private final Player viewer;
 
@@ -61,6 +65,13 @@ public class MomoMenu extends AbstractContainerMenu {
 
         addDataSlot(outfit);
         addDataSlot(security);
+        currentMode.set(
+                momo == null
+                        ? MomoMode.WANDER.id()
+                        : momo.getMode().id()
+        );
+
+        addDataSlot(currentMode);
     }
     public boolean isFor(MomoEntity entity) {
 
@@ -126,7 +137,13 @@ public class MomoMenu extends AbstractContainerMenu {
 
         if (momo != null) {
 
-            outfit.set(momo.getOutfitMask());
+            outfit.set(
+                    momo.getOutfitMask()
+            );
+
+            currentMode.set(
+                    momo.getMode().id()
+            );
 
             updateSecurity();
         }
@@ -158,7 +175,23 @@ public class MomoMenu extends AbstractContainerMenu {
 
             return false;
         }
+        int modeId = buttonId - MODE_BUTTON_OFFSET;
 
+        if (modeId >= 0
+                && modeId < MomoMode.values().length) {
+
+            MomoMode mode =
+                    MomoMode.fromId(modeId);
+
+            boolean success = momo.changeMode(
+                    serverPlayer,
+                    mode
+            );
+
+            broadcastChanges();
+
+            return success;
+        }
         if (buttonId == SHUTDOWN_BUTTON
                 || buttonId == MomoDirector.Clip.SHUTDOWN.ordinal()) {
 
@@ -234,5 +267,11 @@ public class MomoMenu extends AbstractContainerMenu {
             int index
     ) {
         return ItemStack.EMPTY;
+    }
+    public MomoMode getMode() {
+
+        return MomoMode.fromId(
+                currentMode.get()
+        );
     }
 }
