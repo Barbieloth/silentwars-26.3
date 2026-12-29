@@ -38,6 +38,8 @@ import me.barbieloth.silentwars.momo.behavior.MomoBehavior;
 import me.barbieloth.silentwars.momo.behavior.MomoMode;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.pathfinder.PathType;
+import me.barbieloth.silentwars.momo.hardware.MomoMaintenance;
+import me.barbieloth.silentwars.menu.MomoServiceMenu;
 
 public class MomoEntity extends PathfinderMob implements GeoEntity {
     private static final int TRANSFER_DURATION = 20 * 120;
@@ -68,7 +70,18 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                     MomoEntity.class,
                     EntityDataSerializers.INT
             );
+    private static final EntityDataAccessor<Integer> SERVICE_PANELS =
+            SynchedEntityData.defineId(
+                    MomoEntity.class,
+                    EntityDataSerializers.INT
+            );
 
+    private static final RawAnimation SERVICE_ANIMATION =
+            RawAnimation.begin()
+                    .thenLoop("animation.momo.service");
+
+    private final MomoMaintenance maintenance =
+            new MomoMaintenance(this);
     private static final RawAnimation[] ANIMATIONS =
             new RawAnimation[CLIPS.length];
 
@@ -148,6 +161,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 LOOKING_AT_OWNER,
                 false
         );
+        builder.define(SERVICE_PANELS, -1);
     }
 
     public int getAnimationIndex() {
@@ -163,7 +177,9 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
         if (level().isClientSide()
                 || index < 0
-                || index >= CLIPS.length) {
+                || index >= CLIPS.length
+                || isServicing()
+                || !maintenance.hasPower()) {
 
             return;
         }
@@ -211,7 +227,11 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         if (!server || !isAlive()) {
             return;
         }
+        maintenance.tick();
 
+        if (isServicing()) {
+            return;
+        }
         if (transferTicks > 0) {
             transferTicks--;
         }
@@ -283,7 +303,15 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.SUCCESS;
         }
+        if (isServicing()) {
 
+            MomoServiceMenu.open(
+                    serverPlayer,
+                    this
+            );
+
+            return InteractionResult.SUCCESS;
+        }
         if (isShuttingDown()) {
             return InteractionResult.SUCCESS;
         }
@@ -347,7 +375,16 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                         test -> {
 
                             MomoEntity momo = test.animatable();
+                            if (momo.isServicing()) {
 
+                                momo.lastRenderedState = -1;
+
+                                test.controller().setTransitionTicks(0);
+
+                                return test.setAndContinue(
+                                        SERVICE_ANIMATION
+                                );
+                            }
                             int state = momo.entityData.get(
                                     ANIMATION_STATE
                             );
@@ -433,6 +470,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 MomoHomeSettings.CODEC,
                 getHomeSettings()
         );
+        maintenance.save(output);
     }
 
     @Override
@@ -471,6 +509,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                         MomoHomeSettings.CODEC
                 ).orElse(MomoHomeSettings.DEFAULT)
         );
+        maintenance.load(input);
     }
     public MomoIdentity getIdentity() {
         return identity;
@@ -524,7 +563,8 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 getOutfitMask(),
                 getHealth(),
                 getMode().id(),
-                getHomeSettings()
+                getHomeSettings(),
+                maintenance.snapshot()
         );
     }
 
@@ -566,6 +606,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                         Math.min(health, getMaxHealth())
                 )
         );
+        maintenance.restore(data.hardware());
     }
     public boolean isTransferPending() {
         return transferTicks > 0;
@@ -583,7 +624,8 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 || !isAlive()
                 || isShuttingDown()
                 || owner.level() != level()
-                || owner.distanceToSqr(this) > 64) {
+                || owner.distanceToSqr(this) > 64
+                || isServicing()) {
 
             return false;
         }
@@ -632,7 +674,8 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 || isOwner(newOwner)
                 || identity == null
                 || newOwner.level() != level()
-                || newOwner.distanceToSqr(this) > 64) {
+                || newOwner.distanceToSqr(this) > 64
+                || isServicing()) {
 
             return false;
         }
@@ -680,7 +723,8 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 || isShuttingDown()
                 || !isAlive()
                 || player.level() != level()
-                || player.distanceToSqr(this) > 64) {
+                || player.distanceToSqr(this) > 64
+                || isServicing()) {
 
             return false;
         }
@@ -759,6 +803,8 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
     private boolean isBehaviorBlocked() {
 
         return !hasOwner()
+                || !maintenance.hasPower()
+                || isServicing()
                 || isShuttingDown()
                 || isTransferPending()
                 || remainingTicks > 0
@@ -784,6 +830,8 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
     ) {
 
         if (level().isClientSide()
+                || isServicing()
+                || !maintenance.hasPower()
                 || remainingTicks > 0
                 || isShuttingDown()) {
 
@@ -977,5 +1025,55 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         );
 
         return result;
+    }
+    public MomoMaintenance maintenance() {
+
+        return maintenance;
+    }
+
+    public boolean isServicing() {
+
+        return entityData.get(SERVICE_PANELS) >= 0;
+    }
+
+    public int getServicePanels() {
+
+        return entityData.get(SERVICE_PANELS);
+    }
+
+    public void setServicePanels(int panels) {
+
+        if (level().isClientSide()) {
+            return;
+        }
+
+        entityData.set(
+                SERVICE_PANELS,
+                panels < 0 ? -1 : panels & 63
+        );
+    }
+
+    public void prepareMaintenance() {
+
+        remainingTicks = 0;
+        transferTicks = 0;
+
+        behavior.pause();
+
+        setLookingAtOwner(false);
+    }
+
+    public void enterLowPowerState() {
+
+        remainingTicks = 0;
+
+        if (!isShuttingDown()
+                && getAnimationIndex()
+                != MomoDirector.Clip.SHUTDOWN.ordinal()) {
+
+            setAnimationState(
+                    MomoDirector.Clip.SHUTDOWN.ordinal()
+            );
+        }
     }
 }

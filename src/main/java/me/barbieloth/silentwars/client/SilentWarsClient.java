@@ -128,6 +128,10 @@ public class SilentWarsClient {
                 ModMenus.MOMO_ACTIVATION_MENU.get(),
                 MomoActivationScreen::new
         );
+        event.register(
+                ModMenus.MOMO_SERVICE_MENU.get(),
+                MomoServiceScreen::new
+        );
     }
     private static void registerTooltips(
             RegisterClientTooltipComponentFactoriesEvent event

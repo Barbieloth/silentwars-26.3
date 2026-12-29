@@ -52,7 +52,8 @@ public class MomoMenu extends AbstractContainerMenu {
 
     private final DataSlot outfit = DataSlot.standalone();
     private final DataSlot security = DataSlot.standalone();
-
+    private final DataSlot batteryPercent =
+            DataSlot.standalone();
     public MomoMenu(
             int containerId,
             Inventory inventory,
@@ -95,7 +96,13 @@ public class MomoMenu extends AbstractContainerMenu {
                         ? MomoMode.WANDER.id()
                         : momo.getMode().id()
         );
+        batteryPercent.set(
+                momo == null
+                        ? 100
+                        : momo.maintenance().getPercent()
+        );
 
+        addDataSlot(batteryPercent);
         addDataSlot(currentMode);
     }
     public boolean isFor(MomoEntity entity) {
@@ -165,7 +172,9 @@ public class MomoMenu extends AbstractContainerMenu {
             outfit.set(
                     momo.getOutfitMask()
             );
-
+            batteryPercent.set(
+                    momo.maintenance().getPercent()
+            );
             currentMode.set(
                     momo.getMode().id()
             );
@@ -184,7 +193,8 @@ public class MomoMenu extends AbstractContainerMenu {
                 && momo.isOwner(player)
                 && !momo.isShuttingDown()
                 && momo.level() == player.level()
-                && player.distanceToSqr(momo) <= 64);
+                && player.distanceToSqr(momo) <= 64
+                && !momo.isServicing());
     }
 
     @Override
@@ -388,5 +398,9 @@ public class MomoMenu extends AbstractContainerMenu {
     public int getHomeRadius() {
 
         return homeRadius.get();
+    }
+    public int getEnergyPercent() {
+
+        return batteryPercent.get();
     }
 }

@@ -58,7 +58,13 @@ public class ModCreativeTabs {
                         output.accept(ModItems.BANK_CARD.get());
                         output.accept(ModItems.ATM.get());
 
+                        output.accept(ModItems.MOMO_SERVICE_BED.get());
 
+                        output.accept(ModItems.MOMO_BATTERY.get());
+                        output.accept(ModItems.MOMO_PROCESSOR.get());
+                        output.accept(ModItems.MOMO_SERVO.get());
+                        output.accept(ModItems.MOMO_SENSOR.get());
+                        output.accept(ModItems.MOMO_POWER_MODULE.get());
 
 
 

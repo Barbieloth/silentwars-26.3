@@ -699,6 +699,21 @@ public class MomoScreen
                         : 0xFFDC8899,
                 false
         );
+        int charge = menu.getEnergyPercent();
+
+        graphics.text(
+                font,
+                Component.translatable(
+                        "label.silentwars.momo_energy",
+                        charge
+                ),
+                224,
+                10,
+                charge <= 15
+                        ? 0xFFFF7777
+                        : 0xFF88DD99,
+                false
+        );
     }
     private void updateHomeControls() {
 

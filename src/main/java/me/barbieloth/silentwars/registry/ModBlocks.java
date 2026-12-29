@@ -1,16 +1,13 @@
 package me.barbieloth.silentwars.registry;
 
 import me.barbieloth.silentwars.SilentWars;
-import me.barbieloth.silentwars.blocks.RadioTowerBlock;
-import me.barbieloth.silentwars.blocks.TowerPlatformBlock;
-import me.barbieloth.silentwars.blocks.MomoInactiveBlock;
+import me.barbieloth.silentwars.blocks.*;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
 
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import me.barbieloth.silentwars.blocks.AtmBlock;
 
 public class ModBlocks {
 
@@ -90,4 +87,29 @@ public class ModBlocks {
                             .noOcclusion()
                             .pushReaction(PushReaction.IMMOVEABLE)
             );
+    public static final DeferredBlock<MomoServiceBedBlock>
+            MOMO_SERVICE_BED = BLOCKS.registerBlock(
+            "momo_service_bed",
+            properties ->
+                    new MomoServiceBedBlock(properties, false),
+
+            () -> BlockBehaviour.Properties.of()
+                    .strength(4.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.IMMOVEABLE)
+    );
+
+    public static final DeferredBlock<MomoServiceBedBlock>
+            MOMO_SERVICE_BED_END = BLOCKS.registerBlock(
+            "momo_service_bed_end",
+            properties ->
+                    new MomoServiceBedBlock(properties, true),
+
+            () -> BlockBehaviour.Properties.of()
+                    .strength(4.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.IMMOVEABLE)
+    );
 }

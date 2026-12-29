@@ -307,5 +307,22 @@
   "label.silentwars.momo_home_unset": "Дом не назначен",
   "label.silentwars.momo_home_radius": "Радиус прогулки: %s м",
 
-  "message.silentwars.momo_invalid_home": "Домашнюю точку можно назначить только на земле."
+  "message.silentwars.momo_invalid_home": "Домашнюю точку можно назначить только на земле.",
+  "block.silentwars.momo_service_bed": "Сервисная кушетка Момо",
+  "block.silentwars.momo_service_bed_end": "Сервисная кушетка Момо",
+  "item.silentwars.momo_battery": "Аккумулятор Момо",
+  "item.silentwars.momo_processor": "Процессор Момо",
+  "item.silentwars.momo_servo": "Сервопривод Момо",
+  "item.silentwars.momo_sensor": "Датчик Момо",
+  "item.silentwars.momo_power_module": "Модуль питания Момо",
+  "menu.silentwars.momo_service": "Обслуживание Момо",
+  "label.silentwars.momo_energy": "Заряд: %s%%",
+  "label.silentwars.momo_panel.0": "Грудь",
+  "label.silentwars.momo_panel.1": "Голова",
+  "label.silentwars.momo_panel.2": "Левая рука",
+  "label.silentwars.momo_panel.3": "Правая рука",
+  "label.silentwars.momo_panel.4": "Левая нога",
+  "label.silentwars.momo_panel.5": "Правая нога",
+  "button.silentwars.momo_wake": "Пуск",
+  "message.silentwars.momo_service_unavailable": "Нужен ваш андроид и его ключ; проверьте кушетку и свободное пространство."
 }

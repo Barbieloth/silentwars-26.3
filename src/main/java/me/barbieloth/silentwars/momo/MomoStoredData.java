@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import me.barbieloth.silentwars.momo.behavior.MomoMode;
 import me.barbieloth.silentwars.momo.behavior.MomoHomeSettings;
+import me.barbieloth.silentwars.momo.hardware.MomoHardware;
 
 import io.netty.buffer.ByteBuf;
 
@@ -17,8 +18,29 @@ public record MomoStoredData(
         int outfit,
         float health,
         int modeId,
-        MomoHomeSettings homeSettings
+        MomoHomeSettings homeSettings,
+        MomoHardware hardware
 ) {
+
+    public MomoStoredData(
+            MomoIdentity identity,
+            String name,
+            int outfit,
+            float health,
+            int modeId,
+            MomoHomeSettings homeSettings
+    ) {
+
+        this(
+                identity,
+                name,
+                outfit,
+                health,
+                modeId,
+                homeSettings,
+                MomoHardware.DEFAULT
+        );
+    }
 
     public MomoStoredData(
             MomoIdentity identity,
@@ -50,14 +72,14 @@ public record MomoStoredData(
                 name,
                 outfit,
                 health,
-                MomoMode.WANDER.id(),
-                MomoHomeSettings.DEFAULT
+                MomoMode.WANDER.id()
         );
     }
 
     public static final Codec<MomoStoredData> CODEC =
             RecordCodecBuilder.create(instance ->
                     instance.group(
+
                             MomoIdentity.CODEC
                                     .fieldOf("identity")
                                     .forGetter(MomoStoredData::identity),
@@ -86,31 +108,75 @@ public record MomoStoredData(
                                             "home_settings",
                                             MomoHomeSettings.DEFAULT
                                     )
-                                    .forGetter(MomoStoredData::homeSettings)
+                                    .forGetter(MomoStoredData::homeSettings),
+
+                            MomoHardware.CODEC
+                                    .optionalFieldOf(
+                                            "hardware",
+                                            MomoHardware.DEFAULT
+                                    )
+                                    .forGetter(MomoStoredData::hardware)
 
                     ).apply(instance, MomoStoredData::new)
             );
 
     public static final StreamCodec<ByteBuf, MomoStoredData> STREAM_CODEC =
-            StreamCodec.composite(
-                    MomoIdentity.STREAM_CODEC,
-                    MomoStoredData::identity,
+            new StreamCodec<>() {
 
-                    ByteBufCodecs.stringUtf8(32767),
-                    MomoStoredData::name,
+                @Override
+                public void encode(
+                        ByteBuf buffer,
+                        MomoStoredData data
+                ) {
 
-                    ByteBufCodecs.VAR_INT,
-                    MomoStoredData::outfit,
+                    MomoIdentity.STREAM_CODEC.encode(
+                            buffer,
+                            data.identity()
+                    );
 
-                    ByteBufCodecs.FLOAT,
-                    MomoStoredData::health,
+                    ByteBufCodecs.stringUtf8(32767).encode(
+                            buffer,
+                            data.name()
+                    );
 
-                    ByteBufCodecs.VAR_INT,
-                    MomoStoredData::modeId,
+                    ByteBufCodecs.VAR_INT.encode(
+                            buffer,
+                            data.outfit()
+                    );
 
-                    MomoHomeSettings.STREAM_CODEC,
-                    MomoStoredData::homeSettings,
+                    ByteBufCodecs.FLOAT.encode(
+                            buffer,
+                            data.health()
+                    );
 
-                    MomoStoredData::new
-            );
+                    ByteBufCodecs.VAR_INT.encode(
+                            buffer,
+                            data.modeId()
+                    );
+
+                    MomoHomeSettings.STREAM_CODEC.encode(
+                            buffer,
+                            data.homeSettings()
+                    );
+
+                    MomoHardware.STREAM_CODEC.encode(
+                            buffer,
+                            data.hardware()
+                    );
+                }
+
+                @Override
+                public MomoStoredData decode(ByteBuf buffer) {
+
+                    return new MomoStoredData(
+                            MomoIdentity.STREAM_CODEC.decode(buffer),
+                            ByteBufCodecs.stringUtf8(32767).decode(buffer),
+                            ByteBufCodecs.VAR_INT.decode(buffer),
+                            ByteBufCodecs.FLOAT.decode(buffer),
+                            ByteBufCodecs.VAR_INT.decode(buffer),
+                            MomoHomeSettings.STREAM_CODEC.decode(buffer),
+                            MomoHardware.STREAM_CODEC.decode(buffer)
+                    );
+                }
+            };
 }

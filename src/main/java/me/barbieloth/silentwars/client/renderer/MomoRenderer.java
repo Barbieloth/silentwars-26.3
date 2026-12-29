@@ -53,6 +53,17 @@ public class MomoRenderer<
                     "silentwars_momo_head_pitch",
                     Float.class
             );
+    private static final DataTicket<Boolean> SERVICING =
+            DataTicket.create(
+                    "silentwars_momo_servicing",
+                    Boolean.class
+            );
+
+    private static final DataTicket<Integer> SERVICE_PANELS =
+            DataTicket.create(
+                    "silentwars_momo_service_panels",
+                    Integer.class
+            );
     @Override
     public void addRenderData(
             MomoEntity animatable,
@@ -89,6 +100,15 @@ public class MomoRenderer<
                 HEAD_PITCH,
                 renderState.xRot
         );
+        renderState.addGeckolibData(
+                SERVICING,
+                animatable.isServicing()
+        );
+
+        renderState.addGeckolibData(
+                SERVICE_PANELS,
+                animatable.getServicePanels()
+        );
     }
 
     @Override
@@ -101,7 +121,22 @@ public class MomoRenderer<
                 OUTFIT,
                 MomoEntity.ALL_OUTFIT
         );
+        boolean servicing =
+                renderPassInfo.getOrDefaultGeckolibData(
+                        SERVICING,
+                        false
+                );
 
+        int servicePanels =
+                renderPassInfo.getOrDefaultGeckolibData(
+                        SERVICE_PANELS,
+                        0
+                );
+
+        if (servicing) {
+
+            outfit = 0;
+        }
         for (MomoDirector.Layer layer
                 : MomoDirector.Layer.values()) {
 
@@ -122,8 +157,42 @@ public class MomoRenderer<
                         }
                 );
             }
-        }
 
+        }
+        String[] panelBones = {
+                "service_chest",
+                "service_head",
+                "service_left_arm",
+                "service_right_arm",
+                "service_left_leg",
+                "service_right_leg"
+        };
+
+        snapshots.ifPresent(
+                "service_base",
+                snapshot -> {
+
+                    snapshot.skipRender(!servicing);
+                    snapshot.skipChildrenRender(!servicing);
+                }
+        );
+
+        for (int i = 0; i < panelBones.length; i++) {
+
+            boolean visible =
+                    servicing
+                            && (servicePanels & (1 << i)) == 0;
+
+            snapshots.ifPresent(
+                    panelBones[i],
+                    snapshot -> {
+
+                        snapshot.skipRender(!visible);
+
+                        snapshot.skipChildrenRender(!visible);
+                    }
+            );
+        }
         boolean looking =
                 renderPassInfo.getOrDefaultGeckolibData(
                         OWNER_LOOK,

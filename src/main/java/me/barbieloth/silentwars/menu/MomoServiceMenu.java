@@ -1,0 +1,288 @@
+package me.barbieloth.silentwars.menu;
+
+import me.barbieloth.silentwars.entity.MomoEntity;
+import me.barbieloth.silentwars.momo.hardware.MomoHardware;
+import me.barbieloth.silentwars.momo.hardware.MomoPart;
+import me.barbieloth.silentwars.registry.ModMenus;
+
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.DataSlot;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+public class MomoServiceMenu extends AbstractContainerMenu {
+
+    public static final int WAKE_BUTTON = 10;
+
+    private final MomoEntity momo;
+    private final Player viewer;
+
+    private final DataSlot panels =
+            DataSlot.standalone();
+
+    private final DataSlot energy =
+            DataSlot.standalone();
+
+    private final DataSlot installed =
+            DataSlot.standalone();
+
+    public MomoServiceMenu(
+            int id,
+            Inventory inventory,
+            RegistryFriendlyByteBuf buffer
+    ) {
+
+        this(
+                id,
+                inventory,
+                (MomoEntity) null
+        );
+    }
+
+    public MomoServiceMenu(
+            int id,
+            Inventory inventory,
+            MomoEntity momo
+    ) {
+
+        super(
+                ModMenus.MOMO_SERVICE_MENU.get(),
+                id
+        );
+
+        this.momo = momo;
+        this.viewer = inventory.player;
+
+        SimpleContainer parts = momo == null
+                ? new SimpleContainer(6)
+                : momo.maintenance().getParts();
+
+        for (MomoPart part : MomoPart.values()) {
+
+            int index = part.ordinal();
+
+            addSlot(
+                    new Slot(
+                            parts,
+                            index,
+                            62 + index * 18,
+                            103
+                    ) {
+
+                        @Override
+                        public boolean isActive() {
+
+                            return isPanelOpen(index);
+                        }
+
+                        @Override
+                        public boolean mayPlace(ItemStack stack) {
+
+                            return canEdit(index)
+                                    && !hasItem()
+                                    && part.accepts(stack);
+                        }
+
+                        @Override
+                        public boolean mayPickup(Player player) {
+
+                            return canEdit(index)
+                                    && stillValid(player);
+                        }
+
+                        @Override
+                        public int getMaxStackSize() {
+
+                            return 1;
+                        }
+                    }
+            );
+        }
+
+        for (int row = 0; row < 3; row++) {
+
+            for (int column = 0; column < 9; column++) {
+
+                addSlot(
+                        new Slot(
+                                inventory,
+                                9 + row * 9 + column,
+                                35 + column * 18,
+                                125 + row * 18
+                        )
+                );
+            }
+        }
+
+        for (int column = 0; column < 9; column++) {
+
+            addSlot(
+                    new Slot(
+                            inventory,
+                            column,
+                            35 + column * 18,
+                            183
+                    )
+            );
+        }
+
+        updateData();
+
+        addDataSlot(panels);
+        addDataSlot(energy);
+        addDataSlot(installed);
+    }
+
+    public static void open(
+            ServerPlayer player,
+            MomoEntity momo
+    ) {
+
+        if (!momo.isAlive()
+                || !momo.isServicing()
+                || !momo.canAdminister(player)
+                || player.level() != momo.level()
+                || player.distanceToSqr(momo) > 64) {
+
+            return;
+        }
+
+        player.openMenu(
+                new SimpleMenuProvider(
+                        (id, inventory, p) ->
+                                new MomoServiceMenu(
+                                        id,
+                                        inventory,
+                                        momo
+                                ),
+                        Component.translatable(
+                                "menu.silentwars.momo_service"
+                        )
+                ),
+                buffer -> {}
+        );
+    }
+
+    public boolean isPanelOpen(int index) {
+
+        return (panels.get() & (1 << index)) != 0;
+    }
+
+    private boolean canEdit(int index) {
+
+        if (momo == null) {
+
+            return isPanelOpen(index);
+        }
+
+        return stillValid(viewer)
+                && (momo.getServicePanels()
+                & (1 << index)) != 0;
+    }
+
+    public int getEnergyPercent() {
+
+        return energy.get();
+    }
+
+    public boolean canWake() {
+
+        return panels.get() == 0
+                && energy.get() >= 1
+                && installed.get() == MomoHardware.ALL_PARTS;
+    }
+
+    private void updateData() {
+
+        if (momo == null) {
+            return;
+        }
+
+        panels.set(
+                momo.getServicePanels()
+        );
+
+        energy.set(
+                momo.maintenance().getPercent()
+        );
+
+        installed.set(
+                momo.maintenance().getInstalledMask()
+        );
+    }
+
+    @Override
+    public void broadcastChanges() {
+
+        updateData();
+
+        super.broadcastChanges();
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+
+        return momo == null
+                || (momo.isAlive()
+                && momo.isServicing()
+                && momo.canAdminister(player)
+                && player.level() == momo.level()
+                && player.distanceToSqr(momo) <= 64);
+    }
+
+    @Override
+    public boolean clickMenuButton(
+            Player player,
+            int id
+    ) {
+
+        if (!(player instanceof ServerPlayer serverPlayer)
+                || player.containerMenu != this
+                || momo == null
+                || !stillValid(player)) {
+
+            return false;
+        }
+
+        if (id >= 0 && id < 6) {
+
+            boolean success =
+                    momo.maintenance().togglePanel(
+                            serverPlayer,
+                            id
+                    );
+
+            broadcastChanges();
+
+            return success;
+        }
+
+        if (id == WAKE_BUTTON) {
+
+            if (momo.maintenance().wake(serverPlayer)) {
+
+                serverPlayer.closeContainer();
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    public ItemStack quickMoveStack(
+            Player player,
+            int index
+    ) {
+
+        return ItemStack.EMPTY;
+    }
+}

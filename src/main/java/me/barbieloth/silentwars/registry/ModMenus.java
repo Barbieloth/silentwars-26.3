@@ -82,4 +82,13 @@ public class ModMenus {
                     MomoActivationMenu::new
             )
     );
+    public static final DeferredHolder<
+            MenuType<?>,
+            MenuType<MomoServiceMenu>>
+            MOMO_SERVICE_MENU = MENUS.register(
+            "momo_service",
+            () -> IMenuTypeExtension.create(
+                    MomoServiceMenu::new
+            )
+    );
 }

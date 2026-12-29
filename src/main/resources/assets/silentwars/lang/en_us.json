@@ -307,5 +307,22 @@
   "label.silentwars.momo_home_unset": "Home not assigned",
   "label.silentwars.momo_home_radius": "Roaming radius: %s m",
 
-  "message.silentwars.momo_invalid_home": "Home can only be assigned on the ground."
+  "message.silentwars.momo_invalid_home": "Home can only be assigned on the ground.",
+  "block.silentwars.momo_service_bed": "Momo Service Bed",
+  "block.silentwars.momo_service_bed_end": "Momo Service Bed",
+  "item.silentwars.momo_battery": "Momo Battery",
+  "item.silentwars.momo_processor": "Momo Processor",
+  "item.silentwars.momo_servo": "Momo Servo",
+  "item.silentwars.momo_sensor": "Momo Sensor",
+  "item.silentwars.momo_power_module": "Momo Power Module",
+  "menu.silentwars.momo_service": "Momo Maintenance",
+  "label.silentwars.momo_energy": "Charge: %s%%",
+  "label.silentwars.momo_panel.0": "Chest",
+  "label.silentwars.momo_panel.1": "Head",
+  "label.silentwars.momo_panel.2": "Left arm",
+  "label.silentwars.momo_panel.3": "Right arm",
+  "label.silentwars.momo_panel.4": "Left leg",
+  "label.silentwars.momo_panel.5": "Right leg",
+  "button.silentwars.momo_wake": "Wake",
+  "message.silentwars.momo_service_unavailable": "Your android and its key are required; check the bed and free space."
 }

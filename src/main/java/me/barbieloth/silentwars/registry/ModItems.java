@@ -198,4 +198,43 @@ public class ModItems {
                     MomoKeyItem::new,
                     properties -> properties.stacksTo(1)
             );
+    public static final DeferredItem<Item> MOMO_BATTERY =
+            ITEMS.registerItem(
+                    "momo_battery",
+                    Item::new,
+                    p -> p.stacksTo(1)
+            );
+
+    public static final DeferredItem<Item> MOMO_PROCESSOR =
+            ITEMS.registerItem(
+                    "momo_processor",
+                    Item::new,
+                    p -> p.stacksTo(1)
+            );
+
+    public static final DeferredItem<Item> MOMO_SERVO =
+            ITEMS.registerItem(
+                    "momo_servo",
+                    Item::new,
+                    p -> p.stacksTo(1)
+            );
+
+    public static final DeferredItem<Item> MOMO_SENSOR =
+            ITEMS.registerItem(
+                    "momo_sensor",
+                    Item::new,
+                    p -> p.stacksTo(1)
+            );
+
+    public static final DeferredItem<Item> MOMO_POWER_MODULE =
+            ITEMS.registerItem(
+                    "momo_power_module",
+                    Item::new,
+                    p -> p.stacksTo(1)
+            );
+    public static final DeferredItem<BlockItem>
+            MOMO_SERVICE_BED =
+            ITEMS.registerSimpleBlockItem(
+                    ModBlocks.MOMO_SERVICE_BED
+            );
 }

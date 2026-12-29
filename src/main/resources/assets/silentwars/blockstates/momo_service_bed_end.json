@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "silentwars:block/momo_service_bed_end",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "silentwars:block/momo_service_bed_end",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "silentwars:block/momo_service_bed_end",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "silentwars:block/momo_service_bed_end",
+      "y": 270
+    }
+  }
+}
