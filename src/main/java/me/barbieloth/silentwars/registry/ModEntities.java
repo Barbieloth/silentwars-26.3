@@ -23,7 +23,7 @@ public final class ModEntities {
                     MomoEntity::new,
                     MobCategory.MISC,
                     builder -> builder
-                            .sized(0.85F, 1.85F)
+                            .sized(0.60F, 1.85F)
                             .clientTrackingRange(10)
                             .updateInterval(1)
             );
