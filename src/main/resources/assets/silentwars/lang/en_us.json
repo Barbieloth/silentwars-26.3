@@ -343,5 +343,7 @@
   "label.silentwars.momo_diag_close": "Close all hatches",
   "label.silentwars.momo_diag_ready": "Ready to wake",
   "label.silentwars.momo_diag_parts": "Parts: %s/6",
-  "label.silentwars.momo_diag_low": "Low charge"
+  "label.silentwars.momo_diag_low": "Low charge",
+  "label.silentwars.momo_service_missing_parts": "Missing components",
+  "label.silentwars.momo_service_exit_blocked": "Exit obstructed"
 }

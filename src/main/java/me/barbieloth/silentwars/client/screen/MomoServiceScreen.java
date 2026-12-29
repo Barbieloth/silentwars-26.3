@@ -13,6 +13,8 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import me.barbieloth.silentwars.network.MomoServiceActionPayload;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class MomoServiceScreen
         extends AbstractContainerScreen<MomoServiceMenu> {
@@ -69,16 +71,12 @@ public class MomoServiceScreen
 
     private void sendButton(int id) {
 
-        Minecraft minecraft =
-                Minecraft.getInstance();
-
-        if (minecraft.gameMode != null) {
-
-            minecraft.gameMode.handleInventoryButtonClick(
-                    menu.containerId,
-                    id
-            );
-        }
+        ClientPacketDistributor.sendToServer(
+                new MomoServiceActionPayload(
+                        menu.containerId,
+                        id
+                )
+        );
     }
 
     private void updateSelection() {
@@ -131,48 +129,34 @@ public class MomoServiceScreen
                     mouseY
             )) {
 
-                if (menu.canWake()) {
-
-                    sendButton(
-                            MomoServiceMenu.WAKE_BUTTON
-                    );
-                }
+                sendButton(MomoServiceMenu.WAKE_BUTTON);
 
                 consumedPress = true;
 
                 return true;
             }
 
-            int hatch =
-                    MomoServiceLayout.findHatch(
-                            mouseX,
-                            mouseY
-                    );
+            int hatch = MomoServiceLayout.findHatch(
+                    mouseX,
+                    mouseY
+            );
 
             if (hatch >= 0) {
 
-                if (menu.hasToolOnCursor()) {
-
-                    sendButton(hatch);
-
-                    consumedPress = true;
-
-                    return true;
-                }
-
-                if (menu.isPanelOpen(hatch)) {
+                if (!menu.hasToolOnCursor()
+                        && menu.isPanelOpen(hatch)
+                        && MomoServiceLayout.hatch(hatch)
+                        .containsSlot(mouseX, mouseY)) {
 
                     selectedPanel = hatch;
 
-                    if (MomoServiceLayout.hatch(hatch)
-                            .containsSlot(mouseX, mouseY)) {
-
-                        return super.mouseClicked(
-                                event,
-                                doubleClick
-                        );
-                    }
+                    return super.mouseClicked(
+                            event,
+                            doubleClick
+                    );
                 }
+
+                sendButton(hatch);
 
                 consumedPress = true;
 
@@ -293,7 +277,7 @@ public class MomoServiceScreen
                 );
             }
 
-            if (menu.hasToolOnCursor()
+            if (menu.hasServiceTool()
                     && hatch.contains(localX, localY)) {
 
                 drawOutline(
@@ -421,7 +405,18 @@ public class MomoServiceScreen
 
             drawTerminal(graphics);
         }
+        String status = menu.getActionStatusKey();
 
+        if (!status.isEmpty()) {
+
+            drawText(
+                    graphics,
+                    status,
+                    172,
+                    112,
+                    RED
+            );
+        }
         Component wakeText =
                 Component.translatable(
                         "button.silentwars.momo_wake"

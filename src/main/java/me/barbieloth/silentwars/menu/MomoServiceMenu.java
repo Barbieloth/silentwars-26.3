@@ -34,7 +34,8 @@ public class MomoServiceMenu extends AbstractContainerMenu {
 
     private final DataSlot installed =
             DataSlot.standalone();
-
+    private final DataSlot actionStatus =
+            DataSlot.standalone();
     public MomoServiceMenu(
             int id,
             Inventory inventory,
@@ -58,7 +59,7 @@ public class MomoServiceMenu extends AbstractContainerMenu {
                 ModMenus.MOMO_SERVICE_MENU.get(),
                 id
         );
-
+        addDataSlot(actionStatus);
         this.momo = momo;
         this.viewer = inventory.player;
 
@@ -156,7 +157,7 @@ public class MomoServiceMenu extends AbstractContainerMenu {
 
         if (!momo.isAlive()
                 || !momo.isServicing()
-                || !momo.canAdminister(player)
+                || !momo.maintenance().canService(player)
                 || player.level() != momo.level()
                 || player.distanceToSqr(momo) > 64) {
 
@@ -192,8 +193,8 @@ public class MomoServiceMenu extends AbstractContainerMenu {
         }
 
         return stillValid(viewer)
-                && (momo.getServicePanels()
-                & (1 << index)) != 0;
+                && momo.maintenance().canService(viewer)
+                && (momo.getServicePanels() & (1 << index)) != 0;
     }
 
     public int getEnergyPercent() {
@@ -241,16 +242,13 @@ public class MomoServiceMenu extends AbstractContainerMenu {
         return momo == null
                 || (momo.isAlive()
                 && momo.isServicing()
-                && momo.canAdminister(player)
+                && momo.isOwner(player)
                 && player.level() == momo.level()
                 && player.distanceToSqr(momo) <= 64);
     }
 
     @Override
-    public boolean clickMenuButton(
-            Player player,
-            int id
-    ) {
+    public boolean clickMenuButton(Player player, int id) {
 
         if (!(player instanceof ServerPlayer serverPlayer)
                 || player.containerMenu != this
@@ -260,35 +258,55 @@ public class MomoServiceMenu extends AbstractContainerMenu {
             return false;
         }
 
-        if (id >= 0 && id < 6) {
+        if (!momo.maintenance().canService(player)) {
 
-            if (!hasToolOnCursor()) {
+            return finishAction(1);
+        }
 
-                return false;
+        if (id >= 0 && id < MomoPart.values().length) {
+
+            if (!hasServiceTool()) {
+
+                return finishAction(2);
             }
 
-            boolean success =
+            return finishAction(
                     momo.maintenance().togglePanel(
                             serverPlayer,
                             id
-                    );
-
-            broadcastChanges();
-
-            return success;
+                    ) ? 0 : 1
+            );
         }
 
-        if (id == WAKE_BUTTON) {
+        if (id != WAKE_BUTTON) {
 
-            if (momo.maintenance().wake(serverPlayer)) {
-
-                serverPlayer.closeContainer();
-
-                return true;
-            }
+            return false;
         }
 
-        return false;
+        if (momo.getServicePanels() != 0) {
+
+            return finishAction(3);
+        }
+
+        if (momo.maintenance().getInstalledMask()
+                != MomoHardware.ALL_PARTS) {
+
+            return finishAction(4);
+        }
+
+        if (momo.maintenance().getEnergy() < 100) {
+
+            return finishAction(5);
+        }
+
+        if (!momo.maintenance().wake(serverPlayer)) {
+
+            return finishAction(6);
+        }
+
+        serverPlayer.closeContainer();
+
+        return true;
     }
 
     @Override
@@ -326,5 +344,45 @@ public class MomoServiceMenu extends AbstractContainerMenu {
         return Integer.bitCount(
                 getInstalledMask()
         );
+    }
+    public boolean isFor(MomoEntity entity) {
+
+        return momo == entity;
+    }
+
+    public boolean hasServiceTool() {
+
+        return hasToolOnCursor()
+                || (getCarried().isEmpty()
+                && (viewer.getMainHandItem().is(
+                ModItems.MOMO_SERVICE_TOOL.get()
+        )
+                || viewer.getOffhandItem().is(
+                ModItems.MOMO_SERVICE_TOOL.get()
+        )));
+    }
+
+    public String getActionStatusKey() {
+
+        return switch (actionStatus.get()) {
+
+            case 1 -> "label.silentwars.momo_key_missing";
+            case 2 -> "label.silentwars.momo_diag_tool";
+            case 3 -> "label.silentwars.momo_diag_close";
+            case 4 -> "label.silentwars.momo_service_missing_parts";
+            case 5 -> "label.silentwars.momo_diag_low";
+            case 6 -> "label.silentwars.momo_service_exit_blocked";
+
+            default -> "";
+        };
+    }
+
+    private boolean finishAction(int status) {
+
+        actionStatus.set(status);
+
+        broadcastChanges();
+
+        return status == 0;
     }
 }

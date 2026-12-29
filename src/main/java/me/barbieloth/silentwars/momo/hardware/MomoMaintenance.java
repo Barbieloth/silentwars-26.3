@@ -17,6 +17,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import me.barbieloth.silentwars.menu.MomoServiceMenu;
+import net.minecraft.world.entity.player.Player;
 
 public final class MomoMaintenance {
 
@@ -331,7 +333,7 @@ public final class MomoMaintenance {
     ) {
 
         if (!momo.isServicing()
-                || !momo.canAdminister(player)
+                || !canService(player)
                 || player.level() != momo.level()
                 || player.distanceToSqr(momo) > 64
                 || index < 0
@@ -358,7 +360,7 @@ public final class MomoMaintenance {
     public boolean wake(ServerPlayer player) {
 
         if (!(momo.level() instanceof ServerLevel level)
-                || !momo.canAdminister(player)
+                || !canService(player)
                 || player.level() != level
                 || player.distanceToSqr(momo) > 64
                 || !canWake()) {
@@ -402,47 +404,63 @@ public final class MomoMaintenance {
 
     private BlockPos findExit(ServerLevel level) {
 
-        BlockPos origin = momo.blockPosition();
+        BlockPos origin = dock == null
+                ? momo.blockPosition()
+                : dock.pos();
 
-        for (int radius = 0; radius <= 2; radius++) {
+        for (int dy : new int[]{0, 1, -1}) {
 
-            for (int x = -radius; x <= radius; x++) {
+            for (int radius = 1; radius <= 3; radius++) {
 
-                for (int z = -radius; z <= radius; z++) {
+                for (int x = -radius; x <= radius; x++) {
 
-                    BlockPos pos = origin.offset(x, 0, z);
+                    for (int z = -radius; z <= radius; z++) {
 
-                    if (!level.hasChunkAt(pos)) {
-                        continue;
-                    }
+                        if (Math.max(Math.abs(x), Math.abs(z)) != radius) {
 
-                    BlockPos below = pos.below();
+                            continue;
+                        }
 
-                    if (!level.getBlockState(pos).isAir()
-                            || !level.getBlockState(pos.above()).isAir()
-                            || !level.getBlockState(below)
-                            .isFaceSturdy(
-                                    level,
-                                    below,
-                                    Direction.UP
-                            )) {
+                        BlockPos pos = origin.offset(x, dy, z);
 
-                        continue;
-                    }
+                        if (!level.hasChunkAt(pos)) {
 
-                    AABB bounds = new AABB(
-                            pos.getX() + 0.2,
-                            pos.getY(),
-                            pos.getZ() + 0.2,
+                            continue;
+                        }
 
-                            pos.getX() + 0.8,
-                            pos.getY() + 1.85,
-                            pos.getZ() + 0.8
-                    );
+                        BlockPos below = pos.below();
 
-                    if (level.noCollision(momo, bounds)) {
+                        if (!level.getBlockState(pos).isAir()
+                                || !level.getBlockState(pos.above()).isAir()
+                                || !level.getBlockState(below).isFaceSturdy(
+                                level,
+                                below,
+                                Direction.UP
+                        )) {
 
-                        return pos;
+                            continue;
+                        }
+
+                        AABB bounds = new AABB(
+                                pos.getX() + 0.2,
+                                pos.getY(),
+                                pos.getZ() + 0.2,
+
+                                pos.getX() + 0.8,
+                                pos.getY() + 1.85,
+                                pos.getZ() + 0.8
+                        );
+
+                        if (level.noCollision(momo, bounds)
+                                && level.getEntitiesOfClass(
+                                LivingEntity.class,
+                                bounds,
+                                entity -> entity != momo
+                                        && entity.isAlive()
+                        ).isEmpty()) {
+
+                            return pos;
+                        }
                     }
                 }
             }
@@ -508,5 +526,32 @@ public final class MomoMaintenance {
 
             momo.setServicePanels(-1);
         }
+    }
+    public boolean canService(Player player) {
+
+        if (!(player instanceof ServerPlayer)
+                || !momo.isOwner(player)) {
+
+            return false;
+        }
+
+        if (momo.canAdminister(player)) {
+
+            return true;
+        }
+
+        var inventory = player.getInventory();
+
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+
+            if (momo.isAccessKey(inventory.getItem(i))) {
+
+                return true;
+            }
+        }
+
+        return player.containerMenu instanceof MomoServiceMenu menu
+                && menu.isFor(momo)
+                && momo.isAccessKey(menu.getCarried());
     }
 }

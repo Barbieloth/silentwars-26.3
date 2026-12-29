@@ -2,7 +2,7 @@ package me.barbieloth.silentwars;
 
 import com.mojang.logging.LogUtils;
 import me.barbieloth.silentwars.chat.ChatHandler;
-import me.barbieloth.silentwars.network.ChangeFrequencyPayload;
+import me.barbieloth.silentwars.network.*;
 import me.barbieloth.silentwars.registry.ModComponents;
 import me.barbieloth.silentwars.registry.ModItems;
 import net.neoforged.bus.api.IEventBus;
@@ -11,22 +11,13 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import me.barbieloth.silentwars.registry.ModCreativeTabs;
 import me.barbieloth.silentwars.registry.ModMenus;
-import me.barbieloth.silentwars.network.SaveStampPayload;
-import me.barbieloth.silentwars.network.ApplyStampPayload;
-import me.barbieloth.silentwars.network.SaveSealPackPayload;
-import me.barbieloth.silentwars.network.ApplySealPayload;
-import me.barbieloth.silentwars.network.SaveDocumentPayload;
 import me.barbieloth.silentwars.registry.ModBlocks;
 import me.barbieloth.silentwars.registry.ModBlockEntities;
-import me.barbieloth.silentwars.network.SaveAntennaConfigPayload;
-import me.barbieloth.silentwars.network.TowerMapPayload;
 import me.barbieloth.silentwars.tower.TowerLifecycleHandler;
 import me.barbieloth.silentwars.config.ServerConfig;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
-import me.barbieloth.silentwars.network.BankTransferPayload;
 import me.barbieloth.silentwars.registry.ModEntities;
-import me.barbieloth.silentwars.network.MomoActivatePayload;
 
 @Mod(SilentWars.MODID)
 public class SilentWars {
@@ -53,7 +44,7 @@ public class SilentWars {
         modBus.addListener(BankTransferPayload::register);
         ModEntities.ENTITIES.register(modBus);
         modBus.addListener(MomoActivatePayload::register);
-
+        modBus.addListener(MomoServiceActionPayload::register);
         modBus.addListener(
                 ModEntities::registerAttributes
         );

@@ -343,5 +343,7 @@
   "label.silentwars.momo_diag_close": "Закрой все люки",
   "label.silentwars.momo_diag_ready": "Готова к пуску",
   "label.silentwars.momo_diag_parts": "Детали: %s/6",
-  "label.silentwars.momo_diag_low": "Низкий заряд"
+  "label.silentwars.momo_diag_low": "Низкий заряд",
+  "label.silentwars.momo_service_missing_parts": "Не хватает деталей",
+  "label.silentwars.momo_service_exit_blocked": "Выход заблокирован"
 }
