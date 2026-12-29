@@ -62,7 +62,10 @@ public class MomoMenu extends AbstractContainerMenu {
         addDataSlot(outfit);
         addDataSlot(security);
     }
+    public boolean isFor(MomoEntity entity) {
 
+        return momo == entity;
+    }
     public static void open(
             ServerPlayer player,
             MomoEntity momo

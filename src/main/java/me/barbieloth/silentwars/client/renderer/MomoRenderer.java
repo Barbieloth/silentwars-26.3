@@ -36,7 +36,23 @@ public class MomoRenderer<
                     "silentwars_momo_outfit",
                     Integer.class
             );
+    private static final DataTicket<Boolean> OWNER_LOOK =
+            DataTicket.create(
+                    "silentwars_momo_owner_look",
+                    Boolean.class
+            );
 
+    private static final DataTicket<Float> HEAD_YAW =
+            DataTicket.create(
+                    "silentwars_momo_head_yaw",
+                    Float.class
+            );
+
+    private static final DataTicket<Float> HEAD_PITCH =
+            DataTicket.create(
+                    "silentwars_momo_head_pitch",
+                    Float.class
+            );
     @Override
     public void addRenderData(
             MomoEntity animatable,
@@ -44,6 +60,7 @@ public class MomoRenderer<
             R renderState,
             float partialTick
     ) {
+
         super.addRenderData(
                 animatable,
                 relatedObject,
@@ -55,6 +72,23 @@ public class MomoRenderer<
                 OUTFIT,
                 animatable.getOutfitMask()
         );
+
+        renderState.addGeckolibData(
+                OWNER_LOOK,
+                animatable.isLookingAtOwner()
+                        && animatable.getAnimationIndex()
+                        == MomoDirector.Clip.IDLE.ordinal()
+        );
+
+        renderState.addGeckolibData(
+                HEAD_YAW,
+                renderState.yRot
+        );
+
+        renderState.addGeckolibData(
+                HEAD_PITCH,
+                renderState.xRot
+        );
     }
 
     @Override
@@ -62,25 +96,79 @@ public class MomoRenderer<
             RenderPassInfo<R> renderPassInfo,
             BoneSnapshots snapshots
     ) {
+
         int outfit = renderPassInfo.getOrDefaultGeckolibData(
                 OUTFIT,
                 MomoEntity.ALL_OUTFIT
         );
 
-        for (MomoDirector.Layer layer : MomoDirector.Layer.values()) {
+        for (MomoDirector.Layer layer
+                : MomoDirector.Layer.values()) {
 
             boolean visible =
                     (outfit & (1 << layer.ordinal())) != 0;
 
             for (String bone : layer.bones) {
+
                 snapshots.ifPresent(
                         bone,
                         snapshot -> {
+
                             snapshot.skipRender(!visible);
-                            snapshot.skipChildrenRender(!visible);
+
+                            snapshot.skipChildrenRender(
+                                    !visible
+                            );
                         }
                 );
             }
+        }
+
+        boolean looking =
+                renderPassInfo.getOrDefaultGeckolibData(
+                        OWNER_LOOK,
+                        false
+                );
+
+        if (looking) {
+
+            float yaw =
+                    renderPassInfo.getOrDefaultGeckolibData(
+                            HEAD_YAW,
+                            0.0F
+                    );
+
+            float pitch =
+                    renderPassInfo.getOrDefaultGeckolibData(
+                            HEAD_PITCH,
+                            0.0F
+                    );
+
+            yaw = Math.max(
+                    -65.0F,
+                    Math.min(65.0F, yaw)
+            );
+
+            pitch = Math.max(
+                    -30.0F,
+                    Math.min(30.0F, pitch)
+            );
+
+            final float headYaw =
+                    (float) Math.toRadians(yaw);
+
+            final float headPitch =
+                    (float) Math.toRadians(pitch);
+
+            snapshots.ifPresent(
+                    "head",
+                    snapshot -> {
+
+                        snapshot.setRotY(headYaw);
+
+                        snapshot.setRotX(headPitch);
+                    }
+            );
         }
     }
 }

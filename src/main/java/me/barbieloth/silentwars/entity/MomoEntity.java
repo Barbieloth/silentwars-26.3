@@ -33,6 +33,7 @@ import me.barbieloth.silentwars.momo.MomoStoredData;
 import me.barbieloth.silentwars.momo.MomoPowerService;
 
 import net.minecraft.server.level.ServerLevel;
+import me.barbieloth.silentwars.momo.behavior.MomoBehavior;
 
 public class MomoEntity extends PathfinderMob implements GeoEntity {
     private static final int TRANSFER_DURATION = 20 * 120;
@@ -45,7 +46,14 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
             MomoDirector.Clip.values();
     public static final int ALL_OUTFIT =
             (1 << MomoDirector.Layer.values().length) - 1;
+    private static final EntityDataAccessor<Boolean> LOOKING_AT_OWNER =
+            SynchedEntityData.defineId(
+                    MomoEntity.class,
+                    EntityDataSerializers.BOOLEAN
+            );
 
+    private final MomoBehavior behavior =
+            new MomoBehavior(this);
     private static final EntityDataAccessor<Integer> OUTFIT_STATE =
             SynchedEntityData.defineId(
                     MomoEntity.class,
@@ -92,7 +100,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
     ) {
         super(type, level);
 
-        setNoAi(true);
+        setNoAi(false);
         setPersistenceRequired();
     }
 
@@ -114,6 +122,10 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 ANIMATION_STATE,
                 MomoDirector.Clip.IDLE.ordinal()
         );
+        builder.define(
+                LOOKING_AT_OWNER,
+                false
+        );
     }
 
     public int getAnimationIndex() {
@@ -130,32 +142,51 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         if (level().isClientSide()
                 || index < 0
                 || index >= CLIPS.length) {
+
             return;
         }
 
         MomoDirector.Clip clip = CLIPS[index];
 
-        int state = entityData.get(ANIMATION_STATE);
+        behavior.pause();
 
-        int nextState = ((state + 64) & ~63) | index;
+        setAnimationState(index);
 
-        entityData.set(
-                ANIMATION_STATE,
-                nextState
-        );
+        if (clip == MomoDirector.Clip.IDLE) {
 
-        remainingTicks =
-                clip.mode == MomoDirector.Mode.ONCE
-                        ? clip.ticks + clip.fadeTicks
-                        : 0;
+            remainingTicks = 0;
+
+        } else if (clip.mode == MomoDirector.Mode.LOOP) {
+
+            remainingTicks = Math.max(
+                    100,
+                    clip.ticks + clip.fadeTicks
+            );
+
+        } else {
+
+            remainingTicks =
+                    clip.ticks + clip.fadeTicks;
+        }
     }
 
     @Override
     public void tick() {
 
+        boolean server = !level().isClientSide();
+
+        boolean blocked = true;
+
+        if (server && isAlive()) {
+
+            blocked = isBehaviorBlocked();
+
+            behavior.beforeTick(blocked);
+        }
+
         super.tick();
 
-        if (level().isClientSide() || !isAlive()) {
+        if (!server || !isAlive()) {
             return;
         }
 
@@ -203,10 +234,17 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
             if (remainingTicks == 0) {
 
-                playAnimation(
+                setAnimationState(
                         MomoDirector.Clip.IDLE.ordinal()
                 );
             }
+
+            return;
+        }
+
+        if (!blocked) {
+
+            behavior.afterTick();
         }
     }
 
@@ -267,6 +305,8 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 return InteractionResult.SUCCESS;
             }
         }
+
+        behavior.pause();
 
         MomoMenu.open(serverPlayer, this);
 
@@ -381,6 +421,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 "momo_identity",
                 MomoIdentity.CODEC
         ).orElse(null);
+        setNoAi(false);
     }
     public MomoIdentity getIdentity() {
         return identity;
@@ -615,5 +656,86 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         );
 
         return true;
+    }
+    public boolean isLookingAtOwner() {
+
+        return entityData.get(
+                LOOKING_AT_OWNER
+        );
+    }
+
+    public void setLookingAtOwner(boolean looking) {
+
+        if (level().isClientSide()) {
+            return;
+        }
+
+        if (isLookingAtOwner() != looking) {
+
+            entityData.set(
+                    LOOKING_AT_OWNER,
+                    looking
+            );
+        }
+    }
+
+    private boolean hasOpenOwnerMenu() {
+
+        if (!(level() instanceof ServerLevel level)
+                || identity == null) {
+
+            return false;
+        }
+
+        ServerPlayer owner = level.getServer()
+                .getPlayerList()
+                .getPlayer(identity.ownerId());
+
+        return owner != null
+                && owner.level() == level
+                && owner.containerMenu instanceof MomoMenu menu
+                && menu.isFor(this);
+    }
+
+    private boolean isBehaviorBlocked() {
+
+        return !hasOwner()
+                || isShuttingDown()
+                || isTransferPending()
+                || remainingTicks > 0
+                || hasOpenOwnerMenu();
+    }
+    private void setAnimationState(int index) {
+
+        int state = entityData.get(
+                ANIMATION_STATE
+        );
+
+        int nextState =
+                ((state + 64) & ~63) | index;
+
+        entityData.set(
+                ANIMATION_STATE,
+                nextState
+        );
+    }
+
+    public void setAutomaticAnimation(
+            MomoDirector.Clip clip
+    ) {
+
+        if (level().isClientSide()
+                || remainingTicks > 0
+                || isShuttingDown()) {
+
+            return;
+        }
+
+        if (getAnimationIndex() != clip.ordinal()) {
+
+            setAnimationState(
+                    clip.ordinal()
+            );
+        }
     }
 }
