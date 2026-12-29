@@ -168,7 +168,12 @@ public final class MomoMaintenance {
                         facing
                 );
 
-        if (!level.noCollision(momo, area)
+        if (!MomoServiceBedBlock.hasClearance(
+                level,
+                head,
+                facing,
+                momo
+        )
                 || !level.getEntitiesOfClass(
                 LivingEntity.class,
                 area,
@@ -190,7 +195,7 @@ public final class MomoMaintenance {
 
         momo.setNoAi(true);
         momo.setNoGravity(true);
-
+        momo.noPhysics = true;
         pinToBed(level);
 
         return true;
@@ -214,8 +219,9 @@ public final class MomoMaintenance {
             return;
         }
 
-        Direction facing = level.getBlockState(dock.pos())
-                .getValue(MomoServiceBedBlock.FACING);
+        Direction facing =
+                level.getBlockState(dock.pos())
+                        .getValue(MomoServiceBedBlock.FACING);
 
         Vec3 center =
                 MomoServiceBedBlock.getCenter(
@@ -226,16 +232,16 @@ public final class MomoMaintenance {
         float rotation =
                 facing.getOpposite().toYRot();
 
+        momo.setYRot(rotation);
+        momo.setYHeadRot(rotation);
+        momo.setYBodyRot(rotation);
+        momo.setXRot(0);
+
         momo.setPos(
                 center.x,
                 center.y,
                 center.z
         );
-
-        momo.setYRot(rotation);
-        momo.setYHeadRot(rotation);
-        momo.setYBodyRot(rotation);
-        momo.setXRot(0);
 
         momo.setDeltaMovement(Vec3.ZERO);
     }
@@ -260,7 +266,7 @@ public final class MomoMaintenance {
             momo.setNoAi(true);
 
             boolean validBed = hasBed(level);
-
+            momo.noPhysics = validBed;
             momo.setNoGravity(validBed);
 
             if (validBed) {
@@ -269,7 +275,8 @@ public final class MomoMaintenance {
 
                 if (updateEnergy
                         && (getInstalledMask() & 1) != 0
-                        && (getInstalledMask() & 32) != 0) {
+                        && (getInstalledMask() & 32) != 0
+                        && (momo.getServicePanels() & 33) == 0) {
 
                     energy = Math.min(
                             MomoHardware.CAPACITY,
@@ -373,7 +380,7 @@ public final class MomoMaintenance {
         }
 
         dock = null;
-
+        momo.noPhysics = false;
         momo.setNoGravity(false);
 
         momo.setPos(
@@ -490,7 +497,13 @@ public final class MomoMaintenance {
             );
 
             momo.setNoAi(true);
+            boolean validBed =
+                    momo.level() instanceof ServerLevel level
+                            && hasBed(level);
 
+            momo.noPhysics = validBed;
+
+            momo.setNoGravity(validBed);
         } else {
 
             momo.setServicePanels(-1);

@@ -40,6 +40,9 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.pathfinder.PathType;
 import me.barbieloth.silentwars.momo.hardware.MomoMaintenance;
 import me.barbieloth.silentwars.menu.MomoServiceMenu;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public class MomoEntity extends PathfinderMob implements GeoEntity {
     private static final int TRANSFER_DURATION = 20 * 120;
@@ -223,7 +226,12 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         }
 
         super.tick();
+        if (isServicing()) {
 
+            setBoundingBox(
+                    makeBoundingBox(position())
+            );
+        }
         if (!server || !isAlive()) {
             return;
         }
@@ -1073,6 +1081,48 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
             setAnimationState(
                     MomoDirector.Clip.SHUTDOWN.ordinal()
+            );
+        }
+    }
+    @Override
+    protected AABB makeBoundingBox(Vec3 position) {
+
+        if (entityData == null || !isServicing()) {
+
+            return super.makeBoundingBox(position);
+        }
+
+        Direction facing =
+                Direction.fromYRot(getYRot());
+
+        boolean alongZ =
+                facing.getAxis() == Direction.Axis.Z;
+
+        double halfX = alongZ ? 0.37 : 0.87;
+        double halfZ = alongZ ? 0.87 : 0.37;
+
+        return new AABB(
+                position.x - halfX,
+                position.y,
+                position.z - halfZ,
+
+                position.x + halfX,
+                position.y + 0.98,
+                position.z + halfZ
+        );
+    }
+
+    @Override
+    public void onSyncedDataUpdated(
+            EntityDataAccessor<?> accessor
+    ) {
+
+        super.onSyncedDataUpdated(accessor);
+
+        if (SERVICE_PANELS.equals(accessor)) {
+
+            setBoundingBox(
+                    makeBoundingBox(position())
             );
         }
     }

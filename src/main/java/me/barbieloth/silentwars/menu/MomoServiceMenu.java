@@ -16,6 +16,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import me.barbieloth.silentwars.registry.ModItems;
+import me.barbieloth.silentwars.momo.hardware.MomoServiceLayout;
 
 public class MomoServiceMenu extends AbstractContainerMenu {
 
@@ -72,8 +74,8 @@ public class MomoServiceMenu extends AbstractContainerMenu {
                     new Slot(
                             parts,
                             index,
-                            62 + index * 18,
-                            103
+                            MomoServiceLayout.hatch(index).slotX(),
+                            MomoServiceLayout.hatch(index).slotY()
                     ) {
 
                         @Override
@@ -114,8 +116,12 @@ public class MomoServiceMenu extends AbstractContainerMenu {
                         new Slot(
                                 inventory,
                                 9 + row * 9 + column,
-                                35 + column * 18,
-                                125 + row * 18
+
+                                MomoServiceLayout.INVENTORY_X
+                                        + column * 18,
+
+                                MomoServiceLayout.INVENTORY_Y
+                                        + row * 18
                         )
                 );
             }
@@ -127,8 +133,11 @@ public class MomoServiceMenu extends AbstractContainerMenu {
                     new Slot(
                             inventory,
                             column,
-                            35 + column * 18,
-                            183
+
+                            MomoServiceLayout.INVENTORY_X
+                                    + column * 18,
+
+                            MomoServiceLayout.HOTBAR_Y
                     )
             );
         }
@@ -253,6 +262,11 @@ public class MomoServiceMenu extends AbstractContainerMenu {
 
         if (id >= 0 && id < 6) {
 
+            if (!hasToolOnCursor()) {
+
+                return false;
+            }
+
             boolean success =
                     momo.maintenance().togglePanel(
                             serverPlayer,
@@ -284,5 +298,33 @@ public class MomoServiceMenu extends AbstractContainerMenu {
     ) {
 
         return ItemStack.EMPTY;
+    }
+    public int getPanelMask() {
+
+        return panels.get() & 63;
+    }
+
+    public int getInstalledMask() {
+
+        return installed.get() & 63;
+    }
+
+    public boolean isPartInstalled(int index) {
+
+        return (getInstalledMask() & (1 << index)) != 0;
+    }
+
+    public boolean hasToolOnCursor() {
+
+        return getCarried().is(
+                ModItems.MOMO_SERVICE_TOOL.get()
+        );
+    }
+
+    public int getInstalledCount() {
+
+        return Integer.bitCount(
+                getInstalledMask()
+        );
     }
 }

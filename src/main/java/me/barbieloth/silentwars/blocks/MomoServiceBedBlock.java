@@ -4,7 +4,7 @@ import me.barbieloth.silentwars.entity.MomoEntity;
 import me.barbieloth.silentwars.items.MomoKeyItem;
 import me.barbieloth.silentwars.menu.MomoServiceMenu;
 import me.barbieloth.silentwars.registry.ModBlocks;
-
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -37,7 +37,7 @@ public class MomoServiceBedBlock extends Block {
 
     private final boolean end;
 
-    private static final VoxelShape SHAPE =
+    private static final VoxelShape FOOT_SHAPE =
             Block.box(
                     0, 0, 0,
                     16, 8, 16
@@ -231,7 +231,39 @@ public class MomoServiceBedBlock extends Block {
             CollisionContext context
     ) {
 
-        return SHAPE;
+        if (end) {
+
+            return FOOT_SHAPE;
+        }
+
+        Direction facing = state.getValue(FACING);
+
+        return Shapes.or(
+
+                rotatedBox(
+                        facing,
+                        0, 0, 0,
+                        16, 14.5, 4
+                ),
+
+                rotatedBox(
+                        facing,
+                        0, 0, 4,
+                        16, 13, 8
+                ),
+
+                rotatedBox(
+                        facing,
+                        0, 0, 8,
+                        16, 11.5, 12
+                ),
+
+                rotatedBox(
+                        facing,
+                        0, 0, 12,
+                        16, 10, 16
+                )
+        );
     }
 
     @Override
@@ -450,5 +482,72 @@ public class MomoServiceBedBlock extends Block {
                 hand,
                 hit
         );
+    }
+    private static VoxelShape rotatedBox(
+            Direction facing,
+            double x1,
+            double y1,
+            double z1,
+            double x2,
+            double y2,
+            double z2
+    ) {
+
+        return switch (facing) {
+
+            case EAST -> Block.box(
+                    16 - z2, y1, x1,
+                    16 - z1, y2, x2
+            );
+
+            case SOUTH -> Block.box(
+                    16 - x2, y1, 16 - z2,
+                    16 - x1, y2, 16 - z1
+            );
+
+            case WEST -> Block.box(
+                    z1, y1, 16 - x2,
+                    z2, y2, 16 - x1
+            );
+
+            default -> Block.box(
+                    x1, y1, z1,
+                    x2, y2, z2
+            );
+        };
+    }
+    public static boolean hasClearance(
+            ServerLevel level,
+            BlockPos head,
+            Direction facing,
+            MomoEntity momo
+    ) {
+
+        BlockPos foot = head.relative(
+                facing.getOpposite()
+        );
+
+        AABB headArea = new AABB(
+                head.getX(),
+                head.getY() + 1,
+                head.getZ(),
+
+                head.getX() + 1,
+                head.getY() + 2.5,
+                head.getZ() + 1
+        );
+
+        AABB footArea = new AABB(
+                foot.getX(),
+                foot.getY() + 0.5,
+                foot.getZ(),
+
+                foot.getX() + 1,
+                foot.getY() + 2.5,
+                foot.getZ() + 1
+        );
+
+        return level.noCollision(momo, headArea)
+                && level.noCollision(momo, footArea);
     }
 }

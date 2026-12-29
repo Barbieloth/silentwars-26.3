@@ -53,7 +53,7 @@ public class ModCreativeTabs {
                         ModItems.BANKNOTES.forEach(
                                 note -> output.accept(note.get())
                         );
-
+                        output.accept(ModItems.MOMO_SERVICE_TOOL.get());
                         output.accept(ModItems.WALLET.get());
                         output.accept(ModItems.BANK_CARD.get());
                         output.accept(ModItems.ATM.get());

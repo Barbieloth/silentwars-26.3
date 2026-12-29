@@ -1,41 +1,33 @@
 package me.barbieloth.silentwars.client.renderer;
 
+import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
-
-import me.barbieloth.silentwars.entity.MomoEntity;
-import me.barbieloth.silentwars.registry.ModEntities;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.RenderPassInfo;
 
+import me.barbieloth.silentwars.SilentWars;
+import me.barbieloth.silentwars.entity.MomoEntity;
+
 import momo.motion.MomoDirector;
+
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 
 public class MomoRenderer<
         R extends LivingEntityRenderState & GeoRenderState>
         extends GeoEntityRenderer<MomoEntity, R> {
 
-    public MomoRenderer(
-            EntityRendererProvider.Context context
-    ) {
-
-        super(
-                context,
-                ModEntities.MOMO.get()
-        );
-
-        withRenderLayer(
-                new AutoGlowingGeoLayer<>(this)
-        );
-    }
     private static final DataTicket<Integer> OUTFIT =
             DataTicket.create(
                     "silentwars_momo_outfit",
                     Integer.class
             );
+
     private static final DataTicket<Boolean> OWNER_LOOK =
             DataTicket.create(
                     "silentwars_momo_owner_look",
@@ -53,17 +45,46 @@ public class MomoRenderer<
                     "silentwars_momo_head_pitch",
                     Float.class
             );
-    private static final DataTicket<Boolean> SERVICING =
-            DataTicket.create(
-                    "silentwars_momo_servicing",
-                    Boolean.class
-            );
 
     private static final DataTicket<Integer> SERVICE_PANELS =
             DataTicket.create(
                     "silentwars_momo_service_panels",
                     Integer.class
             );
+
+    public MomoRenderer(
+            EntityRendererProvider.Context context
+    ) {
+
+        super(
+                context,
+                new MomoModel()
+        );
+
+        withRenderLayer(
+                new AutoGlowingGeoLayer<MomoEntity, Void, R>(
+                        this
+                ) {
+
+                    @Override
+                    protected RenderType getRenderType(
+                            R renderState
+                    ) {
+
+                        if (renderState.getOrDefaultGeckolibData(
+                                SERVICE_PANELS,
+                                -1
+                        ) >= 0) {
+
+                            return null;
+                        }
+
+                        return super.getRenderType(renderState);
+                    }
+                }
+        );
+    }
+
     @Override
     public void addRenderData(
             MomoEntity animatable,
@@ -86,7 +107,8 @@ public class MomoRenderer<
 
         renderState.addGeckolibData(
                 OWNER_LOOK,
-                animatable.isLookingAtOwner()
+                !animatable.isServicing()
+                        && animatable.isLookingAtOwner()
                         && animatable.getAnimationIndex()
                         == MomoDirector.Clip.IDLE.ordinal()
         );
@@ -99,10 +121,6 @@ public class MomoRenderer<
         renderState.addGeckolibData(
                 HEAD_PITCH,
                 renderState.xRot
-        );
-        renderState.addGeckolibData(
-                SERVICING,
-                animatable.isServicing()
         );
 
         renderState.addGeckolibData(
@@ -117,26 +135,21 @@ public class MomoRenderer<
             BoneSnapshots snapshots
     ) {
 
-        int outfit = renderPassInfo.getOrDefaultGeckolibData(
+        int panels =
+                renderPassInfo.getOrDefaultGeckolibData(
+                        SERVICE_PANELS,
+                        -1
+                );
+
+        boolean servicing = panels >= 0;
+
+        int outfit = servicing
+                ? 0
+                : renderPassInfo.getOrDefaultGeckolibData(
                 OUTFIT,
                 MomoEntity.ALL_OUTFIT
         );
-        boolean servicing =
-                renderPassInfo.getOrDefaultGeckolibData(
-                        SERVICING,
-                        false
-                );
 
-        int servicePanels =
-                renderPassInfo.getOrDefaultGeckolibData(
-                        SERVICE_PANELS,
-                        0
-                );
-
-        if (servicing) {
-
-            outfit = 0;
-        }
         for (MomoDirector.Layer layer
                 : MomoDirector.Layer.values()) {
 
@@ -157,87 +170,131 @@ public class MomoRenderer<
                         }
                 );
             }
-
         }
-        String[] panelBones = {
-                "service_chest",
-                "service_head",
-                "service_left_arm",
-                "service_right_arm",
-                "service_left_leg",
-                "service_right_leg"
-        };
 
-        snapshots.ifPresent(
-                "service_base",
-                snapshot -> {
-
-                    snapshot.skipRender(!servicing);
-                    snapshot.skipChildrenRender(!servicing);
-                }
-        );
-
-        for (int i = 0; i < panelBones.length; i++) {
-
-            boolean visible =
-                    servicing
-                            && (servicePanels & (1 << i)) == 0;
-
-            snapshots.ifPresent(
-                    panelBones[i],
-                    snapshot -> {
-
-                        snapshot.skipRender(!visible);
-
-                        snapshot.skipChildrenRender(!visible);
-                    }
-            );
+        if (servicing) {
+            return;
         }
+
         boolean looking =
                 renderPassInfo.getOrDefaultGeckolibData(
                         OWNER_LOOK,
                         false
                 );
 
-        if (looking) {
+        if (!looking) {
+            return;
+        }
 
-            float yaw =
-                    renderPassInfo.getOrDefaultGeckolibData(
-                            HEAD_YAW,
-                            0.0F
+        float yaw =
+                renderPassInfo.getOrDefaultGeckolibData(
+                        HEAD_YAW,
+                        0.0F
+                );
+
+        float pitch =
+                renderPassInfo.getOrDefaultGeckolibData(
+                        HEAD_PITCH,
+                        0.0F
+                );
+
+        final float headYaw =
+                (float) Math.toRadians(
+                        Math.max(
+                                -65.0F,
+                                Math.min(65.0F, yaw)
+                        )
+                );
+
+        final float headPitch =
+                (float) Math.toRadians(
+                        Math.max(
+                                -30.0F,
+                                Math.min(30.0F, pitch)
+                        )
+                );
+
+        snapshots.ifPresent(
+                "head",
+                snapshot -> {
+
+                    snapshot.setRotY(headYaw);
+                    snapshot.setRotX(headPitch);
+                }
+        );
+    }
+
+    private static class MomoModel
+            extends GeoModel<MomoEntity> {
+
+        private static final Identifier MODEL =
+                Identifier.fromNamespaceAndPath(
+                        SilentWars.MODID,
+                        "entity/momo"
+                );
+
+        private static final Identifier ANIMATION =
+                Identifier.fromNamespaceAndPath(
+                        SilentWars.MODID,
+                        "entity/momo"
+                );
+
+        private static final Identifier NORMAL_TEXTURE =
+                Identifier.fromNamespaceAndPath(
+                        SilentWars.MODID,
+                        "textures/entity/momo.png"
+                );
+
+        private static final Identifier[] SERVICE_TEXTURES =
+                new Identifier[64];
+
+        static {
+
+            for (int i = 0; i < 64; i++) {
+
+                SERVICE_TEXTURES[i] =
+                        Identifier.fromNamespaceAndPath(
+                                SilentWars.MODID,
+                                "textures/entity/momo_service/"
+                                        + i
+                                        + ".png"
+                        );
+            }
+        }
+
+        @Override
+        public Identifier getModelResource(
+                GeoRenderState state
+        ) {
+
+            return MODEL;
+        }
+
+        @Override
+        public Identifier getTextureResource(
+                GeoRenderState state
+        ) {
+
+            int panels =
+                    state.getOrDefaultGeckolibData(
+                            SERVICE_PANELS,
+                            -1
                     );
 
-            float pitch =
-                    renderPassInfo.getOrDefaultGeckolibData(
-                            HEAD_PITCH,
-                            0.0F
-                    );
+            if (panels < 0) {
 
-            yaw = Math.max(
-                    -65.0F,
-                    Math.min(65.0F, yaw)
-            );
+                return NORMAL_TEXTURE;
+            }
 
-            pitch = Math.max(
-                    -30.0F,
-                    Math.min(30.0F, pitch)
-            );
+            return SERVICE_TEXTURES[panels & 63];
+        }
 
-            final float headYaw =
-                    (float) Math.toRadians(yaw);
+        @Override
+        public Identifier getAnimationResource(
+                MomoEntity animatable
+        ) {
 
-            final float headPitch =
-                    (float) Math.toRadians(pitch);
-
-            snapshots.ifPresent(
-                    "head",
-                    snapshot -> {
-
-                        snapshot.setRotY(headYaw);
-
-                        snapshot.setRotX(headPitch);
-                    }
-            );
+            return ANIMATION;
         }
     }
 }

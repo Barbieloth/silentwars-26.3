@@ -3,11 +3,12 @@ package me.barbieloth.silentwars.client.screen;
 import me.barbieloth.silentwars.SilentWars;
 import me.barbieloth.silentwars.menu.MomoServiceMenu;
 import me.barbieloth.silentwars.momo.hardware.MomoPart;
+import me.barbieloth.silentwars.momo.hardware.MomoServiceLayout;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -22,9 +23,24 @@ public class MomoServiceScreen
                     "textures/gui/momo_service.png"
             );
 
-    private final Button[] panels = new Button[6];
+    private static final Identifier OVERLAYS =
+            Identifier.fromNamespaceAndPath(
+                    SilentWars.MODID,
+                    "textures/gui/momo_service_overlays.png"
+            );
 
-    private Button wake;
+    private static final int TEXTURE_WIDTH = 512;
+    private static final int TEXTURE_HEIGHT = 256;
+
+    private static final int TEXT_COLOR = 0xFFD6E8EE;
+    private static final int GREEN = 0xFF60DDAA;
+    private static final int RED = 0xFFFF7777;
+    private static final int SECONDARY = 0xFF91ABB7;
+
+    private int selectedPanel = -1;
+    private int previousMask;
+
+    private boolean consumedPress;
 
     public MomoServiceScreen(
             MomoServiceMenu menu,
@@ -36,8 +52,8 @@ public class MomoServiceScreen
                 menu,
                 inventory,
                 title,
-                230,
-                216
+                MomoServiceLayout.WIDTH,
+                MomoServiceLayout.HEIGHT
         );
     }
 
@@ -46,43 +62,12 @@ public class MomoServiceScreen
 
         super.init();
 
-        for (int i = 0; i < panels.length; i++) {
+        previousMask = 0;
 
-            int index = i;
-
-            panels[i] = addRenderableWidget(
-                    Button.builder(
-                            Component.empty(),
-                            button -> send(index)
-                    ).bounds(
-                            leftPos + 12 + (i % 2) * 108,
-                            topPos + 35 + (i / 2) * 20,
-                            98,
-                            18
-                    ).build()
-            );
-        }
-
-        wake = addRenderableWidget(
-                Button.builder(
-                        Component.translatable(
-                                "button.silentwars.momo_wake"
-                        ),
-                        button -> send(
-                                MomoServiceMenu.WAKE_BUTTON
-                        )
-                ).bounds(
-                        leftPos + 175,
-                        topPos + 96,
-                        43,
-                        18
-                ).build()
-        );
-
-        refresh();
+        updateSelection();
     }
 
-    private void send(int id) {
+    private void sendButton(int id) {
 
         Minecraft minecraft =
                 Minecraft.getInstance();
@@ -96,24 +81,28 @@ public class MomoServiceScreen
         }
     }
 
-    private void refresh() {
+    private void updateSelection() {
 
-        for (int i = 0; i < panels.length; i++) {
+        int mask = menu.getPanelMask();
 
-            boolean open = menu.isPanelOpen(i);
+        int newlyOpened = mask & ~previousMask;
 
-            panels[i].setMessage(
-                    Component.literal(open ? "- " : "+ ")
-                            .append(
-                                    Component.translatable(
-                                            MomoPart.values()[i]
-                                                    .translationKey()
-                                    )
-                            )
-            );
+        if (newlyOpened != 0) {
+
+            selectedPanel =
+                    Integer.numberOfTrailingZeros(
+                            newlyOpened
+                    );
+
+        } else if (selectedPanel == -1
+                || !menu.isPanelOpen(selectedPanel)) {
+
+            selectedPanel = mask == 0
+                    ? -1
+                    : Integer.numberOfTrailingZeros(mask);
         }
 
-        wake.active = menu.canWake();
+        previousMask = mask;
     }
 
     @Override
@@ -121,7 +110,141 @@ public class MomoServiceScreen
 
         super.containerTick();
 
-        refresh();
+        updateSelection();
+    }
+
+    @Override
+    public boolean mouseClicked(
+            MouseButtonEvent event,
+            boolean doubleClick
+    ) {
+
+        consumedPress = false;
+
+        double mouseX = event.x() - leftPos;
+        double mouseY = event.y() - topPos;
+
+        if (event.button() == 0) {
+
+            if (MomoServiceLayout.WAKE.contains(
+                    mouseX,
+                    mouseY
+            )) {
+
+                if (menu.canWake()) {
+
+                    sendButton(
+                            MomoServiceMenu.WAKE_BUTTON
+                    );
+                }
+
+                consumedPress = true;
+
+                return true;
+            }
+
+            int hatch =
+                    MomoServiceLayout.findHatch(
+                            mouseX,
+                            mouseY
+                    );
+
+            if (hatch >= 0) {
+
+                if (menu.hasToolOnCursor()) {
+
+                    sendButton(hatch);
+
+                    consumedPress = true;
+
+                    return true;
+                }
+
+                if (menu.isPanelOpen(hatch)) {
+
+                    selectedPanel = hatch;
+
+                    if (MomoServiceLayout.hatch(hatch)
+                            .containsSlot(mouseX, mouseY)) {
+
+                        return super.mouseClicked(
+                                event,
+                                doubleClick
+                        );
+                    }
+                }
+
+                consumedPress = true;
+
+                return true;
+            }
+        }
+
+        return super.mouseClicked(
+                event,
+                doubleClick
+        );
+    }
+
+    @Override
+    public boolean mouseDragged(
+            MouseButtonEvent event,
+            double dragX,
+            double dragY
+    ) {
+
+        if (consumedPress) {
+            return true;
+        }
+
+        return super.mouseDragged(
+                event,
+                dragX,
+                dragY
+        );
+    }
+
+    @Override
+    public boolean mouseReleased(
+            MouseButtonEvent event
+    ) {
+
+        if (consumedPress) {
+
+            consumedPress = false;
+
+            return true;
+        }
+
+        return super.mouseReleased(event);
+    }
+
+    private void drawOverlay(
+            GuiGraphicsExtractor graphics,
+            int x,
+            int y,
+            int u,
+            int v,
+            int width,
+            int height
+    ) {
+
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                OVERLAYS,
+
+                leftPos + x,
+                topPos + y,
+
+                u,
+                v,
+
+                width,
+                height,
+
+                TEXTURE_WIDTH,
+                TEXTURE_HEIGHT
+        );
     }
 
     @Override
@@ -135,14 +258,128 @@ public class MomoServiceScreen
         graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 TEXTURE,
+
                 leftPos,
                 topPos,
+
                 0,
                 0,
-                230,
-                216,
-                256,
-                256
+
+                imageWidth,
+                imageHeight,
+
+                TEXTURE_WIDTH,
+                TEXTURE_HEIGHT
+        );
+
+        double localX = mouseX - leftPos;
+        double localY = mouseY - topPos;
+
+        for (int i = 0; i < 6; i++) {
+
+            MomoServiceLayout.Hatch hatch =
+                    MomoServiceLayout.hatch(i);
+
+            if (menu.isPanelOpen(i)) {
+
+                drawOverlay(
+                        graphics,
+                        hatch.x(),
+                        hatch.y(),
+                        hatch.x(),
+                        hatch.y(),
+                        hatch.width(),
+                        hatch.height()
+                );
+            }
+
+            if (menu.hasToolOnCursor()
+                    && hatch.contains(localX, localY)) {
+
+                drawOutline(
+                        graphics,
+                        hatch,
+                        GREEN
+                );
+            }
+        }
+
+        if (selectedPanel >= 0
+                && menu.isPanelOpen(selectedPanel)) {
+
+            drawOverlay(
+                    graphics,
+                    164,
+                    38,
+                    164,
+                    38,
+                    146,
+                    81
+            );
+        }
+
+        int wakeV = !menu.canWake()
+                ? 173
+                : MomoServiceLayout.WAKE.contains(
+                localX,
+                localY
+        )
+                ? 149
+                : 125;
+
+        drawOverlay(
+                graphics,
+                173,
+                125,
+                173,
+                wakeV,
+                128,
+                20
+        );
+    }
+
+    private void drawOutline(
+            GuiGraphicsExtractor graphics,
+            MomoServiceLayout.Hatch hatch,
+            int color
+    ) {
+
+        int x = leftPos + hatch.x();
+        int y = topPos + hatch.y();
+
+        int w = hatch.width();
+        int h = hatch.height();
+
+        graphics.fill(
+                x,
+                y,
+                x + w,
+                y + 1,
+                color
+        );
+
+        graphics.fill(
+                x,
+                y + h - 1,
+                x + w,
+                y + h,
+                color
+        );
+
+        graphics.fill(
+                x,
+                y,
+                x + 1,
+                y + h,
+                color
+        );
+
+        graphics.fill(
+                x + w - 1,
+                y,
+                x + w,
+                y + h,
+                color
         );
     }
 
@@ -153,13 +390,12 @@ public class MomoServiceScreen
             int mouseY
     ) {
 
-        graphics.text(
-                font,
-                title,
-                12,
-                8,
-                0xFFE5F0F5,
-                false
+        drawText(
+                graphics,
+                "label.silentwars.momo_terminal",
+                173,
+                18,
+                TEXT_COLOR
         );
 
         graphics.text(
@@ -168,26 +404,191 @@ public class MomoServiceScreen
                         "label.silentwars.momo_energy",
                         menu.getEnergyPercent()
                 ),
-                12,
-                22,
-                0xFF7FE1AD,
+                173,
+                29,
+                menu.getEnergyPercent() <= 15
+                        ? RED
+                        : GREEN,
                 false
         );
 
-        graphics.fill(
-                130,
-                22,
-                218,
-                29,
-                0xFF17242C
+        if (selectedPanel >= 0
+                && menu.isPanelOpen(selectedPanel)) {
+
+            drawDiagnostics(graphics);
+
+        } else {
+
+            drawTerminal(graphics);
+        }
+
+        Component wakeText =
+                Component.translatable(
+                        "button.silentwars.momo_wake"
+                );
+
+        graphics.text(
+                font,
+                wakeText,
+                237 - font.width(wakeText) / 2,
+                131,
+                menu.canWake()
+                        ? TEXT_COLOR
+                        : SECONDARY,
+                false
+        );
+    }
+
+    private void drawDiagnostics(
+            GuiGraphicsExtractor graphics
+    ) {
+
+        int index = selectedPanel;
+
+        boolean installed =
+                menu.isPartInstalled(index);
+
+        drawText(
+                graphics,
+                MomoPart.values()[index].translationKey(),
+                172,
+                44,
+                GREEN
         );
 
-        graphics.fill(
-                130,
-                22,
-                130 + menu.getEnergyPercent() * 88 / 100,
-                29,
-                0xFF4FCB92
+        drawText(
+                graphics,
+                "label.silentwars.momo_diag_component."
+                        + index,
+                172,
+                58,
+                TEXT_COLOR
+        );
+
+        graphics.text(
+                font,
+                Component.translatable(
+                        "label.silentwars.momo_diag_condition",
+                        Component.translatable(
+                                installed
+                                        ? "label.silentwars.momo_diag_installed"
+                                        : "label.silentwars.momo_diag_missing"
+                        )
+                ),
+                172,
+                72,
+                installed ? GREEN : RED,
+                false
+        );
+
+        if (!installed) {
+
+            return;
+        }
+
+        if (index == 0) {
+
+            graphics.text(
+                    font,
+                    Component.translatable(
+                            "label.silentwars.momo_energy",
+                            menu.getEnergyPercent()
+                    ),
+                    172,
+                    86,
+                    GREEN,
+                    false
+            );
+
+        } else {
+
+            drawText(
+                    graphics,
+                    "label.silentwars.momo_diag_wear",
+                    172,
+                    86,
+                    SECONDARY
+            );
+        }
+
+        drawText(
+                graphics,
+                "label.silentwars.momo_diag_model",
+                172,
+                100,
+                SECONDARY
+        );
+    }
+
+    private void drawTerminal(
+            GuiGraphicsExtractor graphics
+    ) {
+
+        drawText(
+                graphics,
+                "label.silentwars.momo_diag_tool",
+                173,
+                52,
+                TEXT_COLOR
+        );
+
+        drawText(
+                graphics,
+                "label.silentwars.momo_diag_click",
+                173,
+                64,
+                TEXT_COLOR
+        );
+
+        graphics.text(
+                font,
+                Component.translatable(
+                        "label.silentwars.momo_diag_parts",
+                        menu.getInstalledCount()
+                ),
+                173,
+                84,
+                SECONDARY,
+                false
+        );
+
+        if (menu.canWake()) {
+
+            drawText(
+                    graphics,
+                    "label.silentwars.momo_diag_ready",
+                    173,
+                    101,
+                    GREEN
+            );
+
+        } else if (menu.getEnergyPercent() < 1) {
+
+            drawText(
+                    graphics,
+                    "label.silentwars.momo_diag_low",
+                    173,
+                    101,
+                    RED
+            );
+        }
+    }
+
+    private void drawText(
+            GuiGraphicsExtractor graphics,
+            String key,
+            int x,
+            int y,
+            int color
+    ) {
+
+        graphics.text(
+                font,
+                Component.translatable(key),
+                x,
+                y,
+                color,
+                false
         );
     }
 }

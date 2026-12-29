@@ -232,6 +232,12 @@ public class ModItems {
                     Item::new,
                     p -> p.stacksTo(1)
             );
+    public static final DeferredItem<Item> MOMO_SERVICE_TOOL =
+            ITEMS.registerItem(
+                    "momo_service_tool",
+                    Item::new,
+                    properties -> properties.stacksTo(1)
+            );
     public static final DeferredItem<BlockItem>
             MOMO_SERVICE_BED =
             ITEMS.registerSimpleBlockItem(
