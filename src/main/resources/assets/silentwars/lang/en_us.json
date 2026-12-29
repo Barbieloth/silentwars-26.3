@@ -291,5 +291,21 @@
   "mode.silentwars.momo.follow.description": "Follows the registered owner.",
   "mode.silentwars.momo.stay.description": "Remains at the current position.",
   "mode.silentwars.momo.sit.description": "Sits until a new command is given.",
-  "mode.silentwars.momo.wander.description": "Freely explores the surrounding area."
+  "mode.silentwars.momo.wander.description": "Freely explores the surrounding area.",
+  "button.silentwars.momo_home": "Home",
+  "button.silentwars.momo_set_home": "Set home",
+  "button.silentwars.momo_clear_home": "Clear home",
+  "button.silentwars.momo_return_home": "Return home",
+  "button.silentwars.momo_returning": "Returning home...",
+
+  "mode.silentwars.momo.return_home": "Returning home",
+  "mode.silentwars.momo.return_home.description": "Returning to the home location.",
+
+  "label.silentwars.momo_home_distance": "Distance to home: %s m",
+  "label.silentwars.momo_home_dimension": "Home is in another dimension",
+  "label.silentwars.momo_home_too_far": "Home is too far away: %s m",
+  "label.silentwars.momo_home_unset": "Home not assigned",
+  "label.silentwars.momo_home_radius": "Roaming radius: %s m",
+
+  "message.silentwars.momo_invalid_home": "Home can only be assigned on the ground."
 }

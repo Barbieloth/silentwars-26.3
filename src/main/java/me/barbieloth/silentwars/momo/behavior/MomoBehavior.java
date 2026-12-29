@@ -10,10 +10,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.GlobalPos;
 
 public final class MomoBehavior {
 
-    private static final int ROAM_RADIUS = 8;
     private static final int VERTICAL_RADIUS = 3;
 
     private static final double WALK_SPEED = 0.65;
@@ -26,7 +26,12 @@ public final class MomoBehavior {
     private static final double FOLLOW_STOP = 2.5;
     private static final double FOLLOW_RUN = 8.0;
     private static final double FOLLOW_LIMIT = 32.0;
+    public static final double HOME_RETURN_LIMIT = 32.0;
 
+    private MomoHomeSettings homeSettings =
+            MomoHomeSettings.DEFAULT;
+
+    private int homeCooldown;
     private final MomoEntity momo;
     private final MomoDirector director;
 
@@ -96,6 +101,8 @@ public final class MomoBehavior {
             case SIT -> tickSit();
 
             case WANDER -> tickWander();
+
+            case RETURN_HOME -> tickReturnHome();
         }
     }
 
@@ -211,9 +218,33 @@ public final class MomoBehavior {
 
     private void tickWander() {
 
-        if (anchor == null) {
+        BlockPos home = getHomeInCurrentDimension();
+
+        if (homeSettings.location().isPresent()
+                && home == null) {
+
+            stopMovement();
+
+            updateLook();
+
+            return;
+        }
+
+        if (home != null) {
+
+            anchor = home;
+
+        } else if (anchor == null) {
 
             anchor = momo.blockPosition();
+        }
+
+        if (home != null
+                && !isInsideArea(momo.blockPosition())) {
+
+            navigateHome(false);
+
+            return;
         }
 
         if (!momo.getNavigation().isDone()) {
@@ -241,6 +272,7 @@ public final class MomoBehavior {
         }
 
         if (!momo.onGround()) {
+
             return;
         }
 
@@ -319,6 +351,11 @@ public final class MomoBehavior {
         }
 
         if (!isInsideArea(momo.blockPosition())) {
+
+            if (homeSettings.location().isPresent()) {
+
+                return;
+            }
 
             anchor = momo.blockPosition();
         }
@@ -400,8 +437,10 @@ public final class MomoBehavior {
 
         int dy = pos.getY() - anchor.getY();
 
+        int radius = homeSettings.radius();
+
         return dx * dx + dz * dz
-                <= ROAM_RADIUS * ROAM_RADIUS
+                <= radius * radius
                 && Math.abs(dy) <= VERTICAL_RADIUS;
     }
 
@@ -453,7 +492,7 @@ public final class MomoBehavior {
     }
 
     public void pause() {
-
+        homeCooldown = 0;
         stopMovement();
 
         momo.setLookingAtOwner(false);
@@ -473,5 +512,147 @@ public final class MomoBehavior {
                         ? MomoDirector.Clip.SIT
                         : MomoDirector.Clip.IDLE
         );
+    }
+    public MomoHomeSettings getHomeSettings() {
+
+        return homeSettings;
+    }
+
+    public void setHomeSettings(
+            MomoHomeSettings settings
+    ) {
+
+        if (settings == null) {
+            return;
+        }
+
+        homeSettings = settings;
+
+        anchor = null;
+
+        pause();
+    }
+
+    public BlockPos getHomeInCurrentDimension() {
+
+        GlobalPos home =
+                homeSettings.location().orElse(null);
+
+        if (home == null
+                || !home.dimension().equals(
+                momo.level().dimension()
+        )) {
+
+            return null;
+        }
+
+        return home.pos();
+    }
+
+    public double getHomeDistanceSqr() {
+
+        BlockPos home = getHomeInCurrentDimension();
+
+        if (home == null) {
+
+            return Double.POSITIVE_INFINITY;
+        }
+
+        return momo.distanceToSqr(
+                home.getX() + 0.5,
+                home.getY(),
+                home.getZ() + 0.5
+        );
+    }
+
+    public boolean canReturnHome() {
+
+        return getHomeInCurrentDimension() != null
+                && getHomeDistanceSqr()
+                <= HOME_RETURN_LIMIT * HOME_RETURN_LIMIT;
+    }
+    private void tickReturnHome() {
+
+        navigateHome(true);
+    }
+
+    private void navigateHome(boolean stayAfterArrival) {
+
+        if (!(momo.level() instanceof ServerLevel level)) {
+
+            return;
+        }
+
+        BlockPos home = getHomeInCurrentDimension();
+
+        if (home == null) {
+
+            stopMovement();
+
+            momo.setLookingAtOwner(false);
+
+            return;
+        }
+
+        double distance = getHomeDistanceSqr();
+
+        if (distance <= 1.0) {
+
+            stopMovement();
+
+            homeCooldown = 0;
+
+            if (stayAfterArrival) {
+
+                setMode(MomoMode.STAY);
+            }
+
+            return;
+        }
+
+        momo.setLookingAtOwner(false);
+
+        if (distance > HOME_RETURN_LIMIT * HOME_RETURN_LIMIT
+                || !level.hasChunkAt(home)) {
+
+            stopMovement();
+
+            return;
+        }
+
+        if (!momo.getNavigation().isDone()) {
+
+            return;
+        }
+
+        if (homeCooldown > 0) {
+
+            homeCooldown--;
+
+            return;
+        }
+
+        homeCooldown = 40;
+
+        Path path = momo.getNavigation()
+                .createPath(home, 0);
+
+        if (path == null || !path.canReach()) {
+
+            stopMovement();
+
+            return;
+        }
+
+        boolean shouldRun = distance > 64;
+
+        boolean success = momo.getNavigation().moveTo(
+                path,
+                shouldRun
+                        ? RUN_SPEED
+                        : FOLLOW_SPEED
+        );
+
+        running = success && shouldRun;
     }
 }

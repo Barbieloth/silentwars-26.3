@@ -5,7 +5,7 @@ import me.barbieloth.silentwars.menu.MomoMenu;
 import me.barbieloth.silentwars.momo.behavior.MomoMode;
 
 import momo.motion.MomoDirector;
-
+import me.barbieloth.silentwars.momo.behavior.MomoHomeSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -23,7 +23,8 @@ public class MomoScreen
     private enum Page {
         CONTROL,
         ANIMATIONS,
-        OUTFIT
+        OUTFIT,
+        HOME
     }
 
     private static final Identifier ANIMATION_TEXTURE =
@@ -44,8 +45,12 @@ public class MomoScreen
     private static final MomoDirector.Layer[] LAYERS =
             MomoDirector.Layer.values();
 
-    private static final MomoMode[] MODES =
-            MomoMode.values();
+    private static final MomoMode[] MODES = {
+            MomoMode.FOLLOW,
+            MomoMode.STAY,
+            MomoMode.SIT,
+            MomoMode.WANDER
+    };
 
     private static final int PAGE_SIZE = 8;
 
@@ -74,7 +79,14 @@ public class MomoScreen
     private Page currentPage = Page.CONTROL;
 
     private int animationPage;
+    private Button homeTab;
 
+    private Button setHomeButton;
+    private Button clearHomeButton;
+    private Button returnHomeButton;
+
+    private Button decreaseRadiusButton;
+    private Button increaseRadiusButton;
     public MomoScreen(
             MomoMenu menu,
             Inventory inventory,
@@ -93,7 +105,7 @@ public class MomoScreen
                 Component.translatable(
                         "button.silentwars.momo_control"
                 ),
-                9, 26, 96, 20,
+                9, 26, 70, 20,
                 button -> showPage(Page.CONTROL)
         );
 
@@ -101,7 +113,7 @@ public class MomoScreen
                 Component.translatable(
                         "button.silentwars.momo_animations"
                 ),
-                107, 26, 96, 20,
+                83, 26, 70, 20,
                 button -> showPage(Page.ANIMATIONS)
         );
 
@@ -109,8 +121,16 @@ public class MomoScreen
                 Component.translatable(
                         "button.silentwars.momo_outfit"
                 ),
-                205, 26, 96, 20,
+                157, 26, 70, 20,
                 button -> showPage(Page.OUTFIT)
+        );
+
+        homeTab = addButton(
+                Component.translatable(
+                        "button.silentwars.momo_home"
+                ),
+                231, 26, 70, 20,
+                button -> showPage(Page.HOME)
         );
 
         for (int i = 0; i < MODES.length; i++) {
@@ -213,7 +233,52 @@ public class MomoScreen
                         MomoMenu.TRANSFER_BUTTON
                 )
         );
+        setHomeButton = addButton(
+                Component.translatable(
+                        "button.silentwars.momo_set_home"
+                ),
+                9, 82, 144, 20,
+                button -> sendButton(
+                        MomoMenu.SET_HOME_BUTTON
+                )
+        );
 
+        clearHomeButton = addButton(
+                Component.translatable(
+                        "button.silentwars.momo_clear_home"
+                ),
+                157, 82, 144, 20,
+                button -> sendButton(
+                        MomoMenu.CLEAR_HOME_BUTTON
+                )
+        );
+
+        returnHomeButton = addButton(
+                Component.translatable(
+                        "button.silentwars.momo_return_home"
+                ),
+                9, 110, 292, 24,
+                button -> sendButton(
+                        MomoMenu.MODE_BUTTON_OFFSET
+                                + MomoMode.RETURN_HOME.id()
+                )
+        );
+
+        decreaseRadiusButton = addButton(
+                Component.literal("-"),
+                9, 144, 30, 20,
+                button -> sendButton(
+                        MomoMenu.DECREASE_RADIUS_BUTTON
+                )
+        );
+
+        increaseRadiusButton = addButton(
+                Component.literal("+"),
+                271, 144, 30, 20,
+                button -> sendButton(
+                        MomoMenu.INCREASE_RADIUS_BUTTON
+                )
+        );
         refresh();
     }
 
@@ -305,6 +370,7 @@ public class MomoScreen
         updateModes();
         updateClothes();
         updateSecurity();
+        updateHomeControls();
     }
 
     private void updateModes() {
@@ -415,6 +481,7 @@ public class MomoScreen
 
             updateClothes();
         }
+        updateHomeControls();
     }
 
     @Override
@@ -447,7 +514,8 @@ public class MomoScreen
                 180
         );
 
-        if (currentPage == Page.CONTROL) {
+        if (currentPage == Page.CONTROL
+                || currentPage == Page.HOME) {
 
             graphics.fill(
                     leftPos + 6,
@@ -561,7 +629,60 @@ public class MomoScreen
                     false
             );
         }
+        if (currentPage == Page.HOME) {
 
+            Component status = switch (menu.getHomeStatus()) {
+
+                case MomoMenu.HOME_AVAILABLE ->
+                        Component.translatable(
+                                "label.silentwars.momo_home_distance",
+                                menu.getHomeDistance()
+                        );
+
+                case MomoMenu.HOME_OTHER_DIMENSION ->
+                        Component.translatable(
+                                "label.silentwars.momo_home_dimension"
+                        );
+
+                case MomoMenu.HOME_TOO_FAR ->
+                        Component.translatable(
+                                "label.silentwars.momo_home_too_far",
+                                menu.getHomeDistance()
+                        );
+
+                default ->
+                        Component.translatable(
+                                "label.silentwars.momo_home_unset"
+                        );
+            };
+
+            graphics.text(
+                    font,
+                    status,
+                    15,
+                    60,
+                    menu.getHomeStatus()
+                            == MomoMenu.HOME_AVAILABLE
+                            ? 0xFF88DD99
+                            : 0xFFDC8899,
+                    false
+            );
+
+            Component radiusText =
+                    Component.translatable(
+                            "label.silentwars.momo_home_radius",
+                            menu.getHomeRadius()
+                    );
+
+            graphics.text(
+                    font,
+                    radiusText,
+                    155 - font.width(radiusText) / 2,
+                    150,
+                    0xFFFFD6E9,
+                    false
+            );
+        }
         graphics.text(
                 font,
                 Component.translatable(
@@ -578,5 +699,52 @@ public class MomoScreen
                         : 0xFFDC8899,
                 false
         );
+    }
+    private void updateHomeControls() {
+
+        boolean visible = currentPage == Page.HOME;
+
+        boolean available =
+                !menu.isTransferPending();
+
+        homeTab.active = !visible;
+
+        setHomeButton.visible = visible;
+        clearHomeButton.visible = visible;
+        returnHomeButton.visible = visible;
+        decreaseRadiusButton.visible = visible;
+        increaseRadiusButton.visible = visible;
+
+        setHomeButton.active = available;
+
+        clearHomeButton.active =
+                available
+                        && menu.getHomeStatus()
+                        != MomoMenu.HOME_NOT_SET;
+
+        returnHomeButton.active =
+                available
+                        && menu.getHomeStatus()
+                        == MomoMenu.HOME_AVAILABLE
+                        && menu.getMode()
+                        != MomoMode.RETURN_HOME;
+
+        returnHomeButton.setMessage(
+                Component.translatable(
+                        menu.getMode() == MomoMode.RETURN_HOME
+                                ? "button.silentwars.momo_returning"
+                                : "button.silentwars.momo_return_home"
+                )
+        );
+
+        decreaseRadiusButton.active =
+                available
+                        && menu.getHomeRadius()
+                        > MomoHomeSettings.MIN_RADIUS;
+
+        increaseRadiusButton.active =
+                available
+                        && menu.getHomeRadius()
+                        < MomoHomeSettings.MAX_RADIUS;
     }
 }

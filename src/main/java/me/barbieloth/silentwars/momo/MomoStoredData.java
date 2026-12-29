@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import me.barbieloth.silentwars.momo.behavior.MomoMode;
+import me.barbieloth.silentwars.momo.behavior.MomoHomeSettings;
 
 import io.netty.buffer.ByteBuf;
 
@@ -15,8 +16,27 @@ public record MomoStoredData(
         String name,
         int outfit,
         float health,
-        int modeId
+        int modeId,
+        MomoHomeSettings homeSettings
 ) {
+
+    public MomoStoredData(
+            MomoIdentity identity,
+            String name,
+            int outfit,
+            float health,
+            int modeId
+    ) {
+
+        this(
+                identity,
+                name,
+                outfit,
+                health,
+                modeId,
+                MomoHomeSettings.DEFAULT
+        );
+    }
 
     public MomoStoredData(
             MomoIdentity identity,
@@ -30,7 +50,8 @@ public record MomoStoredData(
                 name,
                 outfit,
                 health,
-                MomoMode.WANDER.id()
+                MomoMode.WANDER.id(),
+                MomoHomeSettings.DEFAULT
         );
     }
 
@@ -58,7 +79,14 @@ public record MomoStoredData(
                                             "mode",
                                             MomoMode.WANDER.id()
                                     )
-                                    .forGetter(MomoStoredData::modeId)
+                                    .forGetter(MomoStoredData::modeId),
+
+                            MomoHomeSettings.CODEC
+                                    .optionalFieldOf(
+                                            "home_settings",
+                                            MomoHomeSettings.DEFAULT
+                                    )
+                                    .forGetter(MomoStoredData::homeSettings)
 
                     ).apply(instance, MomoStoredData::new)
             );
@@ -79,6 +107,9 @@ public record MomoStoredData(
 
                     ByteBufCodecs.VAR_INT,
                     MomoStoredData::modeId,
+
+                    MomoHomeSettings.STREAM_CODEC,
+                    MomoStoredData::homeSettings,
 
                     MomoStoredData::new
             );

@@ -31,7 +31,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import me.barbieloth.silentwars.momo.MomoStoredData;
 import me.barbieloth.silentwars.momo.MomoPowerService;
-
+import me.barbieloth.silentwars.momo.behavior.MomoHomeSettings;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import me.barbieloth.silentwars.momo.behavior.MomoBehavior;
 import me.barbieloth.silentwars.momo.behavior.MomoMode;
@@ -407,6 +408,11 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 "momo_mode",
                 getMode().id()
         );
+        output.store(
+                "momo_home",
+                MomoHomeSettings.CODEC,
+                getHomeSettings()
+        );
     }
 
     @Override
@@ -427,6 +433,9 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 MomoIdentity.CODEC
         ).orElse(null);
         setNoAi(false);
+        behavior.setHomeSettings(
+                MomoHomeSettings.DEFAULT
+        );
         behavior.setMode(
                 MomoMode.fromId(
                         input.getIntOr(
@@ -434,6 +443,13 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                                 MomoMode.WANDER.id()
                         )
                 )
+
+        );
+        behavior.setHomeSettings(
+                input.read(
+                        "momo_home",
+                        MomoHomeSettings.CODEC
+                ).orElse(MomoHomeSettings.DEFAULT)
         );
     }
     public MomoIdentity getIdentity() {
@@ -487,7 +503,8 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 getName().getString(),
                 getOutfitMask(),
                 getHealth(),
-                getMode().id()
+                getMode().id(),
+                getHomeSettings()
         );
     }
 
@@ -516,6 +533,10 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         if (!Float.isFinite(health)) {
             health = getMaxHealth();
         }
+        behavior.setHomeSettings(
+                data.homeSettings()
+        );
+
         behavior.setMode(
                 MomoMode.fromId(data.modeId())
         );
@@ -783,8 +804,112 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
             remainingTicks = 0;
         }
+        if (mode == MomoMode.RETURN_HOME
+                && !behavior.canReturnHome()) {
 
+            return false;
+        }
         behavior.setMode(mode);
+
+        return true;
+    }
+    public MomoHomeSettings getHomeSettings() {
+
+        return behavior.getHomeSettings();
+    }
+
+    public double getHomeDistanceSqr() {
+
+        return behavior.getHomeDistanceSqr();
+    }
+
+    public boolean canReturnHome() {
+
+        return behavior.canReturnHome();
+    }
+
+    private boolean canChangeHome(ServerPlayer player) {
+
+        return !level().isClientSide()
+                && isAlive()
+                && isOwner(player)
+                && !isShuttingDown()
+                && !isTransferPending()
+                && player.level() == level()
+                && player.distanceToSqr(this) <= 64;
+    }
+
+    public boolean assignHome(ServerPlayer player) {
+
+        if (!canChangeHome(player)) {
+
+            return false;
+        }
+
+        if (!onGround() || isInWater()) {
+
+            player.sendOverlayMessage(
+                    Component.translatable(
+                            "message.silentwars.momo_invalid_home"
+                    )
+            );
+
+            return false;
+        }
+
+        GlobalPos home = new GlobalPos(
+                level().dimension(),
+                blockPosition()
+        );
+
+        behavior.setHomeSettings(
+                getHomeSettings().withLocation(home)
+        );
+
+        return true;
+    }
+
+    public boolean clearHome(ServerPlayer player) {
+
+        if (!canChangeHome(player)) {
+
+            return false;
+        }
+
+        behavior.setHomeSettings(
+                getHomeSettings().withoutLocation()
+        );
+
+        if (getMode() == MomoMode.RETURN_HOME) {
+
+            behavior.setMode(MomoMode.STAY);
+        }
+
+        return true;
+    }
+
+    public boolean changeHomeRadius(
+            ServerPlayer player,
+            int difference
+    ) {
+
+        if (!canChangeHome(player)) {
+
+            return false;
+        }
+
+        if (difference != MomoHomeSettings.RADIUS_STEP
+                && difference != -MomoHomeSettings.RADIUS_STEP) {
+
+            return false;
+        }
+
+        int radius =
+                getHomeSettings().radius() + difference;
+
+        behavior.setHomeSettings(
+                getHomeSettings().withRadius(radius)
+        );
 
         return true;
     }

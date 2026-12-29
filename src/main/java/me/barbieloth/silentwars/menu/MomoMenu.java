@@ -16,7 +16,7 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 import me.barbieloth.silentwars.SilentWars;
 import me.barbieloth.silentwars.momo.behavior.MomoMode;
-
+import me.barbieloth.silentwars.momo.behavior.MomoHomeSettings;
 public class MomoMenu extends AbstractContainerMenu {
 
     public static final int OUTFIT_BUTTON_OFFSET = 100;
@@ -27,7 +27,24 @@ public class MomoMenu extends AbstractContainerMenu {
     private static final int KEY_PRESENT = 1;
     private static final int TRANSFER_PENDING = 2;
     public static final int MODE_BUTTON_OFFSET = 210;
+    public static final int SET_HOME_BUTTON = 220;
+    public static final int CLEAR_HOME_BUTTON = 221;
+    public static final int DECREASE_RADIUS_BUTTON = 222;
+    public static final int INCREASE_RADIUS_BUTTON = 223;
 
+    public static final int HOME_NOT_SET = 0;
+    public static final int HOME_AVAILABLE = 1;
+    public static final int HOME_OTHER_DIMENSION = 2;
+    public static final int HOME_TOO_FAR = 3;
+
+    private final DataSlot homeStatus =
+            DataSlot.standalone();
+
+    private final DataSlot homeDistance =
+            DataSlot.standalone();
+
+    private final DataSlot homeRadius =
+            DataSlot.standalone();
     private final DataSlot currentMode =
             DataSlot.standalone();
     private final MomoEntity momo;
@@ -62,7 +79,15 @@ public class MomoMenu extends AbstractContainerMenu {
         );
 
         updateSecurity();
+        homeRadius.set(
+                MomoHomeSettings.DEFAULT_RADIUS
+        );
 
+        updateHome();
+
+        addDataSlot(homeStatus);
+        addDataSlot(homeDistance);
+        addDataSlot(homeRadius);
         addDataSlot(outfit);
         addDataSlot(security);
         currentMode.set(
@@ -147,7 +172,7 @@ public class MomoMenu extends AbstractContainerMenu {
 
             updateSecurity();
         }
-
+        updateHome();
         super.broadcastChanges();
     }
 
@@ -176,7 +201,36 @@ public class MomoMenu extends AbstractContainerMenu {
             return false;
         }
         int modeId = buttonId - MODE_BUTTON_OFFSET;
+        if (buttonId >= SET_HOME_BUTTON
+                && buttonId <= INCREASE_RADIUS_BUTTON) {
 
+            boolean success = switch (buttonId) {
+
+                case SET_HOME_BUTTON ->
+                        momo.assignHome(serverPlayer);
+
+                case CLEAR_HOME_BUTTON ->
+                        momo.clearHome(serverPlayer);
+
+                case DECREASE_RADIUS_BUTTON ->
+                        momo.changeHomeRadius(
+                                serverPlayer,
+                                -MomoHomeSettings.RADIUS_STEP
+                        );
+
+                case INCREASE_RADIUS_BUTTON ->
+                        momo.changeHomeRadius(
+                                serverPlayer,
+                                MomoHomeSettings.RADIUS_STEP
+                        );
+
+                default -> false;
+            };
+
+            broadcastChanges();
+
+            return success;
+        }
         if (modeId >= 0
                 && modeId < MomoMode.values().length) {
 
@@ -273,5 +327,66 @@ public class MomoMenu extends AbstractContainerMenu {
         return MomoMode.fromId(
                 currentMode.get()
         );
+    }
+    private void updateHome() {
+
+        if (momo == null) {
+
+            return;
+        }
+
+        MomoHomeSettings settings =
+                momo.getHomeSettings();
+
+        homeRadius.set(settings.radius());
+
+        if (settings.location().isEmpty()) {
+
+            homeStatus.set(HOME_NOT_SET);
+
+            homeDistance.set(0);
+
+            return;
+        }
+
+        double distance =
+                momo.getHomeDistanceSqr();
+
+        if (!Double.isFinite(distance)) {
+
+            homeStatus.set(HOME_OTHER_DIMENSION);
+
+            homeDistance.set(0);
+
+            return;
+        }
+
+        int blocks = (int) Math.min(
+                32767,
+                Math.round(Math.sqrt(distance))
+        );
+
+        homeDistance.set(blocks);
+
+        homeStatus.set(
+                momo.canReturnHome()
+                        ? HOME_AVAILABLE
+                        : HOME_TOO_FAR
+        );
+    }
+
+    public int getHomeStatus() {
+
+        return homeStatus.get();
+    }
+
+    public int getHomeDistance() {
+
+        return homeDistance.get();
+    }
+
+    public int getHomeRadius() {
+
+        return homeRadius.get();
     }
 }

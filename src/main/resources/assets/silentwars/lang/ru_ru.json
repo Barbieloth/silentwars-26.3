@@ -291,5 +291,21 @@
   "mode.silentwars.momo.follow.description": "Следует за своим владельцем.",
   "mode.silentwars.momo.stay.description": "Остаётся на текущем месте.",
   "mode.silentwars.momo.sit.description": "Сидит до получения новой команды.",
-  "mode.silentwars.momo.wander.description": "Свободно гуляет по территории."
+  "mode.silentwars.momo.wander.description": "Свободно гуляет по территории.",
+  "button.silentwars.momo_home": "Дом",
+  "button.silentwars.momo_set_home": "Назначить дом",
+  "button.silentwars.momo_clear_home": "Удалить точку",
+  "button.silentwars.momo_return_home": "Вернуться домой",
+  "button.silentwars.momo_returning": "Возвращается домой...",
+
+  "mode.silentwars.momo.return_home": "Возвращение домой",
+  "mode.silentwars.momo.return_home.description": "Возвращается к домашней точке.",
+
+  "label.silentwars.momo_home_distance": "Расстояние до дома: %s м",
+  "label.silentwars.momo_home_dimension": "Дом находится в другом измерении",
+  "label.silentwars.momo_home_too_far": "Дом слишком далеко: %s м",
+  "label.silentwars.momo_home_unset": "Дом не назначен",
+  "label.silentwars.momo_home_radius": "Радиус прогулки: %s м",
+
+  "message.silentwars.momo_invalid_home": "Домашнюю точку можно назначить только на земле."
 }

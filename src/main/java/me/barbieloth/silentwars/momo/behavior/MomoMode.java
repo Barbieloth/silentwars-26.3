@@ -5,7 +5,8 @@ public enum MomoMode {
     FOLLOW(0, "follow"),
     STAY(1, "stay"),
     SIT(2, "sit"),
-    WANDER(3, "wander");
+    WANDER(3, "wander"),
+    RETURN_HOME(4, "return_home");
 
     private final int id;
     private final String key;
