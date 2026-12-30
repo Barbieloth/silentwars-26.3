@@ -19,6 +19,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import me.barbieloth.silentwars.menu.MomoServiceMenu;
 import net.minecraft.world.entity.player.Player;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public final class MomoMaintenance {
 
@@ -65,7 +68,10 @@ public final class MomoMaintenance {
 
     public int getPercent() {
 
-        return energy / 100;
+        return MomoWear.chargePercent(
+                energy,
+                getCapacity()
+        );
     }
 
     public int getInstalledMask() {
@@ -88,15 +94,23 @@ public final class MomoMaintenance {
     public boolean hasPower() {
 
         return energy > 0
-                && getInstalledMask()
-                == MomoHardware.ALL_PARTS;
+                && getInstalledMask() == MomoHardware.ALL_PARTS
+                && getBrokenMask() == 0;
     }
 
     public MomoHardware snapshot() {
 
+        List<Integer> wear = new ArrayList<>();
+
+        for (int i = 0; i < MomoHardware.PART_COUNT; i++) {
+
+            wear.add(getWear(i));
+        }
+
         return new MomoHardware(
                 energy,
-                getInstalledMask()
+                getInstalledMask(),
+                wear
         );
     }
 
@@ -104,17 +118,23 @@ public final class MomoMaintenance {
 
         for (MomoPart part : MomoPart.values()) {
 
-            int i = part.ordinal();
+            int index = part.ordinal();
+
+            boolean installed =
+                    (hardware.installedMask() & (1 << index)) != 0;
 
             parts.setItem(
-                    i,
-                    (hardware.installedMask() & (1 << i)) != 0
-                            ? part.createStack()
+                    index,
+                    installed
+                            ? part.createStack(hardware.getWear(index))
                             : ItemStack.EMPTY
             );
         }
 
-        energy = hardware.energy();
+        energy = Math.min(
+                hardware.energy(),
+                getCapacity()
+        );
     }
 
     public boolean isDockedAt(BlockPos pos) {
@@ -251,6 +271,7 @@ public final class MomoMaintenance {
     public void tick() {
 
         if (!(momo.level() instanceof ServerLevel level)) {
+
             return;
         }
 
@@ -263,25 +284,38 @@ public final class MomoMaintenance {
             clock = 0;
         }
 
+        energy = Math.min(
+                energy,
+                getCapacity()
+        );
+
+        updateMovementWear();
+
         if (momo.isServicing()) {
 
             momo.setNoAi(true);
 
             boolean validBed = hasBed(level);
+
             momo.noPhysics = validBed;
+
             momo.setNoGravity(validBed);
 
             if (validBed) {
 
                 pinToBed(level);
 
+                int mask = getInstalledMask();
+
+                int broken = getBrokenMask();
+
                 if (updateEnergy
-                        && (getInstalledMask() & 1) != 0
-                        && (getInstalledMask() & 32) != 0
+                        && (mask & 33) == 33
+                        && (broken & 33) == 0
                         && (momo.getServicePanels() & 33) == 0) {
 
                     energy = Math.min(
-                            MomoHardware.CAPACITY,
+                            getCapacity(),
                             energy + CHARGE_RATE
                     );
                 }
@@ -296,6 +330,8 @@ public final class MomoMaintenance {
                     0,
                     energy - getConsumption()
             );
+
+            updateWear();
         }
 
         if (!hasPower()) {
@@ -314,17 +350,24 @@ public final class MomoMaintenance {
 
         int animation = momo.getAnimationIndex();
 
+        int base = 1;
+
         if (animation == MomoDirector.Clip.RUN.ordinal()) {
-            return 5;
+
+            base = 5;
+
+        } else if (
+                animation == MomoDirector.Clip.WALK.ordinal()
+                        || animation == MomoDirector.Clip.SWIM.ordinal()
+        ) {
+
+            base = 3;
         }
 
-        if (animation == MomoDirector.Clip.WALK.ordinal()
-                || animation == MomoDirector.Clip.SWIM.ordinal()) {
-
-            return 3;
-        }
-
-        return 1;
+        return MomoWear.powerConsumption(
+                base,
+                getWear(MomoPart.RIGHT_LEG.ordinal())
+        );
     }
 
     public boolean togglePanel(
@@ -354,7 +397,8 @@ public final class MomoMaintenance {
         return momo.isServicing()
                 && momo.getServicePanels() == 0
                 && getInstalledMask() == MomoHardware.ALL_PARTS
-                && energy >= 100;
+                && getBrokenMask() == 0
+                && getPercent() >= 1;
     }
 
     public boolean wake(ServerPlayer player) {
@@ -553,5 +597,142 @@ public final class MomoMaintenance {
         return player.containerMenu instanceof MomoServiceMenu menu
                 && menu.isFor(momo)
                 && momo.isAccessKey(menu.getCarried());
+    }
+    public int getWear(int index) {
+
+        return MomoPart.getWear(parts.getItem(index));
+    }
+
+    public int getBrokenMask() {
+
+        int mask = 0;
+
+        for (int i = 0; i < parts.getContainerSize(); i++) {
+
+            if (MomoPart.isBroken(parts.getItem(i))) {
+
+                mask |= 1 << i;
+            }
+        }
+
+        return mask;
+    }
+
+    public double getPartEfficiency(MomoPart part) {
+
+        ItemStack stack = parts.getItem(part.ordinal());
+
+        if (!part.accepts(stack)) {
+
+            return 0;
+        }
+
+        return MomoWear.efficiency(
+                MomoPart.getWear(stack)
+        );
+    }
+
+    public int getCapacity() {
+
+        ItemStack battery = parts.getItem(
+                MomoPart.CHEST.ordinal()
+        );
+
+        if (!MomoPart.CHEST.accepts(battery)) {
+
+            return 0;
+        }
+
+        return MomoWear.batteryCapacity(
+                MomoPart.getWear(battery)
+        );
+    }
+
+    private void wearPart(MomoPart part, int amount) {
+
+        ItemStack stack = parts.getItem(part.ordinal());
+
+        if (!part.accepts(stack)) {
+
+            return;
+        }
+
+        MomoPart.setWear(
+                stack,
+                MomoWear.advance(
+                        MomoPart.getWear(stack),
+                        amount
+                )
+        );
+    }
+
+    private void updateWear() {
+
+        int animation = momo.getAnimationIndex();
+
+        boolean running =
+                animation == MomoDirector.Clip.RUN.ordinal();
+
+        boolean moving = running
+                || animation == MomoDirector.Clip.WALK.ordinal()
+                || animation == MomoDirector.Clip.SWIM.ordinal();
+
+        wearPart(
+                MomoPart.CHEST,
+                running ? 2 : 1
+        );
+
+        wearPart(
+                MomoPart.HEAD,
+                running ? 2 : 1
+        );
+
+        wearPart(
+                MomoPart.LEFT_ARM,
+                1
+        );
+
+        wearPart(
+                MomoPart.RIGHT_LEG,
+                running ? 2 : 1
+        );
+
+        if (moving) {
+
+            wearPart(
+                    MomoPart.RIGHT_ARM,
+                    running ? 2 : 1
+            );
+
+            wearPart(
+                    MomoPart.LEFT_LEG,
+                    running ? 4 : 2
+            );
+        }
+
+        parts.setChanged();
+
+        energy = Math.min(energy, getCapacity());
+    }
+
+    private void updateMovementWear() {
+
+        var attribute = momo.getAttribute(
+                Attributes.MOVEMENT_SPEED
+        );
+
+        if (attribute == null) {
+
+            return;
+        }
+
+        double speed = 0.25 * getPartEfficiency(
+                MomoPart.LEFT_LEG
+        );
+
+        if (attribute.getBaseValue() != speed) {
+
+            attribute.setBaseValue(speed);
+        }
     }
 }

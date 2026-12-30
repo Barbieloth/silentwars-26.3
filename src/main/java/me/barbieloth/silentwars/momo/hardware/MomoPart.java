@@ -1,5 +1,6 @@
 package me.barbieloth.silentwars.momo.hardware;
 
+import me.barbieloth.silentwars.registry.ModComponents;
 import me.barbieloth.silentwars.registry.ModItems;
 
 import net.minecraft.world.item.Item;
@@ -37,12 +38,55 @@ public enum MomoPart {
         return new ItemStack(getItem());
     }
 
+    public ItemStack createStack(int wear) {
+
+        ItemStack stack = createStack();
+
+        setWear(stack, wear);
+
+        return stack;
+    }
+
     public boolean accepts(ItemStack stack) {
 
-        return ItemStack.isSameItemSameComponents(
-                stack,
-                createStack()
+        return !stack.isEmpty()
+                && stack.is(getItem())
+                && stack.getCount() == 1;
+    }
+
+    public static int getWear(ItemStack stack) {
+
+        if (stack.isEmpty()) {
+
+            return 0;
+        }
+
+        Integer wear = stack.get(
+                ModComponents.MOMO_PART_WEAR.get()
         );
+
+        return wear == null
+                ? 0
+                : MomoWear.clamp(wear);
+    }
+
+    public static void setWear(ItemStack stack, int wear) {
+
+        if (stack.isEmpty()) {
+
+            return;
+        }
+
+        stack.set(
+                ModComponents.MOMO_PART_WEAR.get(),
+                MomoWear.clamp(wear)
+        );
+    }
+
+    public static boolean isBroken(ItemStack stack) {
+
+        return !stack.isEmpty()
+                && getWear(stack) >= MomoWear.MAX;
     }
 
     public String translationKey() {

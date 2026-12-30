@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
 import me.barbieloth.silentwars.network.MomoServiceActionPayload;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import com.mojang.blaze3d.platform.InputConstants;
+import me.barbieloth.silentwars.momo.hardware.MomoWear;
 
 public class MomoServiceScreen
         extends AbstractContainerScreen<MomoServiceMenu> {
@@ -447,8 +448,15 @@ public class MomoServiceScreen
 
         int index = selectedPanel;
 
-        boolean installed =
-                menu.isPartInstalled(index);
+        boolean installed = menu.isPartInstalled(index);
+
+        int wear = menu.getPartWear(index);
+
+        int color = !installed || wear >= 8000
+                ? RED
+                : wear >= 5000
+                ? 0xFFE8BA48
+                : GREEN;
 
         drawText(
                 graphics,
@@ -460,26 +468,31 @@ public class MomoServiceScreen
 
         drawText(
                 graphics,
-                "label.silentwars.momo_diag_component."
-                        + index,
+                "label.silentwars.momo_diag_component." + index,
                 172,
                 58,
                 TEXT_COLOR
         );
 
+        String condition = !installed
+                ? "label.silentwars.momo_diag_missing"
+                : wear >= MomoWear.MAX
+                ? "label.silentwars.momo_diag_broken"
+                : wear >= 8000
+                ? "label.silentwars.momo_diag_critical"
+                : wear >= 5000
+                ? "label.silentwars.momo_diag_worn"
+                : "label.silentwars.momo_diag_installed";
+
         graphics.text(
                 font,
                 Component.translatable(
                         "label.silentwars.momo_diag_condition",
-                        Component.translatable(
-                                installed
-                                        ? "label.silentwars.momo_diag_installed"
-                                        : "label.silentwars.momo_diag_missing"
-                        )
+                        Component.translatable(condition)
                 ),
                 172,
                 72,
-                installed ? GREEN : RED,
+                color,
                 false
         );
 
@@ -488,30 +501,39 @@ public class MomoServiceScreen
             return;
         }
 
-        if (index == 0) {
+        graphics.text(
+                font,
+                Component.translatable(
+                        "tooltip.silentwars.momo_part_wear",
+                        MomoWear.format(wear)
+                ),
+                172,
+                86,
+                color,
+                false
+        );
 
-            graphics.text(
-                    font,
-                    Component.translatable(
-                            "label.silentwars.momo_energy",
-                            menu.getEnergyPercent()
-                    ),
-                    172,
-                    86,
-                    GREEN,
-                    false
-            );
+        graphics.fill(
+                172,
+                95,
+                300,
+                98,
+                0xFF263640
+        );
 
-        } else {
+        int remainingWidth = Math.round(
+                128.0F * (
+                        1.0F - wear / (float) MomoWear.MAX
+                )
+        );
 
-            drawText(
-                    graphics,
-                    "label.silentwars.momo_diag_wear",
-                    172,
-                    86,
-                    SECONDARY
-            );
-        }
+        graphics.fill(
+                172,
+                95,
+                172 + remainingWidth,
+                98,
+                color
+        );
 
         drawText(
                 graphics,

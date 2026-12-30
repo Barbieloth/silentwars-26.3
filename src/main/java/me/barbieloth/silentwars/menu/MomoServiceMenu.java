@@ -18,6 +18,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import me.barbieloth.silentwars.registry.ModItems;
 import me.barbieloth.silentwars.momo.hardware.MomoServiceLayout;
+import me.barbieloth.silentwars.momo.hardware.MomoWear;
 
 public class MomoServiceMenu extends AbstractContainerMenu {
 
@@ -206,7 +207,8 @@ public class MomoServiceMenu extends AbstractContainerMenu {
 
         return panels.get() == 0
                 && energy.get() >= 1
-                && installed.get() == MomoHardware.ALL_PARTS;
+                && installed.get() == MomoHardware.ALL_PARTS
+                && !hasBrokenPart();
     }
 
     private void updateData() {
@@ -294,7 +296,12 @@ public class MomoServiceMenu extends AbstractContainerMenu {
             return finishAction(4);
         }
 
-        if (momo.maintenance().getEnergy() < 100) {
+        if (momo.maintenance().getBrokenMask() != 0) {
+
+            return finishAction(7);
+        }
+
+        if (momo.maintenance().getPercent() < 1) {
 
             return finishAction(5);
         }
@@ -372,6 +379,7 @@ public class MomoServiceMenu extends AbstractContainerMenu {
             case 4 -> "label.silentwars.momo_service_missing_parts";
             case 5 -> "label.silentwars.momo_diag_low";
             case 6 -> "label.silentwars.momo_service_exit_blocked";
+            case 7 -> "label.silentwars.momo_service_broken_parts";
 
             default -> "";
         };
@@ -384,5 +392,25 @@ public class MomoServiceMenu extends AbstractContainerMenu {
         broadcastChanges();
 
         return status == 0;
+    }
+    public int getPartWear(int index) {
+
+        return MomoPart.getWear(
+                getSlot(index).getItem()
+        );
+    }
+
+    public boolean hasBrokenPart() {
+
+        for (int i = 0; i < MomoHardware.PART_COUNT; i++) {
+
+            if (isPartInstalled(i)
+                    && getPartWear(i) >= MomoWear.MAX) {
+
+                return true;
+            }
+        }
+
+        return false;
     }
 }

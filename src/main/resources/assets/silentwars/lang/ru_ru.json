@@ -345,5 +345,11 @@
   "label.silentwars.momo_diag_parts": "Детали: %s/6",
   "label.silentwars.momo_diag_low": "Низкий заряд",
   "label.silentwars.momo_service_missing_parts": "Не хватает деталей",
-  "label.silentwars.momo_service_exit_blocked": "Выход заблокирован"
+  "label.silentwars.momo_service_exit_blocked": "Выход заблокирован",
+  "tooltip.silentwars.momo_part_wear": "Износ: %s%%",
+  "tooltip.silentwars.momo_part_broken": "Деталь неисправна",
+  "label.silentwars.momo_diag_broken": "Неисправна",
+  "label.silentwars.momo_diag_critical": "Критическое",
+  "label.silentwars.momo_diag_worn": "Изношена",
+  "label.silentwars.momo_service_broken_parts": "Неисправные детали"
 }

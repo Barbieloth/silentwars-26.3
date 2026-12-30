@@ -266,4 +266,13 @@ public class ModComponents {
                             MomoKeyData.STREAM_CODEC
                     )
     );
+    public static final DeferredHolder<
+            DataComponentType<?>,
+            DataComponentType<Integer>>
+            MOMO_PART_WEAR = COMPONENTS.registerComponentType(
+            "momo_part_wear",
+            builder -> builder
+                    .persistent(Codec.intRange(0, 10000))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT)
+    );
 }

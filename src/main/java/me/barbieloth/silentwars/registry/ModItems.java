@@ -1,29 +1,15 @@
 package me.barbieloth.silentwars.registry;
 
 import me.barbieloth.silentwars.SilentWars;
-import me.barbieloth.silentwars.items.DocumentItem;
-import me.barbieloth.silentwars.items.RadioTier;
-import me.barbieloth.silentwars.items.TransceiverItem;
+import me.barbieloth.silentwars.items.*;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import me.barbieloth.silentwars.items.EnvelopeItem;
-import me.barbieloth.silentwars.items.StampItem;
-import me.barbieloth.silentwars.items.SealItem;
-import me.barbieloth.silentwars.items.SealPackItem;
 import net.minecraft.world.item.BlockItem;
-import me.barbieloth.silentwars.items.AntennaItem;
-import me.barbieloth.silentwars.items.ControllerItem;
 import me.barbieloth.silentwars.tower.antenna.AntennaType;
 import me.barbieloth.silentwars.tower.controller.ControllerTier;
-import me.barbieloth.silentwars.items.RadioReceiverItem;
-import me.barbieloth.silentwars.items.BroadcastMicrophoneItem;
-import me.barbieloth.silentwars.items.CashItem;
-import me.barbieloth.silentwars.items.WalletItem;
-import me.barbieloth.silentwars.items.BankCardItem;
-import me.barbieloth.silentwars.items.MomoKeyItem;
 
 import java.util.List;
 
@@ -198,38 +184,38 @@ public class ModItems {
                     MomoKeyItem::new,
                     properties -> properties.stacksTo(1)
             );
-    public static final DeferredItem<Item> MOMO_BATTERY =
+    public static final DeferredItem<MomoPartItem> MOMO_BATTERY =
             ITEMS.registerItem(
                     "momo_battery",
-                    Item::new,
+                    MomoPartItem::new,
                     p -> p.stacksTo(1)
             );
 
-    public static final DeferredItem<Item> MOMO_PROCESSOR =
+    public static final DeferredItem<MomoPartItem> MOMO_PROCESSOR =
             ITEMS.registerItem(
                     "momo_processor",
-                    Item::new,
+                    MomoPartItem::new,
                     p -> p.stacksTo(1)
             );
 
-    public static final DeferredItem<Item> MOMO_SERVO =
+    public static final DeferredItem<MomoPartItem> MOMO_SERVO =
             ITEMS.registerItem(
                     "momo_servo",
-                    Item::new,
+                    MomoPartItem::new,
                     p -> p.stacksTo(1)
             );
 
-    public static final DeferredItem<Item> MOMO_SENSOR =
+    public static final DeferredItem<MomoPartItem> MOMO_SENSOR =
             ITEMS.registerItem(
                     "momo_sensor",
-                    Item::new,
+                    MomoPartItem::new,
                     p -> p.stacksTo(1)
             );
 
-    public static final DeferredItem<Item> MOMO_POWER_MODULE =
+    public static final DeferredItem<MomoPartItem> MOMO_POWER_MODULE =
             ITEMS.registerItem(
                     "momo_power_module",
-                    Item::new,
+                    MomoPartItem::new,
                     p -> p.stacksTo(1)
             );
     public static final DeferredItem<Item> MOMO_SERVICE_TOOL =

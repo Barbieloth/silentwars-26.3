@@ -11,6 +11,8 @@ import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.GlobalPos;
+import me.barbieloth.silentwars.momo.hardware.MomoPart;
+import me.barbieloth.silentwars.momo.hardware.MomoWear;
 
 public final class MomoBehavior {
 
@@ -157,9 +159,13 @@ public final class MomoBehavior {
             return;
         }
 
+        double detectionRange =
+                FOLLOW_LIMIT * momo.maintenance()
+                        .getPartEfficiency(MomoPart.LEFT_ARM);
+
         double distance = momo.distanceToSqr(owner);
 
-        if (distance > FOLLOW_LIMIT * FOLLOW_LIMIT) {
+        if (distance > detectionRange * detectionRange) {
 
             stopMovement();
 
@@ -208,10 +214,14 @@ public final class MomoBehavior {
             return;
         }
 
-        followCooldown = 10;
+        followCooldown = MomoWear.reactionTicks(
+                10,
+                momo.maintenance().getWear(
+                        MomoPart.HEAD.ordinal()
+                )
+        );
 
-        running =
-                distance > FOLLOW_RUN * FOLLOW_RUN;
+        running = distance > FOLLOW_RUN * FOLLOW_RUN;
 
         double speed = running
                 ? RUN_SPEED
@@ -515,9 +525,13 @@ public final class MomoBehavior {
 
         ServerPlayer owner = getOwner();
 
+        double detectionRange =
+                LOOK_DISTANCE * momo.maintenance()
+                        .getPartEfficiency(MomoPart.LEFT_ARM);
+
         if (owner == null
                 || momo.distanceToSqr(owner)
-                > LOOK_DISTANCE * LOOK_DISTANCE
+                > detectionRange * detectionRange
                 || !momo.hasLineOfSight(owner)) {
 
             momo.setLookingAtOwner(false);
@@ -536,10 +550,15 @@ public final class MomoBehavior {
 
     private void resetMovementCooldown() {
 
-        movementCooldown =
-                100 + momo.getRandom().nextInt(141);
-    }
+        int base = 100 + momo.getRandom().nextInt(141);
 
+        movementCooldown = MomoWear.reactionTicks(
+                base,
+                momo.maintenance().getWear(
+                        MomoPart.HEAD.ordinal()
+                )
+        );
+    }
     private void stopMovement() {
 
         momo.getNavigation().stop();
