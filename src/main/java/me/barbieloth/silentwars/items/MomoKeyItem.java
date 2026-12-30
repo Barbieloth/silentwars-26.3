@@ -3,6 +3,10 @@ package me.barbieloth.silentwars.items;
 import me.barbieloth.silentwars.momo.MomoIdentity;
 import me.barbieloth.silentwars.momo.MomoKeyData;
 import me.barbieloth.silentwars.momo.MomoWork;
+import me.barbieloth.silentwars.menu.MomoRemoteMenu;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -78,6 +82,18 @@ public class MomoKeyItem extends Item {
     }
 
     @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND || getData(player.getMainHandItem()) == null
+                || player.isShiftKeyDown()) {
+            return InteractionResult.PASS;
+        }
+        if (player instanceof ServerPlayer owner) {
+            MomoRemoteMenu.open(owner);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
     public InteractionResult useOn(UseOnContext context) {
 
         var player = context.getPlayer();
@@ -128,6 +144,7 @@ public class MomoKeyItem extends Item {
         );
 
         tooltip.accept(Component.translatable("tooltip.silentwars.work_mark").withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.translatable("tooltip.silentwars.momo_remote").withStyle(ChatFormatting.AQUA));
         var mark = stack.get(ModComponents.MOMO_TARGET.get());
         if (mark != null) {
             tooltip.accept(Component.translatable("label.silentwars.work_target",

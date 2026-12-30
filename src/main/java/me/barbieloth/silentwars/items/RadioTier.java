@@ -67,7 +67,7 @@ public enum RadioTier {
         return next;
     }
 
-    private boolean allows(int mhz) {
+    public boolean allows(int mhz) {
 
         for (int[] band : bands) {
 

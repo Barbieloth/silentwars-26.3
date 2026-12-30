@@ -1,6 +1,7 @@
 package me.barbieloth.silentwars.momo.behavior;
 
 import me.barbieloth.silentwars.entity.MomoEntity;
+import me.barbieloth.silentwars.momo.MomoRadio;
 
 import momo.motion.MomoDirector;
 
@@ -175,11 +176,16 @@ public final class MomoBehavior {
         double distance = momo.distanceToSqr(owner);
 
         if (distance > detectionRange * detectionRange) {
-
-            stopMovement();
-
             momo.setLookingAtOwner(false);
-
+            if (!MomoRadio.authorized(owner, momo)) {
+                stopMovement();
+            } else if (followCooldown > 0) {
+                followCooldown--;
+            } else {
+                following = MomoRadio.approach(owner, momo, RUN_SPEED);
+                running = following;
+                followCooldown = 19;
+            }
             return;
         }
 

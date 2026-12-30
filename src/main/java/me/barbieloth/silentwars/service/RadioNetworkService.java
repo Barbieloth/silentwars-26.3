@@ -12,6 +12,7 @@ import me.barbieloth.silentwars.tower.controller.ControllerConfiguration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -301,7 +302,7 @@ public final class RadioNetworkService {
     }
 
     public static double relayQuality(
-            ServerPlayer receiver,
+            LivingEntity receiver,
             double receiverReach,
             Transmission transmission
     ) {

@@ -17,6 +17,9 @@ public class ModMenus {
                     SilentWars.MODID
             );
 
+    public static final DeferredHolder<MenuType<?>, MenuType<MomoRemoteMenu>> MOMO_REMOTE_MENU =
+            MENUS.register("momo_remote", () -> IMenuTypeExtension.create(MomoRemoteMenu::new));
+
     public static final DeferredHolder<MenuType<?>, MenuType<MomoCargoMenu>> MOMO_CARGO_MENU =
             MENUS.register("momo_cargo", () -> IMenuTypeExtension.create(MomoCargoMenu::new));
 

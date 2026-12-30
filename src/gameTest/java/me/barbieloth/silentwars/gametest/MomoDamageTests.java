@@ -46,6 +46,15 @@ public final class MomoDamageTests {
         );
         var data = new TestData<>(environment, Identifier.withDefaultNamespace("empty"), 80, 0, true);
 
+        register(event, data, "remote_telemetry", MomoRemoteTests::telemetry);
+        register(event, data, "remote_access", MomoRemoteTests::access);
+        register(event, data, "remote_signal", MomoRemoteTests::signal);
+        register(event, data, "remote_relay", MomoRemoteTests::relay);
+        register(event, data, "remote_commands", MomoRemoteTests::commands);
+        register(event, data, "remote_work", MomoRemoteTests::work);
+        register(event, data, "remote_fault", MomoRemoteTests::fault);
+        registerAsync(event, data, "remote_guidance", MomoRemoteTests::guidance);
+        registerAsync(event, data, "remote_reconnect", MomoRemoteTests::reconnect);
         register(event, data, "work_overflow", MomoWorkTests::overflow);
         register(event, data, "work_blocked", MomoWorkTests::blocked);
         register(event, data, "work_death", MomoWorkTests::death);

@@ -9,6 +9,7 @@ import com.geckolib.util.GeckoLibUtil;
 
 import me.barbieloth.silentwars.menu.MomoMenu;
 import me.barbieloth.silentwars.menu.MomoCargoMenu;
+import me.barbieloth.silentwars.menu.MomoRemoteMenu;
 import me.barbieloth.silentwars.momo.MomoWork;
 import net.minecraft.world.Containers;
 
@@ -880,7 +881,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 || isShuttingDown()
                 || isTransferPending()
                 || player.level() != level()
-                || player.distanceToSqr(this) > 64) {
+                || !MomoRemoteMenu.inControlRange(player, this)) {
 
             return false;
         }

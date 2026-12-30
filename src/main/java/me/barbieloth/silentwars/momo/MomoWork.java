@@ -1,6 +1,7 @@
 package me.barbieloth.silentwars.momo;
 
 import me.barbieloth.silentwars.entity.MomoEntity;
+import me.barbieloth.silentwars.menu.MomoRemoteMenu;
 import me.barbieloth.silentwars.registry.ModComponents;
 import me.barbieloth.silentwars.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -131,7 +132,7 @@ public final class MomoWork {
     public boolean assign(ServerPlayer owner, int action) {
         if (!(momo.level() instanceof ServerLevel level) || owner.level() != level
                 || !momo.isOwner(owner) || !momo.isAlive() || !owner.isAlive() || owner.isSpectator()
-                || owner.distanceToSqr(momo) > 64 || momo.isServicing() || momo.isTransferPending()
+                || !MomoRemoteMenu.inControlRange(owner, momo) || momo.isServicing() || momo.isTransferPending()
                 || momo.isShuttingDown() || action < IDLE || action > RETURN) {
             return false;
         }
@@ -186,9 +187,15 @@ public final class MomoWork {
 
         BlockPos pos = task == RETURN ? owner.blockPosition() : target.pos();
         if (++elapsed > 600 || !level.hasChunkAt(pos)
-                || (target != null && !target.dimension().equals(level.dimension()))
-                || !pos.closerToCenterThan(momo.position(), RANGE + 2)) {
+                || (target != null && !target.dimension().equals(level.dimension()))) {
             finish(owner, "unreachable");
+            return;
+        }
+        if (!pos.closerToCenterThan(momo.position(), RANGE + 2)) {
+            if (task != RETURN || !MomoRadio.authorized(owner, momo)
+                    || (elapsed % 20 == 1 && !MomoRadio.approach(owner, momo, 1.0))) {
+                finish(owner, "unreachable");
+            }
             return;
         }
 
