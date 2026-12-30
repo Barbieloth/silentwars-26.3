@@ -9,6 +9,9 @@ public final class MomoServiceLayout {
     public static final int INVENTORY_Y = 164;
     public static final int HOTBAR_Y = 224;
 
+    public static final Hatch REPAIR =
+            new Hatch(172, 99, 128, 13);
+
     public static final Hatch WAKE =
             new Hatch(173, 125, 128, 20);
 

@@ -30,6 +30,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 public final class MomoMaintenance {
 
     private static final int CHARGE_RATE = 25;
+    public static final int REPAIR_WEAR = MomoWear.MAX / 4;
+    public static final int REPAIR_HEALTH = 4;
     private static final double PROJECTILE_MULTIPLIER = 1.5;
     private static final int EXPLOSION_PARTS = 3;
 
@@ -417,6 +419,45 @@ public final class MomoMaintenance {
         );
 
         return true;
+    }
+
+    public boolean atServiceBed() {
+
+        return momo.level() instanceof ServerLevel level
+                && momo.isServicing() && hasBed(level)
+                && momo.blockPosition().closerThan(dock.pos(), 2.0);
+    }
+
+    public boolean repairComponent(MomoPart part) {
+
+        int index = part.ordinal();
+        ItemStack stack = parts.getItem(index);
+        int wear = MomoPart.getWear(stack);
+
+        if (!atServiceBed() || (momo.getServicePanels() & (1 << index)) == 0
+                || !part.accepts(stack) || wear == 0) {
+
+            return false;
+        }
+
+        MomoPart.setWear(stack, wear - REPAIR_WEAR);
+        wearRemainder[index] = 0;
+        finishWearUpdate();
+        updateMovementWear();
+        return true;
+    }
+
+    public boolean repairBody() {
+
+        float before = momo.getHealth();
+        if (!atServiceBed() || momo.getServicePanels() != 0
+                || !momo.isAlive() || before >= momo.getMaxHealth()) {
+
+            return false;
+        }
+
+        momo.heal(REPAIR_HEALTH);
+        return momo.getHealth() > before;
     }
 
     public boolean canWake() {

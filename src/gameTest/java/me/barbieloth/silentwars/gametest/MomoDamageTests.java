@@ -46,6 +46,10 @@ public final class MomoDamageTests {
         );
         var data = new TestData<>(environment, Identifier.withDefaultNamespace("empty"), 80, 0, true);
 
+        register(event, data, "repair_body", MomoRepairTests::body);
+        register(event, data, "repair_components", MomoRepairTests::components);
+        register(event, data, "repair_access", MomoRepairTests::access);
+        register(event, data, "repair_creative", MomoRepairTests::creative);
         register(event, data, "parts", MomoGenerationTests::parts);
         register(event, data, "generations", MomoGenerationTests::generations);
         register(event, data, "upgrade", MomoGenerationTests::upgrade);

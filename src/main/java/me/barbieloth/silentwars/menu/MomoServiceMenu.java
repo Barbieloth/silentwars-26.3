@@ -16,6 +16,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import me.barbieloth.silentwars.registry.ModItems;
 import me.barbieloth.silentwars.momo.hardware.MomoServiceLayout;
 import me.barbieloth.silentwars.momo.hardware.MomoWear;
@@ -23,6 +25,9 @@ import me.barbieloth.silentwars.momo.hardware.MomoWear;
 public class MomoServiceMenu extends AbstractContainerMenu {
 
     public static final int WAKE_BUTTON = 10;
+    public static final int REPAIR_BODY = 11;
+    public static final int REPAIR_PART = 12;
+    private final DataSlot bodyPercent = DataSlot.standalone();
 
     private final MomoEntity momo;
     private final Player viewer;
@@ -149,6 +154,7 @@ public class MomoServiceMenu extends AbstractContainerMenu {
         addDataSlot(panels);
         addDataSlot(energy);
         addDataSlot(installed);
+        addDataSlot(bodyPercent);
     }
 
     public static void open(
@@ -198,6 +204,11 @@ public class MomoServiceMenu extends AbstractContainerMenu {
                 && (momo.getServicePanels() & (1 << index)) != 0;
     }
 
+    public int getBodyPercent() {
+
+        return bodyPercent.get();
+    }
+
     public int getEnergyPercent() {
 
         return energy.get();
@@ -228,6 +239,7 @@ public class MomoServiceMenu extends AbstractContainerMenu {
         installed.set(
                 momo.maintenance().getInstalledMask()
         );
+        bodyPercent.set((int) Math.floor(100.0 * momo.getHealth() / momo.getMaxHealth()));
     }
 
     @Override
@@ -280,6 +292,11 @@ public class MomoServiceMenu extends AbstractContainerMenu {
             );
         }
 
+        if (id == REPAIR_BODY || (id >= REPAIR_PART && id < REPAIR_PART + MomoHardware.PART_COUNT)) {
+
+            return repair(serverPlayer, id);
+        }
+
         if (id != WAKE_BUTTON) {
 
             return false;
@@ -314,6 +331,75 @@ public class MomoServiceMenu extends AbstractContainerMenu {
         serverPlayer.closeContainer();
 
         return true;
+    }
+
+    private boolean repair(ServerPlayer player, int id) {
+
+        if (!hasServiceTool()) {
+
+            return finishAction(2);
+        }
+
+        var service = momo.maintenance();
+        if (!service.atServiceBed()) {
+
+            return finishAction(8);
+        }
+
+        boolean body = id == REPAIR_BODY;
+        int index = id - REPAIR_PART;
+        if (body && momo.getServicePanels() != 0) {
+
+            return finishAction(3);
+        }
+
+        if (!body && (!canEdit(index) || !MomoPart.values()[index].accepts(getSlot(index).getItem()))) {
+
+            return finishAction(4);
+        }
+
+        if (body ? momo.getHealth() >= momo.getMaxHealth() : getPartWear(index) == 0) {
+
+            return finishAction(11);
+        }
+
+        ItemStack material = findMaterial(player, body ? Items.IRON_INGOT : Items.COPPER_INGOT);
+        if (!player.isCreative() && material.isEmpty()) {
+
+            return finishAction(body ? 9 : 10);
+        }
+
+        boolean changed = body
+                ? service.repairBody()
+                : service.repairComponent(MomoPart.values()[index]);
+
+        if (!changed) {
+
+            return finishAction(11);
+        }
+
+        if (!player.isCreative()) {
+
+            material.shrink(1);
+            player.getInventory().setChanged();
+        }
+
+        return finishAction(0);
+    }
+
+    private static ItemStack findMaterial(Player player, Item material) {
+
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+
+            ItemStack stack = inventory.getItem(i);
+            if (stack.is(material)) {
+
+                return stack;
+            }
+        }
+
+        return ItemStack.EMPTY;
     }
 
     @Override
@@ -380,6 +466,10 @@ public class MomoServiceMenu extends AbstractContainerMenu {
             case 5 -> "label.silentwars.momo_diag_low";
             case 6 -> "label.silentwars.momo_service_exit_blocked";
             case 7 -> "label.silentwars.momo_service_broken_parts";
+            case 8 -> "label.silentwars.momo_repair_bed";
+            case 9 -> "label.silentwars.momo_repair_iron";
+            case 10 -> "label.silentwars.momo_repair_copper";
+            case 11 -> "label.silentwars.momo_repair_none";
 
             default -> "";
         };

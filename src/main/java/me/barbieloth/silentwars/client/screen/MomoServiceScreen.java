@@ -3,6 +3,7 @@ package me.barbieloth.silentwars.client.screen;
 import me.barbieloth.silentwars.SilentWars;
 import me.barbieloth.silentwars.menu.MomoServiceMenu;
 import me.barbieloth.silentwars.momo.hardware.MomoPart;
+import me.barbieloth.silentwars.momo.hardware.MomoMaintenance;
 import me.barbieloth.silentwars.momo.hardware.MomoServiceLayout;
 
 import net.minecraft.client.Minecraft;
@@ -17,6 +18,8 @@ import me.barbieloth.silentwars.network.MomoServiceActionPayload;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import com.mojang.blaze3d.platform.InputConstants;
 import me.barbieloth.silentwars.momo.hardware.MomoWear;
+
+import java.util.List;
 
 public class MomoServiceScreen
         extends AbstractContainerScreen<MomoServiceMenu> {
@@ -45,6 +48,7 @@ public class MomoServiceScreen
     private int previousMask;
 
     private boolean consumedPress;
+    private boolean repairHovered;
 
     public MomoServiceScreen(
             MomoServiceMenu menu,
@@ -119,6 +123,14 @@ public class MomoServiceScreen
         updateSelection();
     }
 
+    private boolean needsRepair() {
+
+        return selectedPanel < 0
+                ? menu.getPanelMask() == 0 && menu.getBodyPercent() < 100
+                : menu.isPanelOpen(selectedPanel) && menu.isPartInstalled(selectedPanel)
+                && menu.getPartWear(selectedPanel) > 0;
+    }
+
     @Override
     public boolean mouseClicked(
             MouseButtonEvent event,
@@ -131,6 +143,18 @@ public class MomoServiceScreen
         double mouseY = event.y() - topPos;
 
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+
+            if (MomoServiceLayout.REPAIR.contains(mouseX, mouseY)) {
+
+                if (needsRepair()) {
+
+                    sendButton(selectedPanel < 0 ? MomoServiceMenu.REPAIR_BODY
+                            : MomoServiceMenu.REPAIR_PART + selectedPanel);
+                }
+
+                consumedPress = true;
+                return true;
+            }
 
             if (MomoServiceLayout.WAKE.contains(
                     mouseX,
@@ -310,6 +334,19 @@ public class MomoServiceScreen
             );
         }
 
+        repairHovered = MomoServiceLayout.REPAIR.contains(localX, localY);
+        if (repairHovered) {
+
+            boolean body = selectedPanel < 0;
+            var details = Component.translatable(body
+                            ? "tooltip.silentwars.momo_repair_body"
+                            : "tooltip.silentwars.momo_repair_part",
+                    body ? MomoMaintenance.REPAIR_HEALTH : MomoMaintenance.REPAIR_WEAR * 100 / MomoWear.MAX);
+            graphics.setComponentTooltipForNextFrame(font, List.of(
+                    details, Component.translatable("tooltip.silentwars.momo_repair_tool")
+            ), mouseX, mouseY);
+        }
+
         int wakeV = !menu.canWake()
                 ? 173
                 : MomoServiceLayout.WAKE.contains(
@@ -413,6 +450,7 @@ public class MomoServiceScreen
 
             drawTerminal(graphics);
         }
+        drawRepair(graphics);
         String status = menu.getActionStatusKey();
 
         if (!status.isEmpty()) {
@@ -421,7 +459,7 @@ public class MomoServiceScreen
                     graphics,
                     status,
                     172,
-                    112,
+                    113,
                     RED
             );
         }
@@ -440,6 +478,25 @@ public class MomoServiceScreen
                         : SECONDARY,
                 false
         );
+    }
+
+    private void drawRepair(GuiGraphicsExtractor graphics) {
+
+        var box = MomoServiceLayout.REPAIR;
+        boolean enabled = needsRepair();
+        int border = !enabled ? 0xFF344650 : repairHovered ? GREEN : 0xFF408B80;
+        int x = box.x();
+        int y = box.y();
+        int right = x + box.width();
+        int bottom = y + box.height();
+        graphics.fill(x, y, right, bottom, border);
+        graphics.fill(x + 1, y + 1, right - 1, bottom - 1,
+                enabled && repairHovered ? 0xFF214D49 : 0xFF142630);
+        var label = Component.translatable(selectedPanel < 0
+                ? "button.silentwars.momo_repair_body"
+                : "button.silentwars.momo_repair_part");
+        graphics.text(font, label, x + (box.width() - font.width(label)) / 2,
+                y + 3, enabled ? GREEN : SECONDARY, false);
     }
 
     private void drawDiagnostics(
@@ -464,13 +521,13 @@ public class MomoServiceScreen
             panel.append(" · " + MomoPart.generation(menu.getSlot(index).getItem()).label);
         }
 
-        graphics.text(font, panel, 172, 44, GREEN, false);
+        graphics.text(font, panel, 172, 43, GREEN, false);
 
         drawText(
                 graphics,
                 "label.silentwars.momo_diag_component." + index,
                 172,
-                58,
+                54,
                 TEXT_COLOR
         );
 
@@ -491,7 +548,7 @@ public class MomoServiceScreen
                         Component.translatable(condition)
                 ),
                 172,
-                72,
+                65,
                 color,
                 false
         );
@@ -501,6 +558,8 @@ public class MomoServiceScreen
             return;
         }
 
+        drawText(graphics, "label.silentwars.momo_diag_model", 172, 76, SECONDARY);
+
         graphics.text(
                 font,
                 Component.translatable(
@@ -508,7 +567,7 @@ public class MomoServiceScreen
                         MomoWear.format(wear)
                 ),
                 172,
-                86,
+                87,
                 color,
                 false
         );
@@ -535,24 +594,21 @@ public class MomoServiceScreen
                 color
         );
 
-        drawText(
-                graphics,
-                "label.silentwars.momo_diag_model",
-                172,
-                100,
-                SECONDARY
-        );
     }
 
     private void drawTerminal(
             GuiGraphicsExtractor graphics
     ) {
 
+        graphics.text(font, Component.translatable(
+                "label.silentwars.momo_body", menu.getBodyPercent()
+        ), 173, 43, menu.getBodyPercent() < 100 ? 0xFFE8BA48 : GREEN, false);
+
         drawText(
                 graphics,
                 "label.silentwars.momo_diag_tool",
                 173,
-                52,
+                54,
                 TEXT_COLOR
         );
 
@@ -571,7 +627,7 @@ public class MomoServiceScreen
                         menu.getInstalledCount()
                 ),
                 173,
-                84,
+                76,
                 SECONDARY,
                 false
         );
@@ -582,7 +638,7 @@ public class MomoServiceScreen
                     graphics,
                     "label.silentwars.momo_diag_ready",
                     173,
-                    101,
+                    87,
                     GREEN
             );
 
@@ -592,7 +648,7 @@ public class MomoServiceScreen
                     graphics,
                     "label.silentwars.momo_diag_low",
                     173,
-                    101,
+                    87,
                     RED
             );
         }
