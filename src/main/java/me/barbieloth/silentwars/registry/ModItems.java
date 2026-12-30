@@ -224,6 +224,11 @@ public class ModItems {
                     Item::new,
                     properties -> properties.stacksTo(1)
             );
+    public static final DeferredItem<BlockItem> MOMO_CHARGER =
+            ITEMS.registerSimpleBlockItem(ModBlocks.MOMO_CHARGER);
+    public static final DeferredItem<BlockItem> MOMO_COMPUTE_NODE =
+            ITEMS.registerSimpleBlockItem(ModBlocks.MOMO_COMPUTE_NODE);
+
     public static final DeferredItem<BlockItem>
             MOMO_SERVICE_BED =
             ITEMS.registerSimpleBlockItem(

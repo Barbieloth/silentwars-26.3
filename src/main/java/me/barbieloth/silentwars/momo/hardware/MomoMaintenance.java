@@ -337,7 +337,14 @@ public final class MomoMaintenance {
             return;
         }
 
-        if (updateEnergy && hasPower()) {
+        if (updateEnergy && momo.mind().docked()
+                && (getInstalledMask() & 33) == 33 && (getBrokenMask() & 33) == 0) {
+            boolean depleted = energy == 0;
+            energy = Math.min(getCapacity(), energy + getChargeRate() * 4);
+            if (depleted && hasPower() && !momo.isShuttingDown()) {
+                momo.playAnimation(MomoDirector.Clip.BOOT_UP.ordinal());
+            }
+        } else if (updateEnergy && hasPower()) {
 
             energy = Math.max(
                     0,

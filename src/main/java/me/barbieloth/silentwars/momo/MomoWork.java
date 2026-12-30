@@ -4,6 +4,8 @@ import me.barbieloth.silentwars.entity.MomoEntity;
 import me.barbieloth.silentwars.menu.MomoRemoteMenu;
 import me.barbieloth.silentwars.registry.ModComponents;
 import me.barbieloth.silentwars.registry.ModItems;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -40,6 +42,8 @@ public final class MomoWork {
     private int task;
     private GlobalPos target;
     private int elapsed;
+    private GlobalPos collectedFrom;
+    private final List<BlockPos> route = new ArrayList<>();
 
     public MomoWork(MomoEntity momo) {
         this.momo = momo;
@@ -76,12 +80,17 @@ public final class MomoWork {
     public void save(ValueOutput output) {
         output.store("momo_cargo", ItemContainerContents.CODEC, snapshot());
         output.putInt("momo_task", task);
+        output.storeNullable("momo_collected", GlobalPos.CODEC, collectedFrom);
+        output.store("momo_route", BlockPos.CODEC.listOf(0, MomoMemory.LIMIT), route);
         output.storeNullable("momo_target", GlobalPos.CODEC, target);
     }
 
     public void load(ValueInput input) {
         restore(input.read("momo_cargo", ItemContainerContents.CODEC).orElse(ItemContainerContents.EMPTY));
         task = input.getIntOr("momo_task", IDLE);
+        collectedFrom = task == RETURN ? input.read("momo_collected", GlobalPos.CODEC).orElse(null) : null;
+        route.clear();
+        route.addAll(input.read("momo_route", BlockPos.CODEC.listOf(0, MomoMemory.LIMIT)).orElse(List.of()));
         target = input.read("momo_target", GlobalPos.CODEC).orElse(null);
         elapsed = 0;
         if (task == RETURN) {
@@ -140,6 +149,7 @@ public final class MomoWork {
             if (!active()) {
                 return false;
             }
+            remember(owner, "cancelled");
             cancel();
             return true;
         }
@@ -154,6 +164,10 @@ public final class MomoWork {
                 || equipment(level, mark.pos(), owner) == null)) {
             return false;
         }
+        if (!momo.mind().accepts(owner, mark)) {
+            return false;
+        }
+        route.clear();
         task = action;
         target = mark;
         elapsed = 0;
@@ -165,11 +179,20 @@ public final class MomoWork {
             momo.getNavigation().stop();
         }
         task = IDLE;
+        route.clear();
+        collectedFrom = null;
         target = null;
         elapsed = 0;
     }
 
+    private void remember(ServerPlayer owner, String result) {
+        GlobalPos destination = collectedFrom != null ? collectedFrom : target;
+        momo.mind().record(collectedFrom != null ? FETCH : task, result,
+                destination != null ? destination : new GlobalPos(owner.level().dimension(), owner.blockPosition()), route);
+    }
+
     private void finish(ServerPlayer owner, String result) {
+        remember(owner, result);
         cancel();
         owner.sendSystemMessage(Component.translatable("message.silentwars.work_" + result));
     }
@@ -199,12 +222,20 @@ public final class MomoWork {
             return;
         }
 
+        if (target != null && (route.isEmpty() || route.getLast().distSqr(momo.blockPosition()) >= 9)
+                && route.size() < MomoMemory.LIMIT) {
+            route.add(momo.blockPosition());
+        }
         Vec3 point = task == RETURN ? owner.getEyePosition() : Vec3.atCenterOf(pos);
         if (momo.getEyePosition().distanceToSqr(point) > 5.0625 || !visible(level, point, pos)) {
-            if (elapsed % 20 == 1) {
-                var path = momo.getNavigation().createPath(pos, 1);
+            if (elapsed % 20 == 1 || (elapsed % 5 == 1 && momo.getNavigation().isDone())) {
+                var path = target == null ? momo.getNavigation().createPath(pos, 1) : momo.mind().route(target);
+                if (path != null && !momo.mind().safe(path)) {
+                    finish(owner, "risk");
+                    return;
+                }
                 if (path != null) {
-                    momo.getNavigation().moveTo(path, 1.0);
+                    momo.getNavigation().moveTo(path, momo.mind().speed());
                 }
             }
             return;
@@ -224,6 +255,7 @@ public final class MomoWork {
                 finish(owner, "empty");
                 return;
             }
+            collectedFrom = target;
             task = RETURN;
             target = null;
             elapsed = 0;

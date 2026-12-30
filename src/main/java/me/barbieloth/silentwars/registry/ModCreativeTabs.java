@@ -61,6 +61,8 @@ public class ModCreativeTabs {
                         output.accept(ModItems.ATM.get());
 
                         output.accept(ModItems.MOMO_SERVICE_BED.get());
+                        output.accept(ModItems.MOMO_CHARGER.get());
+                        output.accept(ModItems.MOMO_COMPUTE_NODE.get());
 
                         for (MomoGeneration tier : MomoGeneration.values()) {
 

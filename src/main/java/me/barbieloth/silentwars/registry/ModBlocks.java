@@ -2,6 +2,7 @@ package me.barbieloth.silentwars.registry;
 
 import me.barbieloth.silentwars.SilentWars;
 import me.barbieloth.silentwars.blocks.*;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
@@ -87,6 +88,15 @@ public class ModBlocks {
                             .noOcclusion()
                             .pushReaction(PushReaction.IMMOVEABLE)
             );
+    public static final DeferredBlock<MomoChargerBlock> MOMO_CHARGER = BLOCKS.registerBlock(
+            "momo_charger", MomoChargerBlock::new,
+            () -> BlockBehaviour.Properties.of().strength(4.0F, 6.0F).sound(SoundType.METAL)
+                    .lightLevel(state -> 6).pushReaction(PushReaction.IMMOVEABLE));
+
+    public static final DeferredBlock<Block> MOMO_COMPUTE_NODE = BLOCKS.registerBlock(
+            "momo_compute_node", Block::new,
+            () -> BlockBehaviour.Properties.of().strength(4.0F, 6.0F).sound(SoundType.METAL));
+
     public static final DeferredBlock<MomoServiceBedBlock>
             MOMO_SERVICE_BED = BLOCKS.registerBlock(
             "momo_service_bed",

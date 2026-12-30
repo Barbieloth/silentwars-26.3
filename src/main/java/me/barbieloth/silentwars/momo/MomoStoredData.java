@@ -21,8 +21,15 @@ public record MomoStoredData(
         int modeId,
         MomoHomeSettings homeSettings,
         MomoHardware hardware,
-        ItemContainerContents cargo
+        ItemContainerContents cargo,
+        MomoMemory memory
 ) {
+
+    public MomoStoredData(MomoIdentity identity, String name, int outfit, float health,
+                          int modeId, MomoHomeSettings homeSettings, MomoHardware hardware,
+                          ItemContainerContents cargo) {
+        this(identity, name, outfit, health, modeId, homeSettings, hardware, cargo, MomoMemory.EMPTY);
+    }
 
     public MomoStoredData(MomoIdentity identity, String name, int outfit, float health,
                           int modeId, MomoHomeSettings homeSettings, MomoHardware hardware) {
@@ -125,7 +132,9 @@ public record MomoStoredData(
                                     )
                                     .forGetter(MomoStoredData::hardware),
                             ItemContainerContents.CODEC.optionalFieldOf("cargo", ItemContainerContents.EMPTY)
-                                    .forGetter(MomoStoredData::cargo)
+                                    .forGetter(MomoStoredData::cargo),
+                            MomoMemory.CODEC.optionalFieldOf("memory", MomoMemory.EMPTY)
+                                    .forGetter(MomoStoredData::memory)
 
                     ).apply(instance, MomoStoredData::new)
             );
@@ -174,6 +183,7 @@ public record MomoStoredData(
                             data.hardware()
                     );
                     ItemContainerContents.STREAM_CODEC.encode(buffer, data.cargo());
+                    MomoMemory.STREAM_CODEC.encode(buffer, data.memory());
                 }
 
                 @Override
@@ -187,7 +197,8 @@ public record MomoStoredData(
                             ByteBufCodecs.VAR_INT.decode(buffer),
                             MomoHomeSettings.STREAM_CODEC.decode(buffer),
                             MomoHardware.STREAM_CODEC.decode(buffer),
-                            ItemContainerContents.STREAM_CODEC.decode(buffer)
+                            ItemContainerContents.STREAM_CODEC.decode(buffer),
+                            MomoMemory.STREAM_CODEC.decode(buffer)
                     );
                 }
             };

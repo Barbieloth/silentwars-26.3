@@ -106,6 +106,14 @@ public final class MomoBehavior {
 
         paused = false;
 
+        if (momo.mind().seekCharge()) {
+            running = false;
+            following = false;
+            momo.setLookingAtOwner(false);
+            doors.tick(true);
+            return;
+        }
+
         if (momo.work().active()) {
             running = false;
             following = false;
@@ -405,7 +413,7 @@ public final class MomoBehavior {
 
             base = MomoDirector.Clip.WALK;
 
-        } else if (momo.work().active()) {
+        } else if (momo.mind().returning() || momo.work().active()) {
             base = movementGrace > 0 ? MomoDirector.Clip.WALK : MomoDirector.Clip.IDLE;
         } else if (mode == MomoMode.SIT
                 && momo.onGround()) {

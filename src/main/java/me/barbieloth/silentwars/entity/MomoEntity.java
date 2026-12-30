@@ -34,6 +34,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import me.barbieloth.silentwars.momo.MomoStoredData;
+import me.barbieloth.silentwars.momo.MomoMind;
+import me.barbieloth.silentwars.momo.MomoMemory;
 import me.barbieloth.silentwars.momo.MomoPowerService;
 import me.barbieloth.silentwars.momo.behavior.MomoHomeSettings;
 import net.minecraft.core.GlobalPos;
@@ -52,6 +54,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
     private static final int TRANSFER_DURATION = 20 * 120;
 
     private int transferTicks;
+    private final MomoMind mind = new MomoMind(this);
     private final MomoWork work = new MomoWork(this);
 
     private int shutdownTicks;
@@ -486,6 +489,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         );
         maintenance.save(output);
         work.save(output);
+        output.store("momo_memory", MomoMemory.CODEC, mind.snapshot());
     }
 
     @Override
@@ -526,6 +530,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         );
         maintenance.load(input);
         work.load(input);
+        mind.restore(input.read("momo_memory", MomoMemory.CODEC).orElse(MomoMemory.EMPTY));
     }
     public MomoIdentity getIdentity() {
         return identity;
@@ -581,7 +586,8 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 getMode().id(),
                 getHomeSettings(),
                 maintenance.snapshot(),
-                work.snapshot()
+                work.snapshot(),
+                mind.snapshot()
         );
     }
 
@@ -625,6 +631,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         );
         maintenance.restore(data.hardware());
         work.restore(data.cargo());
+        mind.restore(data.memory());
     }
     public boolean isTransferPending() {
         return transferTicks > 0;
@@ -720,6 +727,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         }
 
         work.cancel();
+        mind.restore(MomoMemory.EMPTY);
         identity = replacement;
 
         transferTicks = 0;
@@ -1033,6 +1041,9 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
             remainingTicks = 0;
         }
 
+        if (previousHealth > getHealth() && !isServicing()) {
+            mind.rememberDanger();
+        }
         maintenance.applyDamageWear(source, previousHealth - getHealth());
 
         if (!maintenance.hasPower() || isServicing()) {
@@ -1053,6 +1064,10 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
         return result;
     }
+    public MomoMind mind() {
+        return mind;
+    }
+
     public MomoWork work() {
         return work;
     }

@@ -23,6 +23,7 @@ public class MomoMenu extends AbstractContainerMenu {
 
     public static final int SHUTDOWN_BUTTON = 200;
     public static final int TRANSFER_BUTTON = 201;
+    public static final int MEMORY_BUTTON = 203;
     public static final int CARGO_BUTTON = 202;
 
     private static final int KEY_PRESENT = 1;
@@ -210,6 +211,9 @@ public class MomoMenu extends AbstractContainerMenu {
                 || !stillValid(player)) {
 
             return false;
+        }
+        if (buttonId == MEMORY_BUTTON && !momo.isTransferPending()) {
+            return momo.mind().report(serverPlayer);
         }
         if (buttonId == CARGO_BUTTON && !momo.isTransferPending()) {
             MomoCargoMenu.open(serverPlayer, momo);

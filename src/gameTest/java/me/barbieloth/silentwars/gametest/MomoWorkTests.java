@@ -39,7 +39,7 @@ import static me.barbieloth.silentwars.momo.MomoWork.*;
 
 final class MomoWorkTests {
 
-    private record Setup(MomoEntity momo, ServerPlayer owner, BlockPos pos, BaseContainerBlockEntity block) {
+    record Setup(MomoEntity momo, ServerPlayer owner, BlockPos pos, BaseContainerBlockEntity block) {
         MomoWork work() {
             return momo.work();
         }
@@ -51,7 +51,7 @@ final class MomoWorkTests {
         }
     }
 
-    private static Setup setup(GameTestHelper helper, Block block, int distance) {
+    static Setup setup(GameTestHelper helper, Block block, int distance) {
         var level = helper.getLevel();
         var momo = spawn(helper);
         var owner = helper.makeMockServerPlayerInLevel();

@@ -1,4 +1,12 @@
 {
+  "block.silentwars.momo_charger": "Зарядная станция Момо",
+  "block.silentwars.momo_compute_node": "Вычислительный узел Момо",
+  "button.silentwars.momo_memory": "Память",
+  "message.silentwars.charger_bound": "Станция Момо привязана · %s",
+  "message.silentwars.charger_failed": "Нужен ключ своей Момо в радиусе 32 блоков",
+  "message.silentwars.mind": "Момо · ПО %s · опыт %s/100 · скорость %s%% · опасных мест %s · узел %s · зарядка %s",
+  "message.silentwars.work_cancelled": "Поручение отменено.",
+  "message.silentwars.work_risk": "Небезопасно. Проверьте маршрут, здоровье и заряд Момо.",
   "item.silentwars.transceiver": "Рация",
   "message.silentwars.frequency": "Канал %s (%s МГц)",
   "chat.silentwars.transceiver": "[%s МГц %s] %s: %s",

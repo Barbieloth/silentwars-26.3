@@ -1,4 +1,12 @@
 {
+  "block.silentwars.momo_charger": "Momo charging station",
+  "block.silentwars.momo_compute_node": "Momo compute node",
+  "button.silentwars.momo_memory": "Memory",
+  "message.silentwars.charger_bound": "Momo station linked · %s",
+  "message.silentwars.charger_failed": "Use the key of your Momo within 32 blocks",
+  "message.silentwars.mind": "Momo · software %s · XP %s/100 · speed %s%% · hazards %s · node %s · charger %s",
+  "message.silentwars.work_cancelled": "Order cancelled.",
+  "message.silentwars.work_risk": "Unsafe order. Check the route, health and charge.",
   "item.silentwars.transceiver": "Walkie-talkie",
   "message.silentwars.frequency": "Канал %s (%s МГц)",
   "chat.silentwars.transceiver": "[%s МГц %s] %s: %s",

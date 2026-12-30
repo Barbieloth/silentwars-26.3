@@ -12,6 +12,8 @@ import me.barbieloth.silentwars.registry.ModEntities;
 import me.barbieloth.silentwars.registry.ModItems;
 import momo.motion.MomoDirector;
 import net.minecraft.core.Holder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.util.ProblemReporter;
@@ -38,6 +40,8 @@ import java.util.function.Consumer;
 @EventBusSubscriber(modid = "silentwars")
 public final class MomoDamageTests {
 
+    private static final BlockPos SPAWN = new BlockPos(1, 1, 1);
+
     @SubscribeEvent
     public static void register(RegisterGameTestsEvent event) {
 
@@ -46,6 +50,15 @@ public final class MomoDamageTests {
         );
         var data = new TestData<>(environment, Identifier.withDefaultNamespace("empty"), 80, 0, true);
 
+        register(event, data, "mind_learning", MomoMindTests::learning);
+        register(event, data, "mind_risk", MomoMindTests::risk);
+        register(event, data, "mind_transfer", MomoMindTests::transfer);
+        register(event, data, "mind_world", MomoMindTests::world);
+        register(event, data, "mind_memory", MomoMindTests::memory);
+        register(event, data, "mind_node", MomoMindTests::node);
+        register(event, data, "mind_reserve", MomoMindTests::reserve);
+        register(event, data, "mind_depleted", MomoMindTests::depleted);
+        registerAsync(event, new TestData<>(environment, data.structure(), 180, 0, true), "mind_autodock", MomoMindTests::autodock);
         register(event, data, "remote_telemetry", MomoRemoteTests::telemetry);
         register(event, data, "remote_access", MomoRemoteTests::access);
         register(event, data, "remote_signal", MomoRemoteTests::signal);
@@ -99,13 +112,19 @@ public final class MomoDamageTests {
         ) {
             @Override
             public void run(GameTestHelper helper) {
+                // The empty template can straddle a chunk boundary at Momo's spawn.
+                var chunk = ChunkPos.containing(helper.absolutePos(SPAWN));
+                if (!helper.getLevel().areEntitiesActuallyLoadedAndTicking(chunk)) {
+                    helper.runAfterDelay(1, () -> run(helper));
+                    return;
+                }
                 test.accept(helper);
             }
         });
     }
 
     static MomoEntity spawn(GameTestHelper helper) {
-        return helper.spawn(ModEntities.MOMO.get(), 1, 1, 1);
+        return helper.spawn(ModEntities.MOMO.get(), SPAWN);
     }
 
     static void check(boolean ok, String message) {
