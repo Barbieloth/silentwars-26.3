@@ -58,17 +58,51 @@ public record MomoServiceActionPayload(
 
         context.enqueueWork(() -> {
 
-            if (!(context.player() instanceof ServerPlayer player)
-                    || !(player.containerMenu instanceof MomoServiceMenu menu)
-                    || menu.containerId != payload.containerId()
-                    || !menu.stillValid(player)) {
+            SilentWars.LOGGER.info(
+                    "[Momo Service Server] Received action: {}",
+                    payload.action()
+            );
+
+            if (!(context.player() instanceof ServerPlayer player)) {
+
+                SilentWars.LOGGER.warn(
+                        "[Momo Service Server] Invalid player"
+                );
 
                 return;
             }
 
-            menu.clickMenuButton(
+            if (!(player.containerMenu instanceof MomoServiceMenu menu)) {
+
+                SilentWars.LOGGER.warn(
+                        "[Momo Service Server] Invalid menu"
+                );
+
+                return;
+            }
+
+            if (menu.containerId != payload.containerId()
+                    || !menu.stillValid(player)) {
+
+                SilentWars.LOGGER.warn(
+                        "[Momo Service Server] Invalid session"
+                );
+
+                return;
+            }
+
+            boolean success = menu.clickMenuButton(
                     player,
                     payload.action()
+            );
+
+            SilentWars.LOGGER.info(
+                    "[Momo Service Server] Success: {}, Panels: {}, Parts: {}, Energy: {}%, Status: {}",
+                    success,
+                    menu.getPanelMask(),
+                    menu.getInstalledCount(),
+                    menu.getEnergyPercent(),
+                    menu.getActionStatusKey()
             );
         });
     }

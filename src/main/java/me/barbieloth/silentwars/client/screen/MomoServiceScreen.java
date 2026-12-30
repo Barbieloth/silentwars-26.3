@@ -15,6 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import me.barbieloth.silentwars.network.MomoServiceActionPayload;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import com.mojang.blaze3d.platform.InputConstants;
 
 public class MomoServiceScreen
         extends AbstractContainerScreen<MomoServiceMenu> {
@@ -71,6 +72,12 @@ public class MomoServiceScreen
 
     private void sendButton(int id) {
 
+        SilentWars.LOGGER.info(
+                "[Momo Service Client] Action: {}, Container: {}",
+                id,
+                menu.containerId
+        );
+
         ClientPacketDistributor.sendToServer(
                 new MomoServiceActionPayload(
                         menu.containerId,
@@ -122,7 +129,7 @@ public class MomoServiceScreen
         double mouseX = event.x() - leftPos;
         double mouseY = event.y() - topPos;
 
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 
             if (MomoServiceLayout.WAKE.contains(
                     mouseX,
