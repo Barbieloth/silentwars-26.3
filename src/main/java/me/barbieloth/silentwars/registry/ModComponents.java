@@ -277,6 +277,12 @@ public class ModComponents {
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
     );
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>>
+            MOMO_TARGET = COMPONENTS.registerComponentType(
+            "momo_target",
+            builder -> builder.persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC)
+    );
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<MomoGeneration>>
             MOMO_GENERATION = COMPONENTS.registerComponentType(
             "momo_generation",

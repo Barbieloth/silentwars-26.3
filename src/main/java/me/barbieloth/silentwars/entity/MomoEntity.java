@@ -8,6 +8,9 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 
 import me.barbieloth.silentwars.menu.MomoMenu;
+import me.barbieloth.silentwars.menu.MomoCargoMenu;
+import me.barbieloth.silentwars.momo.MomoWork;
+import net.minecraft.world.Containers;
 
 import momo.motion.MomoDirector;
 import me.barbieloth.silentwars.momo.MomoIdentity;
@@ -48,6 +51,8 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
     private static final int TRANSFER_DURATION = 20 * 120;
 
     private int transferTicks;
+    private final MomoWork work = new MomoWork(this);
+
     private int shutdownTicks;
     private static final String CONTROLLER = "momo_controller";
     private MomoIdentity identity;
@@ -479,6 +484,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 getHomeSettings()
         );
         maintenance.save(output);
+        work.save(output);
     }
 
     @Override
@@ -518,6 +524,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 ).orElse(MomoHomeSettings.DEFAULT)
         );
         maintenance.load(input);
+        work.load(input);
     }
     public MomoIdentity getIdentity() {
         return identity;
@@ -572,7 +579,8 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 getHealth(),
                 getMode().id(),
                 getHomeSettings(),
-                maintenance.snapshot()
+                maintenance.snapshot(),
+                work.snapshot()
         );
     }
 
@@ -615,6 +623,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
                 )
         );
         maintenance.restore(data.hardware());
+        work.restore(data.cargo());
     }
     public boolean isTransferPending() {
         return transferTicks > 0;
@@ -709,6 +718,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
             return false;
         }
 
+        work.cancel();
         identity = replacement;
 
         transferTicks = 0;
@@ -804,8 +814,8 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
         return owner != null
                 && owner.level() == level
-                && owner.containerMenu instanceof MomoMenu menu
-                && menu.isFor(this);
+                && ((owner.containerMenu instanceof MomoMenu menu && menu.isFor(this))
+                || (owner.containerMenu instanceof MomoCargoMenu cargo && cargo.isFor(this)));
     }
 
     private boolean isBehaviorBlocked() {
@@ -885,6 +895,7 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
             return false;
         }
+        work.cancel();
         behavior.setMode(mode);
 
         return true;
@@ -1041,6 +1052,17 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
 
         return result;
     }
+    public MomoWork work() {
+        return work;
+    }
+
+    @Override
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
+        // Cargo belongs to the player and is independent of the mob loot rule.
+        Containers.dropContents(level, this, work.cargo());
+    }
+
     public MomoMaintenance maintenance() {
 
         return maintenance;

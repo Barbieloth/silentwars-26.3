@@ -46,6 +46,16 @@ public final class MomoDamageTests {
         );
         var data = new TestData<>(environment, Identifier.withDefaultNamespace("empty"), 80, 0, true);
 
+        register(event, data, "work_overflow", MomoWorkTests::overflow);
+        register(event, data, "work_blocked", MomoWorkTests::blocked);
+        register(event, data, "work_death", MomoWorkTests::death);
+        register(event, data, "cargo", MomoWorkTests::cargo);
+        register(event, data, "shipment", MomoWorkTests::shipment);
+        register(event, data, "furnace", MomoWorkTests::furnace);
+        register(event, data, "work_save", MomoWorkTests::persistence);
+        register(event, data, "work_access", MomoWorkTests::access);
+        registerAsync(event, new TestData<>(environment, data.structure(), 180, 0, true),
+                "work_route", MomoWorkTests::route);
         register(event, data, "repair_body", MomoRepairTests::body);
         register(event, data, "repair_components", MomoRepairTests::components);
         register(event, data, "repair_access", MomoRepairTests::access);
@@ -64,6 +74,16 @@ public final class MomoDamageTests {
             TestData<Holder<TestEnvironmentDefinition<?>>> data,
             String name, Consumer<GameTestHelper> test) {
 
+        registerAsync(event, data, name, helper -> {
+            test.accept(helper);
+            helper.succeed();
+        });
+    }
+
+    private static void registerAsync(RegisterGameTestsEvent event,
+            TestData<Holder<TestEnvironmentDefinition<?>>> data,
+            String name, Consumer<GameTestHelper> test) {
+
         var id = Identifier.fromNamespaceAndPath("silentwars", "momo_" + name);
         event.registerTest(id, new FunctionGameTestInstance(
                 ResourceKey.create(Registries.TEST_FUNCTION, id), data
@@ -71,7 +91,6 @@ public final class MomoDamageTests {
             @Override
             public void run(GameTestHelper helper) {
                 test.accept(helper);
-                helper.succeed();
             }
         });
     }

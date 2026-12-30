@@ -7,7 +7,8 @@ import me.barbieloth.silentwars.momo.behavior.MomoMode;
 import me.barbieloth.silentwars.momo.behavior.MomoHomeSettings;
 import me.barbieloth.silentwars.momo.hardware.MomoHardware;
 
-import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.item.component.ItemContainerContents;
 
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -19,8 +20,14 @@ public record MomoStoredData(
         float health,
         int modeId,
         MomoHomeSettings homeSettings,
-        MomoHardware hardware
+        MomoHardware hardware,
+        ItemContainerContents cargo
 ) {
+
+    public MomoStoredData(MomoIdentity identity, String name, int outfit, float health,
+                          int modeId, MomoHomeSettings homeSettings, MomoHardware hardware) {
+        this(identity, name, outfit, health, modeId, homeSettings, hardware, ItemContainerContents.EMPTY);
+    }
 
     public MomoStoredData(
             MomoIdentity identity,
@@ -38,7 +45,8 @@ public record MomoStoredData(
                 health,
                 modeId,
                 homeSettings,
-                MomoHardware.DEFAULT
+                MomoHardware.DEFAULT,
+                ItemContainerContents.EMPTY
         );
     }
 
@@ -115,17 +123,19 @@ public record MomoStoredData(
                                             "hardware",
                                             MomoHardware.DEFAULT
                                     )
-                                    .forGetter(MomoStoredData::hardware)
+                                    .forGetter(MomoStoredData::hardware),
+                            ItemContainerContents.CODEC.optionalFieldOf("cargo", ItemContainerContents.EMPTY)
+                                    .forGetter(MomoStoredData::cargo)
 
                     ).apply(instance, MomoStoredData::new)
             );
 
-    public static final StreamCodec<ByteBuf, MomoStoredData> STREAM_CODEC =
+    public static final StreamCodec<RegistryFriendlyByteBuf, MomoStoredData> STREAM_CODEC =
             new StreamCodec<>() {
 
                 @Override
                 public void encode(
-                        ByteBuf buffer,
+                        RegistryFriendlyByteBuf buffer,
                         MomoStoredData data
                 ) {
 
@@ -163,10 +173,11 @@ public record MomoStoredData(
                             buffer,
                             data.hardware()
                     );
+                    ItemContainerContents.STREAM_CODEC.encode(buffer, data.cargo());
                 }
 
                 @Override
-                public MomoStoredData decode(ByteBuf buffer) {
+                public MomoStoredData decode(RegistryFriendlyByteBuf buffer) {
 
                     return new MomoStoredData(
                             MomoIdentity.STREAM_CODEC.decode(buffer),
@@ -175,7 +186,8 @@ public record MomoStoredData(
                             ByteBufCodecs.FLOAT.decode(buffer),
                             ByteBufCodecs.VAR_INT.decode(buffer),
                             MomoHomeSettings.STREAM_CODEC.decode(buffer),
-                            MomoHardware.STREAM_CODEC.decode(buffer)
+                            MomoHardware.STREAM_CODEC.decode(buffer),
+                            ItemContainerContents.STREAM_CODEC.decode(buffer)
                     );
                 }
             };

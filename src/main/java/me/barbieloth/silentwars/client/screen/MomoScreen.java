@@ -75,6 +75,7 @@ public class MomoScreen
 
     private Button shutdownButton;
     private Button transferButton;
+    private Button cargoButton;
 
     private Page currentPage = Page.CONTROL;
 
@@ -214,6 +215,9 @@ public class MomoScreen
             );
         }
 
+        cargoButton = addButton(Component.translatable("menu.silentwars.momo_cargo"),
+                186, 55, 113, 18, button -> sendButton(MomoMenu.CARGO_BUTTON));
+
         shutdownButton = addButton(
                 Component.translatable(
                         "button.silentwars.momo_shutdown"
@@ -322,6 +326,7 @@ public class MomoScreen
                 currentPage == Page.OUTFIT;
 
         controlTab.active = !control;
+        cargoButton.visible = control;
         animationsTab.active = !animation;
         outfitTab.active = !outfit;
 
@@ -424,6 +429,7 @@ public class MomoScreen
     }
 
     private void updateSecurity() {
+        cargoButton.active = !menu.isTransferPending();
 
         shutdownButton.active =
                 menu.hasAccessKey();

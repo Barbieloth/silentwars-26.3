@@ -120,6 +120,7 @@ public class SilentWarsClient {
                 ModMenus.TOWER_MENU.get(),
                 TowerScreen::new
         );
+        event.register(ModMenus.MOMO_CARGO_MENU.get(), MomoCargoScreen::new);
         event.register(
                 ModMenus.MOMO_MENU.get(),
                 MomoScreen::new

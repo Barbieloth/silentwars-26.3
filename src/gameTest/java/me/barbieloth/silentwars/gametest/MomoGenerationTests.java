@@ -152,7 +152,7 @@ final class MomoGenerationTests {
         service.restore(MomoHardware.DEFAULT);
         service.load(TagValueInput.create(ProblemReporter.DISCARDING, registry, output.buildResult()));
         check(service.snapshot().equals(mixed), "world save and load");
-        var buffer = Unpooled.buffer();
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), registry);
         try {
             MomoStoredData.STREAM_CODEC.encode(buffer, momo.createStoredData());
             var decoded = MomoStoredData.STREAM_CODEC.decode(buffer);

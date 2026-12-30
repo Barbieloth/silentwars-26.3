@@ -2,6 +2,11 @@ package me.barbieloth.silentwars.items;
 
 import me.barbieloth.silentwars.momo.MomoIdentity;
 import me.barbieloth.silentwars.momo.MomoKeyData;
+import me.barbieloth.silentwars.momo.MomoWork;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.context.UseOnContext;
 import me.barbieloth.silentwars.registry.ModComponents;
 
 import net.minecraft.ChatFormatting;
@@ -73,6 +78,28 @@ public class MomoKeyItem extends Item {
     }
 
     @Override
+    public InteractionResult useOn(UseOnContext context) {
+
+        var player = context.getPlayer();
+        var key = context.getItemInHand();
+        if (player == null || !player.isShiftKeyDown() || getData(key) == null) {
+            return InteractionResult.PASS;
+        }
+        if (player instanceof ServerPlayer owner) {
+            var pos = context.getClickedPos();
+            if (!pos.closerToCenterThan(owner.position(), 8)
+                    || MomoWork.equipment(owner.level(), pos, owner) == null) {
+                owner.sendOverlayMessage(Component.translatable("message.silentwars.work_unavailable"));
+                return InteractionResult.FAIL;
+            }
+            key.set(ModComponents.MOMO_TARGET.get(), new GlobalPos(owner.level().dimension(), pos.immutable()));
+            owner.getInventory().setChanged();
+            owner.sendOverlayMessage(Component.translatable("label.silentwars.work_target", pos.toShortString()));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
     public void appendHoverText(
             ItemStack stack,
             TooltipContext context,
@@ -100,6 +127,13 @@ public class MomoKeyItem extends Item {
                 ).withStyle(ChatFormatting.GREEN)
         );
 
+        tooltip.accept(Component.translatable("tooltip.silentwars.work_mark").withStyle(ChatFormatting.GRAY));
+        var mark = stack.get(ModComponents.MOMO_TARGET.get());
+        if (mark != null) {
+            tooltip.accept(Component.translatable("label.silentwars.work_target",
+                    mark.pos().toShortString()).withStyle(ChatFormatting.AQUA));
+        }
+
         String serial = data.androidId()
                 .toString()
                 .substring(0, 8)
@@ -126,6 +160,7 @@ public class MomoKeyItem extends Item {
             return false;
         }
 
+        stack.remove(ModComponents.MOMO_TARGET.get());
         stack.set(
                 ModComponents.MOMO_KEY_DATA.get(),
                 new MomoKeyData(
