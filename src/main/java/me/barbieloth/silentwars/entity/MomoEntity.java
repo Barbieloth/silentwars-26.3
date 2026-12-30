@@ -1021,6 +1021,13 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
             remainingTicks = 0;
         }
 
+        maintenance.applyDamageWear(source, previousHealth - getHealth());
+
+        if (!maintenance.hasPower() || isServicing()) {
+
+            return result;
+        }
+
         if (getAnimationIndex()
                 == MomoDirector.Clip.HURT.ordinal()
                 && remainingTicks > 0) {
@@ -1078,6 +1085,9 @@ public class MomoEntity extends PathfinderMob implements GeoEntity {
         if (!isShuttingDown()
                 && getAnimationIndex()
                 != MomoDirector.Clip.SHUTDOWN.ordinal()) {
+
+            behavior.pause();
+            setDeltaMovement(0.0, getDeltaMovement().y, 0.0);
 
             setAnimationState(
                     MomoDirector.Clip.SHUTDOWN.ordinal()

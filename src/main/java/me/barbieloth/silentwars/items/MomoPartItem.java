@@ -29,7 +29,7 @@ public class MomoPartItem extends Item {
 
         int wear = MomoPart.getWear(stack);
 
-        ChatFormatting color = wear >= 8000
+        ChatFormatting color = wear >= MomoWear.CRITICAL
                 ? ChatFormatting.RED
                 : wear >= 5000
                 ? ChatFormatting.YELLOW
@@ -74,7 +74,7 @@ public class MomoPartItem extends Item {
 
         int wear = MomoPart.getWear(stack);
 
-        if (wear >= 8000) {
+        if (wear >= MomoWear.CRITICAL) {
 
             return 0xDF4444;
         }

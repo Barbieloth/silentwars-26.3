@@ -279,6 +279,8 @@
   "message.silentwars.momo_transfer_cancelled": "Передача собственности отменена.",
   "message.silentwars.momo_transfer_success": "Вы стали новым владельцем андроида.",
   "message.silentwars.momo_shutting_down": "Выполняется безопасное выключение...",
+  "message.silentwars.momo_part_critical": "Momo — критический износ детали «%1$s» (%2$s).",
+  "message.silentwars.momo_part_failed": "Momo — отказ детали «%1$s» (%2$s). Требуется замена.",
   "message.silentwars.momo_shutdown_blocked": "Недостаточно места для выключения.",
   "button.silentwars.momo_control": "Управление",
   "label.silentwars.momo_current_mode": "Режим: %s",

@@ -149,6 +149,11 @@ public final class ServerConfig {
             "map", "requestCooldownMillis", 1000, 100, 60000
     );
 
+    public static final ModConfigSpec.IntValue
+            MOMO_DAMAGE_WEAR_PER_HEALTH_POINT = integer(
+            "momo", "damageWearPerHealthPoint", 450, 0, Integer.MAX_VALUE
+    );
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private ServerConfig() {

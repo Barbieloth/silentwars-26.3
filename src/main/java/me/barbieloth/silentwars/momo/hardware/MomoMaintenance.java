@@ -1,6 +1,7 @@
 package me.barbieloth.silentwars.momo.hardware;
 
 import me.barbieloth.silentwars.blocks.MomoServiceBedBlock;
+import me.barbieloth.silentwars.config.ServerConfig;
 import me.barbieloth.silentwars.entity.MomoEntity;
 
 import momo.motion.MomoDirector;
@@ -10,7 +11,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
@@ -26,6 +30,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 public final class MomoMaintenance {
 
     private static final int CHARGE_RATE = 25;
+    private static final double PROJECTILE_MULTIPLIER = 1.5;
+    private static final int EXPLOSION_PARTS = 3;
 
     private final MomoEntity momo;
 
@@ -336,9 +342,7 @@ public final class MomoMaintenance {
 
         if (!hasPower()) {
 
-            momo.setNoAi(true);
-
-            momo.enterLowPowerState();
+            powerDown();
 
         } else {
 
@@ -648,6 +652,105 @@ public final class MomoMaintenance {
         );
     }
 
+    private void powerDown() {
+
+        momo.setNoAi(true);
+        momo.enterLowPowerState();
+    }
+
+    public void applyDamageWear(DamageSource source, float healthLost) {
+
+        if (!(momo.level() instanceof ServerLevel) || healthLost <= 0) {
+
+            return;
+        }
+
+        int rate = ServerConfig.value(
+                ServerConfig.MOMO_DAMAGE_WEAR_PER_HEALTH_POINT
+        );
+
+        if (rate == 0) {
+
+            return;
+        }
+
+        int targets = getInstalledMask() & ~getBrokenMask();
+        double wear = (double) healthLost * rate;
+
+        if (source.is(DamageTypeTags.IS_EXPLOSION)) {
+
+            targets = randomTargets(targets, EXPLOSION_PARTS);
+
+        } else if (source.is(DamageTypeTags.IS_FALL)) {
+
+            // The right leg contains the power module.
+            targets &= (1 << MomoPart.LEFT_LEG.ordinal())
+                    | (1 << MomoPart.RIGHT_LEG.ordinal())
+                    | (1 << MomoPart.CHEST.ordinal());
+
+        } else if (source.is(DamageTypeTags.IS_FIRE)) {
+
+            targets &= (1 << MomoPart.RIGHT_LEG.ordinal())
+                    | (1 << MomoPart.CHEST.ordinal());
+
+        } else {
+
+            targets = randomTargets(targets, 1);
+
+            if (source.is(DamageTypeTags.IS_PROJECTILE)) {
+
+                wear *= PROJECTILE_MULTIPLIER;
+            }
+        }
+
+        int amount = (int) Math.min(MomoWear.MAX, Math.round(wear));
+
+        if (targets == 0 || amount == 0) {
+
+            return;
+        }
+
+        for (MomoPart part : MomoPart.values()) {
+
+            if ((targets & (1 << part.ordinal())) != 0) {
+
+                wearPart(part, amount);
+            }
+        }
+
+        finishWearUpdate();
+
+        if (!momo.isServicing() && !hasPower()) {
+
+            powerDown();
+        }
+    }
+
+    private int randomTargets(int available, int count) {
+
+        List<Integer> candidates = new ArrayList<>(MomoHardware.PART_COUNT);
+
+        for (MomoPart part : MomoPart.values()) {
+
+            int bit = 1 << part.ordinal();
+
+            if ((available & bit) != 0) {
+
+                candidates.add(bit);
+            }
+        }
+
+        int result = 0;
+
+        while (!candidates.isEmpty() && count-- > 0) {
+
+            int index = momo.getRandom().nextInt(candidates.size());
+            result |= candidates.remove(index);
+        }
+
+        return result;
+    }
+
     private void wearPart(MomoPart part, int amount) {
 
         ItemStack stack = parts.getItem(part.ordinal());
@@ -657,13 +760,34 @@ public final class MomoMaintenance {
             return;
         }
 
-        MomoPart.setWear(
-                stack,
-                MomoWear.advance(
-                        MomoPart.getWear(stack),
-                        amount
-                )
-        );
+        int before = MomoPart.getWear(stack);
+        int after = MomoWear.advance(before, amount);
+
+        MomoPart.setWear(stack, after);
+
+        boolean critical = before < MomoWear.CRITICAL && after >= MomoWear.CRITICAL;
+        boolean failed = before < MomoWear.MAX && after == MomoWear.MAX;
+
+        if ((!critical && !failed)
+                || !momo.hasOwner()
+                || !(momo.level() instanceof ServerLevel level)) {
+
+            return;
+        }
+
+        ServerPlayer owner = level.getServer().getPlayerList()
+                .getPlayer(momo.getIdentity().ownerId());
+
+        if (owner != null) {
+
+            owner.sendSystemMessage(Component.translatable(
+                    failed
+                            ? "message.silentwars.momo_part_failed"
+                            : "message.silentwars.momo_part_critical",
+                    stack.getHoverName(),
+                    Component.translatable(part.translationKey())
+            ));
+        }
     }
 
     private void updateWear() {
@@ -709,6 +833,11 @@ public final class MomoMaintenance {
                     running ? 4 : 2
             );
         }
+
+        finishWearUpdate();
+    }
+
+    private void finishWearUpdate() {
 
         parts.setChanged();
 

@@ -452,7 +452,7 @@ public class MomoServiceScreen
 
         int wear = menu.getPartWear(index);
 
-        int color = !installed || wear >= 8000
+        int color = !installed || wear >= MomoWear.CRITICAL
                 ? RED
                 : wear >= 5000
                 ? 0xFFE8BA48
@@ -478,7 +478,7 @@ public class MomoServiceScreen
                 ? "label.silentwars.momo_diag_missing"
                 : wear >= MomoWear.MAX
                 ? "label.silentwars.momo_diag_broken"
-                : wear >= 8000
+                : wear >= MomoWear.CRITICAL
                 ? "label.silentwars.momo_diag_critical"
                 : wear >= 5000
                 ? "label.silentwars.momo_diag_worn"

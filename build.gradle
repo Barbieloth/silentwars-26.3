@@ -39,6 +39,13 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
+if (providers.gradleProperty('withGameTests').isPresent()) {
+    sourceSets.main.java.srcDir('src/gameTest/java')
+    tasks.named('jar') {
+        exclude 'me/barbieloth/silentwars/gametest/**'
+    }
+}
+
 neoForge {
     version = project.neo_version
 
@@ -60,6 +67,7 @@ neoForge {
 
         gameTestServer {
             type = "gameTestServer"
+            gameDirectory = project.file('build/gameTestServer')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 

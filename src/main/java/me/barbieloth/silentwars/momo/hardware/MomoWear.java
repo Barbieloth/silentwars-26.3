@@ -4,6 +4,7 @@ import java.util.Locale;
 
 public final class MomoWear {
 
+    public static final int CRITICAL = 8000;
     public static final int MAX = 10000;
     public static final int BASE_CAPACITY = 10000;
 
