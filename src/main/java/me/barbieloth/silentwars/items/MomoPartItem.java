@@ -19,6 +19,12 @@ public class MomoPartItem extends Item {
     }
 
     @Override
+    public Component getName(ItemStack stack) {
+
+        return super.getName(stack).copy().append(" " + MomoPart.generation(stack).label);
+    }
+
+    @Override
     public void appendHoverText(
             ItemStack stack,
             TooltipContext context,
@@ -28,6 +34,16 @@ public class MomoPartItem extends Item {
     ) {
 
         int wear = MomoPart.getWear(stack);
+        var tier = MomoPart.generation(stack);
+
+        tooltip.accept(Component.translatable(
+                "tooltip.silentwars.momo_generation_stats",
+                tier.performance, tier.powerSaving
+        ).withStyle(ChatFormatting.AQUA));
+        tooltip.accept(Component.translatable(
+                "tooltip.silentwars.momo_generation_wear",
+                tier.operatingWear, tier.damageWear
+        ).withStyle(ChatFormatting.GRAY));
 
         ChatFormatting color = wear >= MomoWear.CRITICAL
                 ? ChatFormatting.RED

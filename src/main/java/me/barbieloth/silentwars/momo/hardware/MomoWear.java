@@ -33,13 +33,6 @@ public final class MomoWear {
                 : 1.0 - 0.60 * value / MAX;
     }
 
-    public static int batteryCapacity(int wear) {
-
-        return (int) Math.round(
-                BASE_CAPACITY * efficiency(wear)
-        );
-    }
-
     public static int chargePercent(int energy, int capacity) {
 
         if (capacity <= 0) {
@@ -60,10 +53,10 @@ public final class MomoWear {
         );
     }
 
-    public static int reactionTicks(int base, int wear) {
+    public static int reactionTicks(int base, double efficiency) {
 
         return (int) Math.ceil(
-                base / Math.max(0.4, efficiency(wear))
+                base / Math.max(0.4, efficiency)
         );
     }
 

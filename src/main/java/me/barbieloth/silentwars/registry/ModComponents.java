@@ -2,6 +2,7 @@ package me.barbieloth.silentwars.registry;
 
 import com.mojang.serialization.Codec;
 import me.barbieloth.silentwars.SilentWars;
+import me.barbieloth.silentwars.momo.hardware.MomoGeneration;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -274,5 +275,13 @@ public class ModComponents {
             builder -> builder
                     .persistent(Codec.intRange(0, 10000))
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
+    );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MomoGeneration>>
+            MOMO_GENERATION = COMPONENTS.registerComponentType(
+            "momo_generation",
+            builder -> builder
+                    .persistent(MomoGeneration.CODEC)
+                    .networkSynchronized(MomoGeneration.STREAM_CODEC)
     );
 }

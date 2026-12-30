@@ -1,6 +1,8 @@
 package me.barbieloth.silentwars.registry;
 
 import me.barbieloth.silentwars.SilentWars;
+import me.barbieloth.silentwars.momo.hardware.MomoGeneration;
+import me.barbieloth.silentwars.momo.hardware.MomoPart;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -60,11 +62,17 @@ public class ModCreativeTabs {
 
                         output.accept(ModItems.MOMO_SERVICE_BED.get());
 
-                        output.accept(ModItems.MOMO_BATTERY.get());
-                        output.accept(ModItems.MOMO_PROCESSOR.get());
-                        output.accept(ModItems.MOMO_SERVO.get());
-                        output.accept(ModItems.MOMO_SENSOR.get());
-                        output.accept(ModItems.MOMO_POWER_MODULE.get());
+                        for (MomoGeneration tier : MomoGeneration.values()) {
+
+                            for (MomoPart part : MomoPart.values()) {
+
+                                // Both servo positions use the same item.
+                                if (part != MomoPart.LEFT_LEG) {
+
+                                    output.accept(part.createStack(tier, 0));
+                                }
+                            }
+                        }
 
 
 

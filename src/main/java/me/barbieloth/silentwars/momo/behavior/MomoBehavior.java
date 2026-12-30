@@ -216,9 +216,7 @@ public final class MomoBehavior {
 
         followCooldown = MomoWear.reactionTicks(
                 10,
-                momo.maintenance().getWear(
-                        MomoPart.HEAD.ordinal()
-                )
+                momo.maintenance().getPartEfficiency(MomoPart.HEAD)
         );
 
         running = distance > FOLLOW_RUN * FOLLOW_RUN;
@@ -554,9 +552,7 @@ public final class MomoBehavior {
 
         movementCooldown = MomoWear.reactionTicks(
                 base,
-                momo.maintenance().getWear(
-                        MomoPart.HEAD.ordinal()
-                )
+                momo.maintenance().getPartEfficiency(MomoPart.HEAD)
         );
     }
     private void stopMovement() {

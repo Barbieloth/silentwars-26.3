@@ -40,7 +40,17 @@ public enum MomoPart {
 
     public ItemStack createStack(int wear) {
 
+        return createStack(MomoGeneration.MK_I, wear);
+    }
+
+    public ItemStack createStack(MomoGeneration generation, int wear) {
+
         ItemStack stack = createStack();
+
+        if (generation != MomoGeneration.MK_I) {
+
+            stack.set(ModComponents.MOMO_GENERATION.get(), generation);
+        }
 
         setWear(stack, wear);
 
@@ -52,6 +62,11 @@ public enum MomoPart {
         return !stack.isEmpty()
                 && stack.is(getItem())
                 && stack.getCount() == 1;
+    }
+
+    public static MomoGeneration generation(ItemStack stack) {
+
+        return stack.getOrDefault(ModComponents.MOMO_GENERATION.get(), MomoGeneration.MK_I);
     }
 
     public static int getWear(ItemStack stack) {

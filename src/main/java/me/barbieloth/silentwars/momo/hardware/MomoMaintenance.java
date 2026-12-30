@@ -37,6 +37,8 @@ public final class MomoMaintenance {
 
     private int energy = MomoHardware.CAPACITY;
     private int clock;
+    private int powerRemainder;
+    private final int[] wearRemainder = new int[MomoHardware.PART_COUNT];
 
     private GlobalPos dock;
 
@@ -107,16 +109,19 @@ public final class MomoMaintenance {
     public MomoHardware snapshot() {
 
         List<Integer> wear = new ArrayList<>();
+        List<MomoGeneration> tiers = new ArrayList<>();
 
         for (int i = 0; i < MomoHardware.PART_COUNT; i++) {
 
             wear.add(getWear(i));
+            tiers.add(MomoPart.generation(parts.getItem(i)));
         }
 
         return new MomoHardware(
                 energy,
                 getInstalledMask(),
-                wear
+                wear,
+                tiers
         );
     }
 
@@ -132,7 +137,7 @@ public final class MomoMaintenance {
             parts.setItem(
                     index,
                     installed
-                            ? part.createStack(hardware.getWear(index))
+                            ? part.createStack(hardware.generations().get(index), hardware.getWear(index))
                             : ItemStack.EMPTY
             );
         }
@@ -322,7 +327,7 @@ public final class MomoMaintenance {
 
                     energy = Math.min(
                             getCapacity(),
-                            energy + CHARGE_RATE
+                            energy + getChargeRate()
                     );
                 }
             }
@@ -350,6 +355,12 @@ public final class MomoMaintenance {
         }
     }
 
+    public int getChargeRate() {
+
+        var module = parts.getItem(MomoPart.RIGHT_LEG.ordinal());
+        return (int) Math.round(CHARGE_RATE * MomoPart.generation(module).multiplier());
+    }
+
     private int getConsumption() {
 
         int animation = momo.getAnimationIndex();
@@ -368,10 +379,22 @@ public final class MomoMaintenance {
             base = 3;
         }
 
-        return MomoWear.powerConsumption(
+        int saving = 0;
+        for (int i = 0; i < MomoHardware.PART_COUNT; i++) {
+
+            saving += MomoPart.generation(parts.getItem(i)).powerSaving;
+        }
+
+        int cost = MomoWear.powerConsumption(
                 base,
                 getWear(MomoPart.RIGHT_LEG.ordinal())
         );
+
+        // Carry hundredths so even the idle cost of one unit can benefit.
+        powerRemainder += cost * (100 - saving);
+        int consumed = powerRemainder / 100;
+        powerRemainder %= 100;
+        return consumed;
     }
 
     public boolean togglePanel(
@@ -631,7 +654,7 @@ public final class MomoMaintenance {
             return 0;
         }
 
-        return MomoWear.efficiency(
+        return MomoPart.generation(stack).multiplier() * MomoWear.efficiency(
                 MomoPart.getWear(stack)
         );
     }
@@ -647,7 +670,7 @@ public final class MomoMaintenance {
             return 0;
         }
 
-        return MomoWear.batteryCapacity(
+        return MomoPart.generation(battery).batteryCapacity(
                 MomoPart.getWear(battery)
         );
     }
@@ -703,9 +726,7 @@ public final class MomoMaintenance {
             }
         }
 
-        int amount = (int) Math.min(MomoWear.MAX, Math.round(wear));
-
-        if (targets == 0 || amount == 0) {
+        if (targets == 0) {
 
             return;
         }
@@ -714,7 +735,9 @@ public final class MomoMaintenance {
 
             if ((targets & (1 << part.ordinal())) != 0) {
 
-                wearPart(part, amount);
+                var tier = MomoPart.generation(parts.getItem(part.ordinal()));
+                int amount = (int) Math.min(MomoWear.MAX, Math.round(wear * tier.damageWear / 100.0));
+                applyWear(part, amount);
             }
         }
 
@@ -752,6 +775,20 @@ public final class MomoMaintenance {
     }
 
     private void wearPart(MomoPart part, int amount) {
+
+        int index = part.ordinal();
+        var tier = MomoPart.generation(parts.getItem(index));
+        wearRemainder[index] += amount * tier.operatingWear;
+        applyWear(part, wearRemainder[index] / 100);
+        wearRemainder[index] %= 100;
+    }
+
+    private void applyWear(MomoPart part, int amount) {
+
+        if (amount == 0) {
+
+            return;
+        }
 
         ItemStack stack = parts.getItem(part.ordinal());
 
@@ -855,9 +892,12 @@ public final class MomoMaintenance {
             return;
         }
 
-        double speed = 0.25 * getPartEfficiency(
-                MomoPart.LEFT_LEG
-        );
+        // Split the upgrade bonus across the two servos, preserving Mk I speed.
+        double arm = MomoPart.generation(parts.getItem(MomoPart.RIGHT_ARM.ordinal())).multiplier();
+        double leg = MomoPart.generation(parts.getItem(MomoPart.LEFT_LEG.ordinal())).multiplier();
+        double speed = MomoPart.LEFT_LEG.accepts(parts.getItem(MomoPart.LEFT_LEG.ordinal()))
+                ? 0.25 * (arm + leg) / 2 * MomoWear.efficiency(getWear(MomoPart.LEFT_LEG.ordinal()))
+                : 0;
 
         if (attribute.getBaseValue() != speed) {
 

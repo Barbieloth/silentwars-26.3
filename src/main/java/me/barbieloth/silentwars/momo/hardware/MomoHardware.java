@@ -15,7 +15,8 @@ import java.util.List;
 public record MomoHardware(
         int energy,
         int installedMask,
-        List<Integer> wear
+        List<Integer> wear,
+        List<MomoGeneration> generations
 ) {
 
     public static final int CAPACITY = MomoWear.BASE_CAPACITY;
@@ -26,6 +27,9 @@ public record MomoHardware(
 
     public static final List<Integer> DEFAULT_WEAR =
             Collections.nCopies(PART_COUNT, 0);
+
+    public static final List<MomoGeneration> DEFAULT_GENERATIONS =
+            Collections.nCopies(PART_COUNT, MomoGeneration.MK_I);
 
     public static final MomoHardware DEFAULT =
             new MomoHardware(
@@ -43,11 +47,16 @@ public record MomoHardware(
         );
     }
 
+    public MomoHardware(int energy, int installedMask, List<Integer> wear) {
+
+        this(energy, installedMask, wear, DEFAULT_GENERATIONS);
+    }
+
     public MomoHardware {
 
         installedMask &= ALL_PARTS;
 
-        if (wear.size() != PART_COUNT) {
+        if (wear.size() != PART_COUNT || generations.size() != PART_COUNT) {
 
             throw new IllegalArgumentException(
                     "Invalid Momo hardware size"
@@ -55,9 +64,12 @@ public record MomoHardware(
         }
 
         List<Integer> normalized = new ArrayList<>();
+        List<MomoGeneration> tiers = new ArrayList<>();
 
         for (int i = 0; i < PART_COUNT; i++) {
 
+            tiers.add((installedMask & (1 << i)) == 0
+                    ? MomoGeneration.MK_I : generations.get(i));
             normalized.add(
                     (installedMask & (1 << i)) == 0
                             ? 0
@@ -66,10 +78,11 @@ public record MomoHardware(
         }
 
         wear = List.copyOf(normalized);
+        generations = List.copyOf(tiers);
 
         int capacity = (installedMask & 1) == 0
                 ? 0
-                : MomoWear.batteryCapacity(wear.get(0));
+                : generations.get(0).batteryCapacity(wear.get(0));
 
         energy = Math.max(
                 0,
@@ -114,7 +127,11 @@ public record MomoHardware(
                                             "wear",
                                             DEFAULT_WEAR
                                     )
-                                    .forGetter(MomoHardware::wear)
+                                    .forGetter(MomoHardware::wear),
+
+                            MomoGeneration.CODEC.listOf(PART_COUNT, PART_COUNT)
+                                    .optionalFieldOf("generations", DEFAULT_GENERATIONS)
+                                    .forGetter(MomoHardware::generations)
 
                     ).apply(instance, MomoHardware::new)
             );
@@ -132,6 +149,11 @@ public record MomoHardware(
 
                     buffer.writeShort(value);
                 }
+
+                for (MomoGeneration generation : data.generations()) {
+
+                    MomoGeneration.STREAM_CODEC.encode(buffer, generation);
+                }
             },
 
             buffer -> {
@@ -147,10 +169,17 @@ public record MomoHardware(
                     wear.add(buffer.readUnsignedShort());
                 }
 
+                List<MomoGeneration> tiers = new ArrayList<>();
+                for (int i = 0; i < PART_COUNT; i++) {
+
+                    tiers.add(MomoGeneration.STREAM_CODEC.decode(buffer));
+                }
+
                 return new MomoHardware(
                         energy,
                         installed,
-                        wear
+                        wear,
+                        tiers
                 );
             }
     );

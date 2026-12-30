@@ -46,6 +46,10 @@ public final class MomoDamageTests {
         );
         var data = new TestData<>(environment, Identifier.withDefaultNamespace("empty"), 80, 0, true);
 
+        register(event, data, "parts", MomoGenerationTests::parts);
+        register(event, data, "generations", MomoGenerationTests::generations);
+        register(event, data, "upgrade", MomoGenerationTests::upgrade);
+        register(event, data, "persistence", MomoGenerationTests::persistence);
         register(event, data, "sources", MomoDamageTests::sources);
         register(event, data, "partial", MomoDamageTests::partial);
         register(event, data, "health", MomoDamageTests::health);
@@ -68,11 +72,11 @@ public final class MomoDamageTests {
         });
     }
 
-    private static MomoEntity spawn(GameTestHelper helper) {
+    static MomoEntity spawn(GameTestHelper helper) {
         return helper.spawn(ModEntities.MOMO.get(), 1, 1, 1);
     }
 
-    private static void check(boolean ok, String message) {
+    static void check(boolean ok, String message) {
         if (!ok) {
             throw new IllegalStateException(message);
         }

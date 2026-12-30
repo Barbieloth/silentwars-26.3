@@ -348,6 +348,8 @@
   "label.silentwars.momo_diag_low": "Низкий заряд",
   "label.silentwars.momo_service_missing_parts": "Не хватает деталей",
   "label.silentwars.momo_service_exit_blocked": "Выход заблокирован",
+  "tooltip.silentwars.momo_generation_stats": "Производительность %1$s%% · Экономия энергии %2$s%%",
+  "tooltip.silentwars.momo_generation_wear": "Износ от работы %1$s%% · От урона %2$s%%",
   "tooltip.silentwars.momo_part_wear": "Износ: %s%%",
   "tooltip.silentwars.momo_part_broken": "Деталь неисправна",
   "label.silentwars.momo_diag_broken": "Неисправна",

@@ -458,13 +458,13 @@ public class MomoServiceScreen
                 ? 0xFFE8BA48
                 : GREEN;
 
-        drawText(
-                graphics,
-                MomoPart.values()[index].translationKey(),
-                172,
-                44,
-                GREEN
-        );
+        var panel = Component.translatable(MomoPart.values()[index].translationKey());
+        if (installed) {
+
+            panel.append(" · " + MomoPart.generation(menu.getSlot(index).getItem()).label);
+        }
+
+        graphics.text(font, panel, 172, 44, GREEN, false);
 
         drawText(
                 graphics,
