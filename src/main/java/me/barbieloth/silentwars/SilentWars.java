@@ -31,6 +31,8 @@ public class SilentWars {
                 "silentwars-server.toml"
         );
         ModComponents.COMPONENTS.register(modBus);
+        me.barbieloth.silentwars.industry.Industry.register();
+        modBus.addListener(me.barbieloth.silentwars.industry.BoardDesign::register);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
@@ -44,6 +46,10 @@ public class SilentWars {
         modBus.addListener(BankTransferPayload::register);
         ModEntities.ENTITIES.register(modBus);
         modBus.addListener(MomoActivatePayload::register);
+        modBus.addListener(me.barbieloth.silentwars.industry.WireMode::register);
+        modBus.addListener(me.barbieloth.silentwars.industry.WireSync::register);
+        NeoForge.EVENT_BUS.addListener(me.barbieloth.silentwars.industry.WireSync::sent);
+        NeoForge.EVENT_BUS.addListener(me.barbieloth.silentwars.industry.WireSync::forget);
         modBus.addListener(MomoServiceActionPayload::register);
         modBus.addListener(
                 ModEntities::registerAttributes

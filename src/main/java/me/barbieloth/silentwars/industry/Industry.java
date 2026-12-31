@@ -1,0 +1,173 @@
+package me.barbieloth.silentwars.industry;
+
+import me.barbieloth.silentwars.registry.ModBlocks;
+import me.barbieloth.silentwars.registry.ModItems;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+public final class Industry {
+    public enum Device {
+        GENERATOR, SOLAR_PANEL, BATTERY_BANK, CRUSHER, ELECTRIC_FURNACE, WAFER_CUTTER,
+        SPLICE, JUNCTION, WIRE_CLIP, DISCONNECT, INDUSTRIAL_LAMP, GRID_PORT,
+        POST_INSULATOR, LINE_INSULATOR, HANGING_INSULATOR, WALL_INSULATOR, FEEDTHROUGH,
+        CABLE_CLAMP, TERMINAL_STRIP, TRIPLE_SWITCH, BUSBAR, CROSSARM, CONTACTOR, SIGNAL_RELAY, CIRCUIT_BREAKER, AMMETER, VOLTMETER, WATTMETER;
+
+        public boolean isolatedPairs() {
+            return this == TERMINAL_STRIP || this == TRIPLE_SWITCH || this == CROSSARM;
+        }
+
+        public boolean switched() {
+            return this == DISCONNECT || this == TRIPLE_SWITCH || this == CONTACTOR || this == SIGNAL_RELAY || this == CIRCUIT_BREAKER;
+        }
+
+        public boolean instrument() {
+            return this == AMMETER || this == VOLTMETER || this == WATTMETER;
+        }
+
+        public boolean programmable() {
+            return this == SIGNAL_RELAY || this == CONTACTOR;
+        }
+
+        public boolean machine() {
+            return this == CRUSHER || this == ELECTRIC_FURNACE || this == WAFER_CUTTER;
+        }
+
+        public boolean source() {
+            return this == GENERATOR || this == SOLAR_PANEL || this == BATTERY_BANK || this == GRID_PORT;
+        }
+
+        public boolean conductor() {
+            return switch (this) {
+                case GENERATOR, SOLAR_PANEL, BATTERY_BANK, CRUSHER, ELECTRIC_FURNACE, WAFER_CUTTER,
+                        INDUSTRIAL_LAMP, GRID_PORT -> false;
+                default -> true;
+            };
+        }
+    }
+
+    public record Mineral(String name, String product) {}
+    public static final List<Mineral> MINERALS = List.of(
+            new Mineral("quartzite", "silicon"),
+            new Mineral("bauxite", "aluminium_ingot"),
+            new Mineral("cassiterite", "tin_ingot"),
+            new Mineral("galena", "lead_ingot"),
+            new Mineral("sphalerite", "zinc_ingot"),
+            new Mineral("pentlandite", "nickel_ingot"),
+            new Mineral("silver", "silver_ingot"),
+            new Mineral("cobaltite", "cobalt_ingot"),
+            new Mineral("wolframite", "tungsten_ingot"),
+            new Mineral("graphite", "graphite_powder"),
+            new Mineral("sulfur", "sulfur_powder"),
+            new Mineral("spodumene", "lithium_carbonate"),
+            new Mineral("ilmenite", "titanium_ingot")
+    );
+
+    private static final Map<String, DeferredItem<? extends Item>> ITEMS = new LinkedHashMap<>();
+    private static final Map<Device, DeferredBlock<GridBlock>> DEVICES = new LinkedHashMap<>();
+
+    public static void register() {
+        for (Mineral mineral : MINERALS) {
+            for (String prefix : List.of("", "deepslate_")) {
+                String id = prefix + mineral.name + "_ore";
+                var ore = ModBlocks.BLOCKS.registerBlock(id, Block::new, () -> BlockBehaviour.Properties.of()
+                        .requiresCorrectToolForDrops().strength(prefix.isEmpty() ? 3 : 4.5F, 3)
+                        .sound(prefix.isEmpty() ? SoundType.STONE : SoundType.DEEPSLATE));
+                ITEMS.put(id, ModItems.ITEMS.registerSimpleBlockItem(ore));
+            }
+            part("raw_" + mineral.name);
+            part("crushed_" + mineral.name);
+            part(mineral.product);
+        }
+        for (String name : List.of(
+                "copper_wire",
+                "solder",
+                "brass_ingot",
+                "nichrome",
+                "coil",
+                "resistor",
+                "capacitor",
+                "diode",
+                "transistor",
+                "silicon_wafer",
+                "circuit_board",
+                "control_board",
+                "relay",
+                "fuse",
+                "solar_cell",
+                "battery_cell",
+                "electric_motor",
+                "filament",
+                "ceramic_insulator")) {
+            part(name);
+        }
+        for (Cable c : Cable.values()) ITEMS.put(c.id,ModItems.ITEMS.registerItem(c.id,p -> new CableItem(p,c)));
+        ITEMS.put("logic_board", ModItems.ITEMS.registerItem("logic_board", LogicBoardItem::new,p -> p.stacksTo(1)));
+        for (String tool : List.of("overhead_tool", "surface_tool", "wire_cutters", "meter")) {
+            ITEMS.put(tool, ModItems.ITEMS.registerItem(tool, GridTool::new, p -> p.stacksTo(1)));
+        }
+        for (String id : List.of("power_pole", "steel_beam", "lattice_column", "station_base", "station_fence")) {
+            var frame = ModBlocks.BLOCKS.registerBlock(id, p -> new StationFrame(p,id),
+                    () -> BlockBehaviour.Properties.of().strength(3,8).sound(SoundType.METAL).noOcclusion());
+            ITEMS.put(id, ModItems.ITEMS.registerSimpleBlockItem(frame));
+        }
+        for (Device kind : Device.values()) {
+            String id = kind.name().toLowerCase(Locale.ROOT);
+            var block = ModBlocks.BLOCKS.registerBlock(id, p -> kind == Device.WIRE_CLIP ? new GridBlock.Clip(p) :
+                            GridGeometry.rotates(id) ? new GridBlock.Oriented(p,kind) : new GridBlock(p, kind),
+                    () -> (kind == Device.SPLICE ? BlockBehaviour.Properties.of().noCollision().noLootTable() : BlockBehaviour.Properties.of()).strength(2.5F, 6).sound(SoundType.METAL)
+                            .noOcclusion().pushReaction(PushReaction.IMMOVEABLE)
+                            .lightLevel(state -> state.getValue(GridBlock.LIT) ? (kind == Device.INDUSTRIAL_LAMP ? 15 : 4) : 0));
+            DEVICES.put(kind, block);
+            if (kind != Device.SPLICE) ITEMS.put(id, ModItems.ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    private static void part(String id) {
+        ITEMS.put(id, ModItems.ITEMS.registerSimpleItem(id));
+    }
+
+    public static Item item(String name) {
+        return ITEMS.get(name).get();
+    }
+
+    public static GridBlock block(Device kind) {
+        return DEVICES.get(kind).get();
+    }
+
+    public static Block[] blocks() {
+        return DEVICES.values().stream().map(DeferredBlock::get).toArray(Block[]::new);
+    }
+
+    public static void display(CreativeModeTab.Output output) {
+        ITEMS.values().forEach(entry -> output.accept(entry.get()));
+    }
+
+    public static Item process(Device machine, Item input) {
+        if (machine == Device.WAFER_CUTTER) {
+            return input == item("silicon") ? item("silicon_wafer") : Items.AIR;
+        }
+        for (Mineral m : MINERALS) {
+            if (machine == Device.CRUSHER && input == item("raw_" + m.name)) {
+                return item("crushed_" + m.name);
+            }
+            if (machine == Device.ELECTRIC_FURNACE && input == item("crushed_" + m.name)) {
+                return item(m.product);
+            }
+        }
+        return Items.AIR;
+    }
+
+    private Industry() {}
+}

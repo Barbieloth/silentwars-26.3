@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:wire_clip",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "silentwars:wall_insulator",
+    "count": 1
+  }
+}

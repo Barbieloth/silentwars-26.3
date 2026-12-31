@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:control_board",
+    "silentwars:circuit_board",
+    "silentwars:transistor",
+    "silentwars:resistor",
+    "silentwars:diode",
+    "silentwars:solder"
+  ],
+  "result": {
+    "id": "silentwars:logic_board",
+    "count": 1
+  }
+}

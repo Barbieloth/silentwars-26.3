@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:silicon_wafer",
+    "silentwars:silver_ingot",
+    "minecraft:glass_pane"
+  ],
+  "result": {
+    "id": "silentwars:solar_cell",
+    "count": 2
+  }
+}

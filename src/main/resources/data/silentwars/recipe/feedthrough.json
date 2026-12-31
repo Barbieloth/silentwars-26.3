@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:ceramic_insulator",
+    "minecraft:copper_ingot",
+    "silentwars:ceramic_insulator"
+  ],
+  "result": {
+    "id": "silentwars:feedthrough",
+    "count": 1
+  }
+}

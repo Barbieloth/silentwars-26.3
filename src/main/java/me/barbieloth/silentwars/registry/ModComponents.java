@@ -9,6 +9,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.UUID;
+import me.barbieloth.silentwars.industry.WireProfile;
 import net.minecraft.core.UUIDUtil;
 import me.barbieloth.silentwars.document.StampPattern;
 import me.barbieloth.silentwars.document.EnvelopeImprintGeometry;
@@ -276,6 +277,30 @@ public class ModComponents {
                     .persistent(Codec.intRange(0, 10000))
                     .networkSynchronized(ByteBufCodecs.VAR_INT)
     );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>>
+            BOARD_LAYOUT = COMPONENTS.registerComponentType("board_layout",
+                    builder -> builder.persistent(Codec.string(63,63)).networkSynchronized(ByteBufCodecs.stringUtf8(63)));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>>
+            WIRE_START = COMPONENTS.registerComponentType("wire_start",
+                    builder -> builder.persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<WireProfile>>
+            WIRE_PROFILE = COMPONENTS.registerComponentType("wire_profile",
+                    builder -> builder.persistent(WireProfile.CODEC).networkSynchronized(WireProfile.STREAM_CODEC));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>>
+            WIRE_PORT = COMPONENTS.registerComponentType("wire_port",
+                    builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>>
+            WIRE_CUT = COMPONENTS.registerComponentType("wire_cut",
+                    builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>>
+            WIRE_ROUTE = COMPONENTS.registerComponentType("wire_route",
+                    builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.LONG));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>>
             MOMO_TARGET = COMPONENTS.registerComponentType(

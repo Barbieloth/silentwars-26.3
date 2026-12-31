@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IFI",
+    "NBN",
+    "ICI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "F": "silentwars:fuse",
+    "N": "silentwars:nichrome",
+    "B": "minecraft:blast_furnace",
+    "C": "silentwars:coil"
+  },
+  "result": {
+    "id": "silentwars:electric_furnace",
+    "count": 1
+  }
+}

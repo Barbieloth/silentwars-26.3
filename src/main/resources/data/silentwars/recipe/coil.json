@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    "WIW",
+    "WWW"
+  ],
+  "key": {
+    "W": "silentwars:copper_wire",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "silentwars:coil",
+    "count": 2
+  }
+}

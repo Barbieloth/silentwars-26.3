@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:aluminium_ingot",
+    "minecraft:paper",
+    "silentwars:copper_wire"
+  ],
+  "result": {
+    "id": "silentwars:capacitor",
+    "count": 3
+  }
+}

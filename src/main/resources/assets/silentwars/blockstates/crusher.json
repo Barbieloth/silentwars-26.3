@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "silentwars:block/crusher"
+    },
+    "lit=true": {
+      "model": "silentwars:block/crusher_on"
+    }
+  }
+}

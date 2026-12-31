@@ -18,6 +18,13 @@ public class ModCreativeTabs {
                     SilentWars.MODID
             );
 
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> INDUSTRY =
+            TABS.register("industry", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.silentwars.industry"))
+                    .icon(() -> new ItemStack(me.barbieloth.silentwars.industry.Industry.item("coil")))
+                    .displayItems((parameters, output) -> me.barbieloth.silentwars.industry.Industry.display(output))
+                    .build());
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SILENT_WARS_TAB =
             TABS.register("silent_wars_tab", () -> CreativeModeTab.builder()
 

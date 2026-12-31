@@ -40,7 +40,13 @@ import java.util.function.Consumer;
 @EventBusSubscriber(modid = "silentwars")
 public final class MomoDamageTests {
 
-    private static final BlockPos SPAWN = new BlockPos(1, 1, 1);
+    private static BlockPos spawnPoint(GameTestHelper helper) {
+        // The template only guarantees ticking at its origin. Keep the spawn in that chunk.
+        var origin = helper.absolutePos(BlockPos.ZERO);
+        var preferred = new BlockPos(1, 1, 1);
+        return ChunkPos.containing(origin).contains(helper.absolutePos(preferred))
+                ? preferred : new BlockPos(0, 1, 0);
+    }
 
     @SubscribeEvent
     public static void register(RegisterGameTestsEvent event) {
@@ -113,7 +119,7 @@ public final class MomoDamageTests {
             @Override
             public void run(GameTestHelper helper) {
                 // The empty template can straddle a chunk boundary at Momo's spawn.
-                var chunk = ChunkPos.containing(helper.absolutePos(SPAWN));
+                var chunk = ChunkPos.containing(helper.absolutePos(spawnPoint(helper)));
                 if (!helper.getLevel().areEntitiesActuallyLoadedAndTicking(chunk)) {
                     helper.runAfterDelay(1, () -> run(helper));
                     return;
@@ -124,7 +130,7 @@ public final class MomoDamageTests {
     }
 
     static MomoEntity spawn(GameTestHelper helper) {
-        return helper.spawn(ModEntities.MOMO.get(), SPAWN);
+        return helper.spawn(ModEntities.MOMO.get(), spawnPoint(helper));
     }
 
     static void check(boolean ok, String message) {

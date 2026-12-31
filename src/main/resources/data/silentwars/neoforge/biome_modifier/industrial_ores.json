@@ -1,0 +1,20 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "silentwars:quartzite_ore",
+    "silentwars:bauxite_ore",
+    "silentwars:cassiterite_ore",
+    "silentwars:galena_ore",
+    "silentwars:sphalerite_ore",
+    "silentwars:pentlandite_ore",
+    "silentwars:silver_ore",
+    "silentwars:cobaltite_ore",
+    "silentwars:wolframite_ore",
+    "silentwars:graphite_ore",
+    "silentwars:sulfur_ore",
+    "silentwars:spodumene_ore",
+    "silentwars:ilmenite_ore"
+  ],
+  "step": "underground_ores"
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "silentwars:block/signal_relay"
+    },
+    "lit=true": {
+      "model": "silentwars:block/signal_relay_on"
+    }
+  }
+}

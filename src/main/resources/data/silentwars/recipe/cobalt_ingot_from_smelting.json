@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": [
+    "silentwars:raw_cobaltite",
+    "silentwars:crushed_cobaltite",
+    "silentwars:cobaltite_ore",
+    "silentwars:deepslate_cobaltite_ore"
+  ],
+  "cookingtime": 200,
+  "experience": 0.45,
+  "result": {
+    "id": "silentwars:cobalt_ingot"
+  }
+}

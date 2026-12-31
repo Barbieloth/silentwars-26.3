@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ICI",
+    "BRB",
+    "ICI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "silentwars:coil",
+    "B": "silentwars:brass_ingot",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "silentwars:electric_motor",
+    "count": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:line_insulator",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "silentwars:hanging_insulator",
+    "count": 1
+  }
+}

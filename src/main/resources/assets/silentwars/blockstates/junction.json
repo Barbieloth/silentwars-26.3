@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "silentwars:block/junction"
+    },
+    "lit=true": {
+      "model": "silentwars:block/junction_on"
+    }
+  }
+}

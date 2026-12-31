@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:nichrome",
+    "silentwars:ceramic_insulator"
+  ],
+  "result": {
+    "id": "silentwars:nichrome_cable",
+    "count": 4
+  }
+}

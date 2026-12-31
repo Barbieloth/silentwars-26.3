@@ -1,0 +1,16 @@
+{
+  "textures": {
+    "particle": "silentwars:block/industrial_frame",
+    "frame": "silentwars:block/industrial_frame",
+    "brass": "silentwars:block/brass_terminal",
+    "ceramic": "silentwars:block/porcelain",
+    "foundation": "silentwars:block/station_plate",
+    "winding": "silentwars:block/winding",
+    "core": "silentwars:block/core",
+    "steel": "silentwars:block/steel",
+    "glaze": "silentwars:block/glaze",
+    "rubber": "silentwars:block/rubber",
+    "aluminium": "silentwars:block/aluminium"
+  },
+  "elements": []
+}

@@ -37,7 +37,13 @@ public class SilentWarsClient {
 
         modBus.addListener(WorldMapClient::registerPayloads);
 
+        me.barbieloth.silentwars.industry.LogicBoardItem.openEditor = () ->
+                net.minecraft.client.Minecraft.getInstance().gui.setScreen(new me.barbieloth.silentwars.client.screen.BoardScreen());
         NeoForge.EVENT_BUS.addListener(WorldMapClient::tick);
+        modBus.addListener(me.barbieloth.silentwars.client.renderer.WireRenderer::layers);
+        NeoForge.EVENT_BUS.addListener(me.barbieloth.silentwars.client.renderer.WireRenderer::tick);
+        NeoForge.EVENT_BUS.addListener(me.barbieloth.silentwars.client.renderer.WireRenderer::extract);
+        NeoForge.EVENT_BUS.addListener(me.barbieloth.silentwars.client.renderer.WireRenderer::render);
         modBus.addListener(SilentWarsClient::registerBlockEntityRenderers);NeoForge.EVENT_BUS.addListener(SilentWarsClient::onScroll);
     }
 

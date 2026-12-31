@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:control_board",
+    "silentwars:relay",
+    "silentwars:coil",
+    "silentwars:fuse",
+    "silentwars:aluminium_ingot"
+  ],
+  "result": {
+    "id": "silentwars:grid_port",
+    "count": 1
+  }
+}

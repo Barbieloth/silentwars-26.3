@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "SSS",
+    "ACA"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "S": "silentwars:solar_cell",
+    "A": "silentwars:aluminium_ingot",
+    "C": "silentwars:control_board"
+  },
+  "result": {
+    "id": "silentwars:solar_panel",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:compass",
+    "silentwars:copper_wire",
+    "silentwars:resistor",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "silentwars:meter",
+    "count": 1
+  }
+}

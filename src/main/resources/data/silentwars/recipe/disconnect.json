@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:lever",
+    "silentwars:relay",
+    "silentwars:fuse",
+    "silentwars:ceramic_insulator"
+  ],
+  "result": {
+    "id": "silentwars:disconnect",
+    "count": 1
+  }
+}

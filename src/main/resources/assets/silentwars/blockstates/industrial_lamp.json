@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "silentwars:block/industrial_lamp"
+    },
+    "lit=true": {
+      "model": "silentwars:block/industrial_lamp_on"
+    }
+  }
+}

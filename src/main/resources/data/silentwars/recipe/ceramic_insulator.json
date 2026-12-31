@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:brick",
+    "minecraft:white_dye"
+  ],
+  "result": {
+    "id": "silentwars:ceramic_insulator",
+    "count": 4
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:iron_nugget",
+    "silentwars:brass_ingot"
+  ],
+  "result": {
+    "id": "silentwars:cable_clamp",
+    "count": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "silentwars:block/circuit_breaker"
+    },
+    "lit=true": {
+      "model": "silentwars:block/circuit_breaker_on"
+    }
+  }
+}

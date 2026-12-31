@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:nickel_ingot",
+    "minecraft:iron_ingot",
+    "silentwars:graphite_powder"
+  ],
+  "result": {
+    "id": "silentwars:nichrome",
+    "count": 3
+  }
+}

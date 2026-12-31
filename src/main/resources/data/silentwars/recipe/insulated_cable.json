@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:copper_wire",
+    "silentwars:copper_wire",
+    "silentwars:copper_wire",
+    "silentwars:copper_wire",
+    "minecraft:black_wool"
+  ],
+  "result": {
+    "id": "silentwars:insulated_cable",
+    "count": 8
+  }
+}

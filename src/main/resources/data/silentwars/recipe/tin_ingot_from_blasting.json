@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": [
+    "silentwars:raw_cassiterite",
+    "silentwars:crushed_cassiterite",
+    "silentwars:cassiterite_ore",
+    "silentwars:deepslate_cassiterite_ore"
+  ],
+  "cookingtime": 100,
+  "experience": 0.45,
+  "result": {
+    "id": "silentwars:tin_ingot"
+  }
+}

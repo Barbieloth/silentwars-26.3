@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IFI",
+    "BBB",
+    "ICI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "F": "silentwars:fuse",
+    "B": "silentwars:battery_cell",
+    "C": "silentwars:control_board"
+  },
+  "result": {
+    "id": "silentwars:battery_bank",
+    "count": 1
+  }
+}

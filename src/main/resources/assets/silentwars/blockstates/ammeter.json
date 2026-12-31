@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "silentwars:block/ammeter"
+    },
+    "lit=true": {
+      "model": "silentwars:block/ammeter_on"
+    }
+  }
+}

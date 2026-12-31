@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": [
+    "silentwars:raw_wolframite",
+    "silentwars:crushed_wolframite",
+    "silentwars:wolframite_ore",
+    "silentwars:deepslate_wolframite_ore"
+  ],
+  "cookingtime": 100,
+  "experience": 0.45,
+  "result": {
+    "id": "silentwars:tungsten_ingot"
+  }
+}

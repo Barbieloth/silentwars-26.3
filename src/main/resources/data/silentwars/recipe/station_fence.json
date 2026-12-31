@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:iron_bars",
+    "minecraft:copper_nugget"
+  ],
+  "result": {
+    "id": "silentwars:station_fence",
+    "count": 4
+  }
+}

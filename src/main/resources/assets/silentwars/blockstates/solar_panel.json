@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "silentwars:block/solar_panel"
+    },
+    "lit=true": {
+      "model": "silentwars:block/solar_panel_on"
+    }
+  }
+}

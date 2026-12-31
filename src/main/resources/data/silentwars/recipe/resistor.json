@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:graphite_powder",
+    "silentwars:ceramic_insulator",
+    "silentwars:copper_wire"
+  ],
+  "result": {
+    "id": "silentwars:resistor",
+    "count": 4
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": [
+    "silentwars:raw_silver",
+    "silentwars:crushed_silver",
+    "silentwars:silver_ore",
+    "silentwars:deepslate_silver_ore"
+  ],
+  "cookingtime": 200,
+  "experience": 0.45,
+  "result": {
+    "id": "silentwars:silver_ingot"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": [
+    "silentwars:raw_ilmenite",
+    "silentwars:crushed_ilmenite",
+    "silentwars:ilmenite_ore",
+    "silentwars:deepslate_ilmenite_ore"
+  ],
+  "cookingtime": 100,
+  "experience": 0.45,
+  "result": {
+    "id": "silentwars:titanium_ingot"
+  }
+}

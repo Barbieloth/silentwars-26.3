@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:meter",
+    "silentwars:resistor",
+    "minecraft:glass"
+  ],
+  "result": {
+    "id": "silentwars:voltmeter",
+    "count": 1
+  }
+}

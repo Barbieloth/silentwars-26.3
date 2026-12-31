@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:terminal_strip",
+    "silentwars:disconnect",
+    "silentwars:relay"
+  ],
+  "result": {
+    "id": "silentwars:triple_switch",
+    "count": 1
+  }
+}

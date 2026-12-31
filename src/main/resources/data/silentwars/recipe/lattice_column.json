@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:steel_beam",
+    "minecraft:iron_bars"
+  ],
+  "result": {
+    "id": "silentwars:lattice_column",
+    "count": 4
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:brass_ingot",
+    "minecraft:honeycomb"
+  ],
+  "result": {
+    "id": "silentwars:brass_cable",
+    "count": 6
+  }
+}

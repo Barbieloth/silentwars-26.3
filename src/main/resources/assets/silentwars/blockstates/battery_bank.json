@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "silentwars:block/battery_bank"
+    },
+    "lit=true": {
+      "model": "silentwars:block/battery_bank_on"
+    }
+  }
+}

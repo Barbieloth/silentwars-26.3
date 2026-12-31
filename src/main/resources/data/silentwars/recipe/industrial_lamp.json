@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass",
+    "silentwars:filament",
+    "silentwars:copper_wire",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "silentwars:industrial_lamp",
+    "count": 2
+  }
+}

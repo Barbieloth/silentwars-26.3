@@ -1,0 +1,111 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "copper": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:copper_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "copper"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "silentwars:copper_wire",
+      "silentwars:insulated_cable",
+      "silentwars:solder",
+      "silentwars:brass_ingot",
+      "silentwars:nichrome",
+      "silentwars:coil",
+      "silentwars:resistor",
+      "silentwars:capacitor",
+      "silentwars:diode",
+      "silentwars:transistor",
+      "silentwars:circuit_board",
+      "silentwars:control_board",
+      "silentwars:relay",
+      "silentwars:fuse",
+      "silentwars:solar_cell",
+      "silentwars:battery_cell",
+      "silentwars:electric_motor",
+      "silentwars:filament",
+      "silentwars:ceramic_insulator",
+      "silentwars:overhead_tool",
+      "silentwars:surface_tool",
+      "silentwars:wire_cutters",
+      "silentwars:meter",
+      "silentwars:light_cable",
+      "silentwars:heavy_cable",
+      "silentwars:aluminium_cable",
+      "silentwars:brass_cable",
+      "silentwars:nichrome_cable",
+      "silentwars:logic_board",
+      "silentwars:generator",
+      "silentwars:solar_panel",
+      "silentwars:battery_bank",
+      "silentwars:crusher",
+      "silentwars:electric_furnace",
+      "silentwars:wafer_cutter",
+      "silentwars:junction",
+      "silentwars:wire_clip",
+      "silentwars:disconnect",
+      "silentwars:industrial_lamp",
+      "silentwars:grid_port",
+      "silentwars:contactor",
+      "silentwars:signal_relay",
+      "silentwars:circuit_breaker",
+      "silentwars:ammeter",
+      "silentwars:voltmeter",
+      "silentwars:wattmeter",
+      "silentwars:post_insulator",
+      "silentwars:line_insulator",
+      "silentwars:hanging_insulator",
+      "silentwars:wall_insulator",
+      "silentwars:feedthrough",
+      "silentwars:cable_clamp",
+      "silentwars:terminal_strip",
+      "silentwars:triple_switch",
+      "silentwars:busbar",
+      "silentwars:crossarm",
+      "silentwars:power_pole",
+      "silentwars:steel_beam",
+      "silentwars:lattice_column",
+      "silentwars:station_base",
+      "silentwars:station_fence",
+      "silentwars:silicon_from_smelting",
+      "silentwars:silicon_from_blasting",
+      "silentwars:aluminium_ingot_from_smelting",
+      "silentwars:aluminium_ingot_from_blasting",
+      "silentwars:tin_ingot_from_smelting",
+      "silentwars:tin_ingot_from_blasting",
+      "silentwars:lead_ingot_from_smelting",
+      "silentwars:lead_ingot_from_blasting",
+      "silentwars:zinc_ingot_from_smelting",
+      "silentwars:zinc_ingot_from_blasting",
+      "silentwars:nickel_ingot_from_smelting",
+      "silentwars:nickel_ingot_from_blasting",
+      "silentwars:silver_ingot_from_smelting",
+      "silentwars:silver_ingot_from_blasting",
+      "silentwars:cobalt_ingot_from_smelting",
+      "silentwars:cobalt_ingot_from_blasting",
+      "silentwars:tungsten_ingot_from_smelting",
+      "silentwars:tungsten_ingot_from_blasting",
+      "silentwars:graphite_powder_from_smelting",
+      "silentwars:graphite_powder_from_blasting",
+      "silentwars:sulfur_powder_from_smelting",
+      "silentwars:sulfur_powder_from_blasting",
+      "silentwars:lithium_carbonate_from_smelting",
+      "silentwars:lithium_carbonate_from_blasting",
+      "silentwars:titanium_ingot_from_smelting",
+      "silentwars:titanium_ingot_from_blasting"
+    ]
+  }
+}

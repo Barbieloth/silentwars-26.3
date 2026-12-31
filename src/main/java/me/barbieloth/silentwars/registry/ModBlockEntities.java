@@ -1,6 +1,8 @@
 package me.barbieloth.silentwars.registry;
 
 import me.barbieloth.silentwars.SilentWars;
+import me.barbieloth.silentwars.industry.GridNode;
+import me.barbieloth.silentwars.industry.Industry;
 import me.barbieloth.silentwars.blockentity.TowerPlatformBlockEntity;
 
 import net.minecraft.core.registries.Registries;
@@ -16,6 +18,9 @@ public class ModBlockEntities {
             Registries.BLOCK_ENTITY_TYPE,
             SilentWars.MODID
     );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GridNode>> GRID =
+            BLOCK_ENTITIES.register("grid_node", () -> new BlockEntityType<>(GridNode::new, true, Industry.blocks()));
 
     public static final DeferredHolder<
             BlockEntityType<?>,

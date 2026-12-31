@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:copper_ingot",
+    "minecraft:copper_ingot",
+    "silentwars:post_insulator"
+  ],
+  "result": {
+    "id": "silentwars:busbar",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " BI",
+    "CS ",
+    "S  "
+  ],
+  "key": {
+    "B": "silentwars:brass_ingot",
+    "I": "minecraft:iron_ingot",
+    "C": "silentwars:ceramic_insulator",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "silentwars:surface_tool",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:relay",
+    "minecraft:redstone",
+    "silentwars:control_board"
+  ],
+  "result": {
+    "id": "silentwars:signal_relay",
+    "count": 1
+  }
+}

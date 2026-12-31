@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:aluminium_ingot",
+    "silentwars:aluminium_ingot",
+    "minecraft:black_wool"
+  ],
+  "result": {
+    "id": "silentwars:aluminium_cable",
+    "count": 8
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "silentwars:block/generator"
+    },
+    "lit=true": {
+      "model": "silentwars:block/generator_on"
+    }
+  }
+}

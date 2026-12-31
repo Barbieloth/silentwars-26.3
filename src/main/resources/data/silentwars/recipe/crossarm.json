@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:steel_beam",
+    "silentwars:line_insulator",
+    "silentwars:line_insulator",
+    "silentwars:line_insulator"
+  ],
+  "result": {
+    "id": "silentwars:crossarm",
+    "count": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "silentwars:block/feedthrough",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "silentwars:block/feedthrough",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "silentwars:block/feedthrough",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "silentwars:block/feedthrough",
+      "y": 270
+    }
+  }
+}

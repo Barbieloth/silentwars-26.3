@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:ceramic_insulator",
+    "silentwars:copper_wire",
+    "silentwars:copper_wire",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "silentwars:terminal_strip",
+    "count": 1
+  }
+}

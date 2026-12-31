@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "silentwars:block/wall_insulator",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "silentwars:block/wall_insulator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "silentwars:block/wall_insulator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "silentwars:block/wall_insulator",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "silentwars:block/grid_port"
+    },
+    "lit=true": {
+      "model": "silentwars:block/grid_port_on"
+    }
+  }
+}

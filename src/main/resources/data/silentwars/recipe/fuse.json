@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_pane",
+    "silentwars:tin_ingot",
+    "silentwars:copper_wire"
+  ],
+  "result": {
+    "id": "silentwars:fuse",
+    "count": 4
+  }
+}

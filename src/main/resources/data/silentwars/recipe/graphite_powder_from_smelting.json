@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": [
+    "silentwars:raw_graphite",
+    "silentwars:crushed_graphite",
+    "silentwars:graphite_ore",
+    "silentwars:deepslate_graphite_ore"
+  ],
+  "cookingtime": 200,
+  "experience": 0.45,
+  "result": {
+    "id": "silentwars:graphite_powder"
+  }
+}

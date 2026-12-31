@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TDT",
+    "IMI",
+    "BCB"
+  ],
+  "key": {
+    "T": "silentwars:titanium_ingot",
+    "D": "minecraft:diamond",
+    "I": "minecraft:iron_ingot",
+    "M": "silentwars:electric_motor",
+    "B": "silentwars:brass_ingot",
+    "C": "silentwars:circuit_board"
+  },
+  "result": {
+    "id": "silentwars:wafer_cutter",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:stone",
+    "minecraft:stone",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "silentwars:station_base",
+    "count": 4
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:zinc_ingot",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "silentwars:brass_ingot",
+    "count": 2
+  }
+}

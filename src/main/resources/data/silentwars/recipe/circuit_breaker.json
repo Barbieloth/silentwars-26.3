@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:disconnect",
+    "silentwars:fuse",
+    "silentwars:coil",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "silentwars:circuit_breaker",
+    "count": 1
+  }
+}

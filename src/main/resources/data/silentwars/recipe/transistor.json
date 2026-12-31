@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:silicon_wafer",
+    "silentwars:diode",
+    "silentwars:copper_wire"
+  ],
+  "result": {
+    "id": "silentwars:transistor",
+    "count": 3
+  }
+}

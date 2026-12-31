@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": [
+    "silentwars:raw_bauxite",
+    "silentwars:crushed_bauxite",
+    "silentwars:bauxite_ore",
+    "silentwars:deepslate_bauxite_ore"
+  ],
+  "cookingtime": 100,
+  "experience": 0.45,
+  "result": {
+    "id": "silentwars:aluminium_ingot"
+  }
+}

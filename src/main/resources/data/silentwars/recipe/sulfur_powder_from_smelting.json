@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": [
+    "silentwars:raw_sulfur",
+    "silentwars:crushed_sulfur",
+    "silentwars:sulfur_ore",
+    "silentwars:deepslate_sulfur_ore"
+  ],
+  "cookingtime": 200,
+  "experience": 0.45,
+  "result": {
+    "id": "silentwars:sulfur_powder"
+  }
+}

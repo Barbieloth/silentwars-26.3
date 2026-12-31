@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:lithium_carbonate",
+    "silentwars:cobalt_ingot",
+    "silentwars:graphite_powder",
+    "silentwars:aluminium_ingot"
+  ],
+  "result": {
+    "id": "silentwars:battery_cell",
+    "count": 2
+  }
+}

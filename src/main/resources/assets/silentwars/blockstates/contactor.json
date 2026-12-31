@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "silentwars:block/contactor"
+    },
+    "lit=true": {
+      "model": "silentwars:block/contactor_on"
+    }
+  }
+}

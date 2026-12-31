@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": [
+    "silentwars:raw_spodumene",
+    "silentwars:crushed_spodumene",
+    "silentwars:spodumene_ore",
+    "silentwars:deepslate_spodumene_ore"
+  ],
+  "cookingtime": 200,
+  "experience": 0.45,
+  "result": {
+    "id": "silentwars:lithium_carbonate"
+  }
+}

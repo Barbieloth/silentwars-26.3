@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:tungsten_ingot",
+    "silentwars:copper_wire"
+  ],
+  "result": {
+    "id": "silentwars:filament",
+    "count": 4
+  }
+}

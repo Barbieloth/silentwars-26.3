@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:ceramic_insulator",
+    "minecraft:copper_ingot",
+    "silentwars:brass_ingot"
+  ],
+  "result": {
+    "id": "silentwars:junction",
+    "count": 2
+  }
+}

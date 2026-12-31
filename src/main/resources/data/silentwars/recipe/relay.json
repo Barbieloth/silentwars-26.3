@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:coil",
+    "minecraft:iron_nugget",
+    "silentwars:silver_ingot"
+  ],
+  "result": {
+    "id": "silentwars:relay",
+    "count": 2
+  }
+}

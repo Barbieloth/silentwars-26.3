@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:copper_wire",
+    "silentwars:copper_wire",
+    "minecraft:paper",
+    "silentwars:sulfur_powder",
+    "minecraft:slime_ball"
+  ],
+  "result": {
+    "id": "silentwars:circuit_board",
+    "count": 2
+  }
+}

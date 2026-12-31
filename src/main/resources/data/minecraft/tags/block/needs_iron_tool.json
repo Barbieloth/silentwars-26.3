@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "silentwars:quartzite_ore",
+    "silentwars:deepslate_quartzite_ore",
+    "silentwars:bauxite_ore",
+    "silentwars:deepslate_bauxite_ore",
+    "silentwars:cassiterite_ore",
+    "silentwars:deepslate_cassiterite_ore",
+    "silentwars:galena_ore",
+    "silentwars:deepslate_galena_ore",
+    "silentwars:sphalerite_ore",
+    "silentwars:deepslate_sphalerite_ore",
+    "silentwars:pentlandite_ore",
+    "silentwars:deepslate_pentlandite_ore",
+    "silentwars:silver_ore",
+    "silentwars:deepslate_silver_ore",
+    "silentwars:cobaltite_ore",
+    "silentwars:deepslate_cobaltite_ore",
+    "silentwars:wolframite_ore",
+    "silentwars:deepslate_wolframite_ore",
+    "silentwars:graphite_ore",
+    "silentwars:deepslate_graphite_ore",
+    "silentwars:sulfur_ore",
+    "silentwars:deepslate_sulfur_ore",
+    "silentwars:spodumene_ore",
+    "silentwars:deepslate_spodumene_ore",
+    "silentwars:ilmenite_ore",
+    "silentwars:deepslate_ilmenite_ore"
+  ]
+}

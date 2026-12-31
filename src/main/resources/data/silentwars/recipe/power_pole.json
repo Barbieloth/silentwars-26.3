@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:stone"
+  ],
+  "result": {
+    "id": "silentwars:power_pole",
+    "count": 4
+  }
+}

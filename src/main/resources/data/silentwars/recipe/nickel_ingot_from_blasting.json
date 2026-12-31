@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": [
+    "silentwars:raw_pentlandite",
+    "silentwars:crushed_pentlandite",
+    "silentwars:pentlandite_ore",
+    "silentwars:deepslate_pentlandite_ore"
+  ],
+  "cookingtime": 100,
+  "experience": 0.45,
+  "result": {
+    "id": "silentwars:nickel_ingot"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:relay",
+    "silentwars:relay",
+    "silentwars:coil",
+    "minecraft:iron_ingot",
+    "silentwars:ceramic_insulator"
+  ],
+  "result": {
+    "id": "silentwars:contactor",
+    "count": 1
+  }
+}

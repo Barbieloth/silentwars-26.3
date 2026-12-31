@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "silentwars:block/wafer_cutter"
+    },
+    "lit=true": {
+      "model": "silentwars:block/wafer_cutter_on"
+    }
+  }
+}

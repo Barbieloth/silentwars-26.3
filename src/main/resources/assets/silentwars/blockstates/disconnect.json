@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "silentwars:block/disconnect"
+    },
+    "lit=true": {
+      "model": "silentwars:block/disconnect_on"
+    }
+  }
+}
