@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:coil",
+    "silentwars:coil",
+    "silentwars:ceramic_insulator",
+    "minecraft:iron_ingot",
+    "silentwars:control_board"
+  ],
+  "result": {
+    "id": "silentwars:grid_transformer",
+    "count": 1
+  }
+}

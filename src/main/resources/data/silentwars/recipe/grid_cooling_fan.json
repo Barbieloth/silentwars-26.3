@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:electric_motor",
+    "minecraft:iron_ingot",
+    "silentwars:aluminium_ingot",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "silentwars:grid_cooling_fan",
+    "count": 1
+  }
+}

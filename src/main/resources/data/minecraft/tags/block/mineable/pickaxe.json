@@ -64,6 +64,14 @@
     "silentwars:graph_plotter",
     "silentwars:creative_voltage_source",
     "silentwars:electronics_assembler",
-    "silentwars:board_tester"
+    "silentwars:board_tester",
+    "silentwars:generator_combustor",
+    "silentwars:generator_alternator",
+    "silentwars:generator_radiator",
+    "silentwars:thermal_generator",
+    "silentwars:grid_cooling_fan",
+    "silentwars:ground_rod",
+    "silentwars:grid_transformer",
+    "silentwars:analog_board_socket"
   ]
 }

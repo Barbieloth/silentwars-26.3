@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:circuit_board",
+    "silentwars:ceramic_insulator",
+    "silentwars:copper_wire",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "silentwars:analog_board_socket",
+    "count": 1
+  }
+}

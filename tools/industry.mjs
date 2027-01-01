@@ -20,6 +20,7 @@ const minerals = [
 ];
 const devices = {
   "generator": "Твердотопливный генератор",
+  "thermal_generator": "Тепловой генератор",
   "solar_panel": "Солнечная панель",
   "battery_bank": "Аккумуляторный блок",
   "crusher": "Дробилка",
@@ -33,6 +34,9 @@ const devices = {
   "industrial_lamp": "Промышленный светильник",
   "grid_port": "Буферный накопитель",
   "graph_plotter": "Графопостроитель",
+  "ground_rod": "Заземляющий электрод",
+  "grid_transformer": "Сетевой трансформатор",
+  "analog_board_socket": "Держатель аналоговой платы",
   "creative_voltage_source": "Творческий источник напряжения",
   "contactor":"Контактор",
   "signal_relay":"Управляемое реле",
@@ -76,7 +80,8 @@ const parts = {
   "diode_batch":"Набор для сборки диодов",
   "transistor_batch":"Набор для сборки транзисторов",
   "pcb_mounting_batch":"Набор для монтажа плат",
-  "unverified_control_board":"Непроверенная плата управления"
+  "unverified_control_board":"Непроверенная плата управления",
+  "analog_board":"Аналоговая плата"
 };
 const root = 'src/main/resources/', data = 'data/silentwars/', assets = 'assets/silentwars/';
 const id = s => 'silentwars:' + s;
@@ -215,7 +220,7 @@ for(const [key,ru,product,productRu,color,low,high,tries,size] of minerals) {
 json(data+'neoforge/biome_modifier/industrial_ores',{type:'neoforge:add_features',biomes:'#minecraft:is_overworld',features,step:'underground_ores'});
 
 
-const palette=[copper,'43495a','a7a4b3','d6aa58','d5b9ae','e68037','daab79','3c7fd7','677183','414b5a','454488','308064','20534d','76679a','d5e6e7','263878','66b180','4f878d','bab9c6','f2ead3','324e64','d96638',steel,gold,'c98a48','98443e','748fa8','b49947','866083','197454','a66844','3c5d83','4f7577','8e794a','938446'];
+const palette=[copper,'43495a','a7a4b3','d6aa58','d5b9ae','e68037','daab79','3c7fd7','677183','414b5a','454488','308064','20534d','76679a','d5e6e7','263878','66b180','4f878d','bab9c6','f2ead3','324e64','d96638',steel,gold,'c98a48','98443e','748fa8','b49947','866083','197454','a66844','3c5d83','4f7577','8e794a','938446','47816d'];
 Object.entries(parts).forEach(([key,ru],i)=>{
   let kind=key.endsWith('_cable')||['copper_wire','insulated_cable','coil','overhead_tool','surface_tool'].includes(key)?'spool':
     key.endsWith('board')?'board':key.endsWith('ingot')?'ingot':key==='silicon_wafer'||key==='solar_cell'?'disk':'part';
@@ -244,6 +249,10 @@ texture('block/station_plate',(p,f)=>{
 });
 baseTextures.foundation=id('block/station_plate');
 const hardware = {
+ "grid_cooling_fan": ["Вентилятор охлаждения","electric_motor iron_ingot aluminium_ingot redstone"],
+ "generator_combustor": ["Топка теплового генератора","electric_furnace copper_ingot iron_ingot ceramic_insulator"],
+ "generator_alternator": ["Альтернатор теплового генератора","electric_motor coil copper_ingot steel_beam"],
+ "generator_radiator": ["Радиатор теплового генератора","aluminium_ingot aluminium_ingot copper_ingot steel_beam"],
  "post_insulator": [
   "Опорный изолятор",
   "ceramic_insulator iron_ingot brass_ingot"
@@ -307,7 +316,7 @@ const hardware = {
 };
 const frames = new Set(["power_pole","steel_beam","lattice_column","station_base","station_fence"]);
 const layouts = {};
-for (const [key,color] of Object.entries({winding:'925031', core:'302e27', steel:'77776c', glaze:'754834',rubber:'302e28',aluminium:'aca99a'})) {
+for (const [key,color] of Object.entries({winding:'925031', core:'302e27', steel:'77776c', glaze:'754834',rubber:'302e28',aluminium:'aca99a', boiler_shell:'655548',alternator_shell:'515d5c', radiator_fin:'889087'})) {
   tile(key,color);
   baseTextures[key]=id('block/'+key);
 }
@@ -323,7 +332,42 @@ function assembly(key,on=false) {
     for(let y=bottom+2;y<=top-3;y+=2) add('glaze',x-r,y,z-r,x+r,y+1,z+r);
     add('steel',x-1,top-1,z-1,x+1,top,z+1);
   };
-  if(key==='station_base'){
+  if(key==='grid_cooling_fan'){
+    add('frame',1,0,2,15,2,14);
+    add('steel',0,2,3,16,4,13);
+    for(const x of [1,13])add('frame',x,4,3,x+2,15,13);
+    add('frame',1,14,3,15,16,13);
+    add('core',5,5,7,11,13,11);
+    add('aluminium',3,8,4,13,10,5);
+    add('aluminium',7,4,4,9,14,5);
+    add('winding',6,7,3,10,11,4);
+  }else if(key.startsWith('generator_')){
+    if(key==='generator_radiator'){
+      add('steel',2,0,2,14,2,14);
+      add('winding',4,0,5,12,6,11);
+      for(const x of [2,5,8,11,14])add('radiator_fin',x-1,3,2,x,13,14);
+      add('alternator_shell',.5,12,1,15.5,14,15);
+      add('winding',2,4,1,14,6,3);
+      add('winding',2,10,13,14,12,15);
+    }else{
+      add('frame',.5,0,0,15.5,2,16);
+      for(const z of [0,14])add('steel',4,4,z,12,10,z+2);
+      if(key==='generator_combustor'){
+        add('boiler_shell',1,2,2,15,13,14);
+        add('core',2,3,1.5,14,11,2.5);
+        add('winding',4,5,1.25,12,8,2);
+        for(const z of [2.5,12.5])add('steel',.5,10,z,15.5,13.5,z+1);
+        add('ceramic',5,13,5,11,14,11);
+        add('steel',5.5,14,5.5,10.5,16,10.5);
+      }else{
+        add('alternator_shell',2,3,2,14,13,14);
+        for(const x of [1,13])for(const z of [3,6,9,12])
+          add('radiator_fin',x,4,z,x+2,11,z+1);
+        add('steel',4,13,4,12,16,12);
+        add('winding',5,15,5,11,16,11);
+      }
+    }
+  }else if(key==='station_base'){
     add('frame',0,0,0,16,15,16);
     add('steel',0,15,0,16,16,16);
     for(const face of ['up','north','south','west','east'])elements.at(-1).faces[face].texture='#foundation';
@@ -414,7 +458,7 @@ for(const [key,[ru]] of Object.entries(hardware)){
 const finishes={
   generator:'635e45',solar_panel:'5b615b',battery_bank:'4a5142',crusher:'84603c',
   electric_furnace:'68564b',wafer_cutter:'848b80',junction:'646553',disconnect:'6c604d',
-  graph_plotter:'6e7163',creative_voltage_source:'434951',electronics_assembler:'5a6665',board_tester:'746b57',industrial_lamp:'6b6659',grid_port:'4c635a',contactor:'575c4d',signal_relay:'746c59',
+  graph_plotter:'6e7163',creative_voltage_source:'434951',electronics_assembler:'5a6665',board_tester:'746b57',ground_rod:'796c58',grid_transformer:'59625d',analog_board_socket:'5f6956',thermal_generator:'535b56',industrial_lamp:'6b6659',grid_port:'4c635a',contactor:'575c4d',signal_relay:'746c59',
   circuit_breaker:'877f69',ammeter:'444c48',voltmeter:'524f46',wattmeter:'46544e'
 };
 const enamel='b4aa88',black='262622',oxide='824c30',nickel='9b9b8f';
@@ -517,9 +561,17 @@ function machine(key,on,k){
   };
   if(key==='junction'){
     for(const x of [6,2,14,10])lug(x,3.5);
+  }else if(key==='ground_rod'){
+    lug(8,3.5);
+  }else if(key==='grid_transformer'){
+    lug(5,3.5,'terminal_red');
+    lug(11,3.5,'terminal_blue');
+    lug(5,8.5,'terminal_red');
+    lug(11,8.5,'terminal_blue');
   }else{
     lug(narrow?5:6,3.5,'terminal_red');
     lug(narrow?11:14,3.5,'terminal_blue');
+    if(key==='wattmeter')lug(8,7);
   }
   if(key==='junction'){
     body(.25,6,3,15.75,11.5,15.5);
@@ -527,6 +579,30 @@ function machine(key,on,k){
     for(const x of [6,2,14,10])lug(x,8.5);
     body(0,11.5,1.75,16,13,16);
     face(5,11.5,1.5,11,13,1.75,'data_plate');
+  }else if(key==='ground_rod'){
+    add('aged_copper',6.5,6,6.5,9.5,13,9.5);
+    add('zinc',4,6,4,12,7,12);
+    add('brass',6,12,6,10,13.5,10);
+    add('aged_copper',3,5.5,7,13,6.5,9);
+  }else if(key==='grid_transformer'){
+    add('bakelite',1,6,2.5,15,11,3);
+    add('cast_iron',1,11,1,15,12,15);
+    for(const x of [4,12])coil(x,10,6,14,2.75);
+    add('zinc',1,14,5,15,15,15,{up:'heat_sink'});
+    add('paint',1,6,14,15,15,16);
+  }else if(key==='analog_board_socket'){
+    body(1,6,3,15,8,14);
+    add('cast_iron',1,8,4,15,9,14);
+    add('photovoltaic',3,9,5,13,9.5,13);
+    for(const x of [1.5,13])add('zinc',x,9,4,x+1.5,10.5,14);
+    face(3,6,2,13,8,3,'data_plate');
+  }else if(key==='thermal_generator'){
+    body(.5,6,3,15.5,13,14);
+    add('cast_iron',3,4,14,13,10,16);
+    face(2,7,2,13.5,12.5,3);
+    face(3,6,2,12,7,3,'warning_band');
+    add('zinc',1,13,3,15,14,15,{up:'heat_sink'});
+    for(const x of [1,14])add('cast_iron',x,6,2,x+1,13,14);
   }else if(key==='generator'){
     body(.5,6,3,10.5,13.5,15);
     face(1.25,6.5,2,9.75,13,3);
@@ -699,6 +775,11 @@ name('grid.silentwars.graph_time','−8 с                         Сейчас'
 name('grid.silentwars.unlimited','Без топлива','Fuel-free');
 name('grid.silentwars.source_on','Выход вкл.','Output on');
 name('grid.silentwars.source_off','Выход выкл.','Output off');
+name('grid.silentwars.waveform_peak','Пик · %s В','Peak · %s V');
+name('grid.silentwars.waveform_0','Постоянное','DC');
+name('grid.silentwars.waveform_1','0,25 Гц','0.25 Hz');
+name('grid.silentwars.waveform_2','0,5 Гц','0.5 Hz');
+name('grid.silentwars.waveform_3','1 Гц','1 Hz');
 
 // Emit only data. GridGeometry rotates the same geometry on client and dedicated server.
 const entries=Object.entries(layouts).map(([key,{elements,pins}])=>{
@@ -721,6 +802,10 @@ function appendTag(path, additions) {
 }
 appendTag('data/minecraft/tags/block/mineable/pickaxe',pickaxe);
 appendTag('data/minecraft/tags/block/needs_iron_tool',iron);
+appendTag('data/silentwars/tags/block/conductive_ground',[
+  'minecraft:copper_block','minecraft:iron_block','minecraft:water',
+  'minecraft:wet_sponge','minecraft:clay','minecraft:mud'
+]);
 
 
 
@@ -755,6 +840,11 @@ craft('transistor_batch',1,'silicon_wafer diode copper_wire');
 craft('pcb_mounting_batch',1,'circuit_board resistor transistor capacitor solder');
 craft('electronics_assembler',1,'electric_motor iron_ingot aluminium_ingot copper_wire glass_pane');
 craft('board_tester',1,'meter iron_ingot copper_wire resistor glass_pane');
+craft('thermal_generator',1,'generator control_board steel_beam copper_wire');
+craft('ground_rod',1,'copper_ingot copper_ingot iron_ingot');
+craft('grid_transformer',1,'coil coil ceramic_insulator iron_ingot control_board');
+craft('analog_board_socket',1,'circuit_board ceramic_insulator copper_wire iron_ingot');
+craft('analog_board',1,'circuit_board resistor capacitor coil solder');
 shaped('coil',2,'WWW/WIW/WWW',{W:'copper_wire',I:'iron_ingot'});
 shaped('electric_motor',1,'ICI/BRB/ICI',{I:'iron_ingot',C:'coil',B:'brass_ingot',R:'redstone'});
 shaped('overhead_tool',1,' B /ICI/ S ',{B:'brass_ingot',I:'iron_ingot',C:'coil',S:'stick'});
@@ -799,6 +889,7 @@ json(data+'advancement/recipes/industry',{
 });
 name('itemGroup.silentwars.industry','Silent Wars · Промышленность','Silent Wars · Industry');
 name('block.silentwars.grid_port','Буферный накопитель','Buffer bank');
+name('gamerule.silentwars.closed_circuits','Замкнутые электрические цепи','Closed electrical circuits');
 name('item.silentwars.pcb_mounting_batch','Набор для монтажа плат','PCB Mounting Batch');
 name('item.silentwars.meter','Мультиметр','Multimeter');
 const labels={
@@ -807,11 +898,19 @@ const labels={
   electronics_result:['%s → %s × %s','%s → %s × %s'],
   storage:['Запас энергии','Energy stored'],lines:['Линий · %s','Lines · %s'],
   run:['Работа','Running'], idle:['Ожидание','Standby'], full_output:['Выход занят','Output full'],
+  structure_incomplete:['Нет секций','Incomplete'],
+  structure_sections:['Секции %s / %s','Sections %s / %s'],
+  structure_guide:['Все секции смотрят в ту же сторону','Face every section the same way'],
+  structure_part:['%s: назад %s, вверх %s','%s: %s back, %s up'],
   low_power:['Нет энергии','Low power'], power_set:['Выход · %s В','Output · %s V'],
   control:['Управление','Control'], enabled:['Разрешено','Enabled'], disabled:['Отключено','Disabled'],
   input_signal:['Сигнал · %s / 15','Signal · %s / 15'], charge:['Заряд','Charge'],
   pin_positive:['Вход (+)','Input (+)'],
   pin_negative:['Выход (−)','Output (−)'],
+  pin_reference:['Опорная клемма напряжения','Voltage reference terminal'],
+  pin_primary:['Первичная обмотка · клемма %s','Primary winding · terminal %s'],
+  pin_secondary:['Вторичная обмотка · клемма %s','Secondary winding · terminal %s'],
+  pin_ground:['Заземление','Ground'],
   pin_input:['Входная клемма %s','Input terminal %s'],
   pin_output:['Выходная клемма %s','Output terminal %s'],
   pin_bidirectional:['Вход / выход · клемма %s','Input / output · terminal %s'],
@@ -820,6 +919,20 @@ const labels={
   pin_busy:[' · занята',' · occupied'],
   pin_free:[' · свободна',' · free'],
   limited:[' · Ограничение тока',' · Current limited'],
+  cable_overrated:[' · Превышен номинальный ток',' · Cable current above rating'],
+  temperature:['%s °C','%s °C'],
+  heat_tripped:[' · Тепловая защита',' · Thermal protection'],
+  heat_alarm:['Перегрев','Overheated'],
+  analog_resistor:['Резистор','Resistor'],
+  analog_capacitor:['Конденсатор','Capacitor'],
+  analog_inductor:['Катушка','Inductor'],
+  analog_series:['Последовательная цепь RLC','Series RLC circuit'],
+  turns_ratio:['Витки %s : %s','Turns %s : %s'],
+  isolated_windings:['Изолированные обмотки','Isolated windings'],
+  transformer_hint:['Две пары клемм переменного тока','Two pairs of AC terminals'],
+  ground_disconnected:['Нет контакта с грунтом','No ground contact'],
+  probe_first:['Первый щуп установлен. Выберите вторую клемму.','First probe set. Select the other terminal.'],
+  probe_unavailable:['Нет общего измеряемого контура','No shared measurable circuit'],
   tripped:[' · Автомат отключён',' · Breaker tripped'],
   pcb:['Редактор платы','Board editor'],
   trace:['Дорожка','Trace'],input:['Вход','Input'],output:['Выход','Output'],

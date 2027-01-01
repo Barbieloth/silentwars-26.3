@@ -79,9 +79,16 @@ public final class WireRenderer {
         int port=Terminals.aimed(node,hit.getLocation());
         if (port<0) return null;
         boolean polarized=Terminals.polarizedPanel(node.device());
-        String role=polarized ? (port==0 ? "positive" : "negative") : Terminals.role(node.device());
-        int color=polarized && port==0 ? 0xffff524d : 0xff388dff;
-        var label=Component.translatable("grid.silentwars.pin_"+role,port+1);
+        String role=switch (node.device()) {
+            case GRID_TRANSFORMER -> port<2?"primary":"secondary";
+            case GROUND_ROD -> "ground";
+            case WATTMETER -> port==2?"reference":port==0?"positive":"negative";
+            default -> polarized ? (port==0?"positive":"negative") : Terminals.role(node.device());
+        };
+        boolean red=polarized && port==0 || node.device()==Industry.Device.GRID_TRANSFORMER && port%2==0;
+        int color=node.device()==Industry.Device.GROUND_ROD ? 0xff6bcc80 : red ? 0xffff524d : 0xff388dff;
+        int number=node.device()==Industry.Device.GRID_TRANSFORMER ? port%2+1 : port+1;
+        var label=Component.translatable("grid.silentwars.pin_"+role,number);
         if (node.device().isolatedPairs())
             label.append(Component.translatable("grid.silentwars.pin_channel",port/2+1));
         label.append(Component.translatable(Terminals.available(node,port)

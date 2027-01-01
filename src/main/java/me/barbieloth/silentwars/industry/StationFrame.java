@@ -23,6 +23,8 @@ final class StationFrame extends Block {
         registerDefaultState(defaultBlockState().setValue(FRONT, Direction.NORTH));
     }
 
+    boolean matches(String model) { return id.equals(model); }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) {
         builder.add(FRONT);

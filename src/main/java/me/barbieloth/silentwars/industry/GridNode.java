@@ -55,7 +55,9 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
     public void onLoad() {
         super.onLoad();
         if (level instanceof ServerLevel world) {
-            WireStore.get(world).restore(world,this,legacyRoutes);
+            var store=WireStore.get(world);
+            store.restore(world,this,legacyRoutes);
+            if (device==Device.GROUND_ROD) store.electrodes.add(getBlockPos());
             legacyRoutes = false;
         }
     }
@@ -64,8 +66,18 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
     final GridNetwork network = new GridNetwork();
     public static final int GRAPH_SAMPLES = 32;
     public static final int GRAPH_SCALE = 2400;
-    private static final Codec<List<Integer>> GRAPH_CODEC = Codec.intRange(0,GRAPH_SCALE).listOf(GRAPH_SAMPLES,GRAPH_SAMPLES);
+    private static final Codec<List<Integer>> GRAPH_CODEC = Codec.intRange(-GRAPH_SCALE,GRAPH_SCALE).listOf(GRAPH_SAMPLES,GRAPH_SAMPLES);
     private final int[] graph;
+    private int waveform;
+    private double temperature=GridThermals.AMBIENT;
+    private boolean heatTripped;
+    private double electricalHeat;
+    private long groundScanned=Long.MIN_VALUE;
+    private double groundResistance=Double.POSITIVE_INFINITY;
+    private double transformerBias;
+    private int turnsRatio=1;
+    private long lastTransformerPass=Long.MIN_VALUE;
+    private double capacitorVoltage, inductorCurrent;
     private int progress;
     private int burn;
     int voltage=240;
@@ -86,6 +98,7 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         int capacity = device.conductor() ? 0 : switch (device) {
             case BATTERY_BANK -> 100_000;
             case GRID_PORT -> 16_000;
+            case THERMAL_GENERATOR -> 12_000;
             case INDUSTRIAL_LAMP -> 100;
             case GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE -> 0;
             default -> 4000;
@@ -98,7 +111,7 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
     }
 
     private void sampleVoltage(long now) {
-        int sample = Math.clamp(network.voltageTenths(now),0,GRAPH_SCALE);
+        int sample = Math.clamp(network.voltageTenths(now),-GRAPH_SCALE,GRAPH_SCALE);
         if (Arrays.stream(graph).allMatch(value -> value == sample)) return;
         System.arraycopy(graph,1,graph,0,graph.length-1);
         graph[graph.length-1]=sample;
@@ -121,13 +134,75 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         return signal==0;
     }
 
+    double groundResistance(long ticks) {
+        if (groundScanned==Long.MIN_VALUE || ticks-groundScanned>=20) {
+            groundScanned=ticks;
+            groundResistance=GroundElectrode.resistance(level,getBlockPos());
+        }
+        return groundResistance;
+    }
+
+    double capacitorVoltage() { return capacitorVoltage; }
+    double inductorCurrent() { return inductorCurrent; }
+    void sampleBoard(double capacitor,double current) {
+        capacitorVoltage=Math.clamp(capacitor,-100_000,100_000);
+        inductorCurrent=Math.clamp(current,-100_000,100_000);
+        setChanged();
+    }
+
+    private void resetAnalogBoard() {
+        capacitorVoltage=inductorCurrent=0;
+    }
+
+    int turnsRatio() { return turnsRatio; }
+    double secondaryRatio() { return Math.scalb(1,turnsRatio-2); }
+
+    void cycleTurnsRatio() {
+        turnsRatio=(turnsRatio+1)%5;
+        sync();
+    }
+
+    double transformerBias() { return transformerBias; }
+    void samplePrimary(double volts,long time) {
+        long elapsed=lastTransformerPass==Long.MIN_VALUE ? 1 : Math.max(1,time-lastTransformerPass);
+        transformerBias+=(volts-transformerBias)*(1-Math.exp(-elapsed/8.));
+        lastTransformerPass=time;
+        setChanged();
+    }
+
+    double temperature() { return temperature; }
+    boolean heatTripped() { return heatTripped; }
+    void electricalHeat(double watts) { electricalHeat+=Math.max(0,watts); }
+
     boolean running() { return getBlockState().getValue(GridBlock.LIT); }
     boolean enabled() { return enabled; }
-    int workPercent() { return device==Device.GENERATOR ? burn*100/80 : progress*5; }
+    int workPercent() { return device.fueledGenerator() ? burn*100/80 : progress*5; }
+
+    int generatorStructure() {
+        return level==null ? 0 : ThermalGenerator.structure(level,getBlockPos(),getBlockState().getValue(StationFrame.FRONT));
+    }
 
     void cycleVoltage() {
         voltage=voltage==240 ? 120 : voltage==120 ? 48 : 240;
         sync();
+    }
+
+    int waveform() { return waveform; }
+
+    void cycleWaveform() {
+        waveform=(waveform+1)%4;
+        sync();
+    }
+
+    double sourceEmf(long ticks) {
+        if (waveform==0) return voltage;
+        // Periods are integer game ticks so the phase remains stable after reloading a world.
+        int period=switch (waveform) {
+            case 1 -> 80;
+            case 2 -> 40;
+            default -> 20;
+        };
+        return voltage*Math.sin(2*Math.PI*Math.floorMod(ticks,period)/period);
     }
 
     void toggle() {
@@ -160,19 +235,29 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         if (now % GridNetwork.INTERVAL != 0 || device.conductor() && !device.switched() && !device.instrument()) {
             return;
         }
+        boolean canSupply=!heatTripped && (device!=Device.THERMAL_GENERATOR || generatorStructure()==ThermalGenerator.COMPLETE);
         boolean active = switch (device) {
-            case GENERATOR -> generate();
-            case SOLAR_PANEL -> world.dimensionType().hasSkyLight() && world.isBrightOutside()
+            case GENERATOR -> canSupply && generate(100);
+            case THERMAL_GENERATOR -> canSupply && generate(ThermalGenerator.ENERGY_PER_PASS);
+            case SOLAR_PANEL -> canSupply && world.dimensionType().hasSkyLight() && world.isBrightOutside()
                     && world.canSeeSky(getBlockPos().above()) && fill(world.isRaining() ? 10 : 40);
-            case INDUSTRIAL_LAMP -> spend(5);
+            case INDUSTRIAL_LAMP -> !heatTripped && spend(5);
             case DISCONNECT, TRIPLE_SWITCH, CONTACTOR, SIGNAL_RELAY, CIRCUIT_BREAKER -> connected();
             case VOLTMETER, AMMETER, WATTMETER, GRAPH_PLOTTER -> network.active(now);
             case CREATIVE_VOLTAGE_SOURCE -> enabled;
             case BATTERY_BANK, GRID_PORT -> energy.amount() > 0;
-            default -> process();
+            default -> !heatTripped && process();
         };
-        if (device.source() && (device==Device.CREATIVE_VOLTAGE_SOURCE ? enabled : energy.amount()>0) && !links.wires.isEmpty()) {
-            GridNetwork.dispatch(world, this);
+        if ((device.source() || device==Device.ANALOG_BOARD_SOCKET) && !links.wires.isEmpty()) {
+            if (GridNetwork.closedMode(world)) {
+                ClosedGridNetwork.dispatch(world,this);
+            } else if (device.source() && canSupply && (device==Device.CREATIVE_VOLTAGE_SOURCE ? enabled : energy.amount()>0)) {
+                GridNetwork.dispatch(world,this);
+            }
+        }
+        if (device.machine() || device.fueledGenerator() || device==Device.INDUSTRIAL_LAMP) {
+            updateTemperature(world,active ? device.processingEnergy()*.4 : 0);
+            active &= !heatTripped;
         }
         var state = getBlockState();
         if (state.getValue(GridBlock.LIT) != active) {
@@ -180,8 +265,19 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         }
     }
 
-    private boolean generate() {
-        if (energy.amount() + 100 > energy.getCapacityAsInt()) {
+    private void updateTemperature(ServerLevel world,double workHeat) {
+        double next=GridThermals.machine(world,getBlockPos(),temperature,electricalHeat+workHeat);
+        electricalHeat=0;
+        boolean tripped=heatTripped ? next>GridThermals.RESET : next>=GridThermals.TRIP;
+        if (next!=temperature || tripped!=heatTripped) {
+            temperature=next;
+            heatTripped=tripped;
+            setChanged();
+        }
+    }
+
+    private boolean generate(int rate) {
+        if (energy.amount() + rate > energy.getCapacityAsInt()) {
             return false;
         }
         if (burn == 0) {
@@ -192,7 +288,7 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
             burn = 80;
         }
         burn--;
-        return fill(100);
+        return fill(rate);
     }
 
     private boolean fill(int amount) {
@@ -238,19 +334,21 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
                 || !owner.level().mayInteract(owner, getBlockPos())) {
             return;
         }
-        if (device.programmable() && stack.is(item("logic_board")) && owner.mayBuild()) {
-            if (getItem(0).isEmpty() && BoardDesign.check(BoardDesign.read(stack)).valid()) {
+        if (device.boardSocket() && stack.is(item(device.programmable()?"logic_board":"analog_board")) && owner.mayBuild()) {
+            if (getItem(0).isEmpty() && accepts(device,stack)) {
                 setItem(0,stack.split(1));
                 sync();
             }
             return;
         }
-        if (device.programmable() && stack.isEmpty() && owner.isShiftKeyDown() && owner.mayBuild()) {
+        if (device.boardSocket() && stack.isEmpty() && owner.isShiftKeyDown() && owner.mayBuild()) {
             owner.getInventory().placeItemBackInInventory(removeItem(0,1),net.minecraft.util.Prediction.SERVER_ONLY);
             sync();
             return;
         }
         if (stack.is(item("meter"))) {
+            if (!owner.isShiftKeyDown() && GridNetwork.closedMode(owner.level())
+                    && ClosedGridNetwork.measure(owner,this,stack,hit)) return;
             if (owner.isShiftKeyDown() && device.source() && owner.mayBuild()
                     && (device!=Device.CREATIVE_VOLTAGE_SOURCE || owner.isCreative())) {
                 cycleVoltage();
@@ -271,7 +369,7 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
             links.cut(owner, stack, hit);
             return;
         }
-        if (stack.isEmpty() && !owner.isShiftKeyDown() && (device.machine() || device.source() || device.programmable() || graph!=null)) {
+        if (stack.isEmpty() && !owner.isShiftKeyDown() && (device.machine() || device.source() || device.boardSocket() || graph!=null || device==Device.GRID_TRANSFORMER)) {
             GridMenu.open(owner,this);
             return;
         }
@@ -300,7 +398,7 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
     private void report(ServerPlayer owner) {
         owner.sendOverlayMessage(Component.translatable("grid.silentwars.status", energy.getAmountAsInt(),
                 energy.getCapacityAsInt(), links.wires.size(), getItem(0).getCount(), getItem(1).getCount(),
-                device == Device.GENERATOR ? burn * 100 / 80 : progress * 5,
+                workPercent(),
                 network.report(this,level.getGameTime())));
     }
 
@@ -325,6 +423,17 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         output.putDouble("joules",energy.amount());
         output.putInt("voltage",voltage);
         output.putBoolean("tripped",tripped);
+        if (device==Device.GRID_TRANSFORMER) {
+            output.putDouble("magnetic_bias",transformerBias);
+            output.putInt("turns_ratio",turnsRatio);
+        }
+        if (device==Device.ANALOG_BOARD_SOCKET) {
+            output.putDouble("capacitor_voltage",capacitorVoltage);
+            output.putDouble("inductor_current",inductorCurrent);
+        }
+        if (temperature>GridThermals.AMBIENT) output.putDouble("temperature",temperature);
+        if (heatTripped) output.putBoolean("heat_tripped",true);
+        if (device==Device.CREATIVE_VOLTAGE_SOURCE) output.putInt("waveform",waveform);
         if (graph!=null) output.store("voltage_history",GRAPH_CODEC,Arrays.stream(graph).boxed().toList());
     }
 
@@ -349,12 +458,26 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         energy.set(input.getDoubleOr("joules",input.getIntOr("energy",0)));
         voltage=switch(input.getIntOr("voltage",240)) { case 48 -> 48; case 120 -> 120; default -> 240; };
         tripped=input.getBooleanOr("tripped",false);
+        capacitorVoltage=readElectricState(input,"capacitor_voltage");
+        inductorCurrent=readElectricState(input,"inductor_current");
+        turnsRatio=Math.clamp(input.getIntOr("turns_ratio",1),0,4);
+        double bias=input.getDoubleOr("magnetic_bias",0);
+        transformerBias=Double.isFinite(bias)?Math.clamp(bias,-100_000,100_000):0;
+        double degrees=input.getDoubleOr("temperature",GridThermals.AMBIENT);
+        temperature=Double.isFinite(degrees)?Math.clamp(degrees,GridThermals.AMBIENT,1000):GridThermals.AMBIENT;
+        heatTripped=input.getBooleanOr("heat_tripped",false) && temperature>GridThermals.RESET;
+        waveform=Math.clamp(input.getIntOr("waveform",0),0,3);
         if (graph!=null) {
             Arrays.fill(graph,0);
             input.read("voltage_history",GRAPH_CODEC).ifPresent(samples -> {
                 for (int i=0;i<graph.length;i++) graph[i]=samples.get(i);
             });
         }
+    }
+
+    private static double readElectricState(ValueInput input,String key) {
+        double value=input.getDoubleOr(key,0);
+        return Double.isFinite(value)?Math.clamp(value,-100_000,100_000):0;
     }
 
     @Override
@@ -370,6 +493,7 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (level instanceof ServerLevel world) {
+            if (device==Device.GROUND_ROD) WireStore.get(world).electrodes.remove(pos);
             for (Wire wire : wires()) {
                 links.remove(world, wire, true);
             }
@@ -381,7 +505,7 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         if (dir == Direction.DOWN) {
             return device.machine() ? OUTPUT : NONE;
         }
-        return device.machine() || device == Device.GENERATOR ? INPUT : NONE;
+        return device.machine() || device.fueledGenerator() ? INPUT : NONE;
     }
 
     @Override public boolean canPlaceItem(int slot, ItemStack stack) {
@@ -392,8 +516,11 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
     }
 
     static boolean accepts(Device device,ItemStack stack) {
-        if (device.programmable()) return stack.is(item("logic_board")) && BoardDesign.check(BoardDesign.read(stack)).valid();
-        if (device == Device.GENERATOR) {
+        if (device.boardSocket()) {
+            boolean analog=device==Device.ANALOG_BOARD_SOCKET;
+            return stack.is(item(analog?"analog_board":"logic_board")) && BoardDesign.check(BoardDesign.read(stack),analog).valid();
+        }
+        if (device.fueledGenerator()) {
             return stack.is(Items.COAL) || stack.is(Items.CHARCOAL);
         }
         return device.machine() && Industry.process(device, stack.getItem()) != Items.AIR;
@@ -413,23 +540,27 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         var removed = slots.removeItem(slot, count);
         if (slot == 0 && getItem(0).isEmpty()) {
             progress = 0;
+            if (device==Device.ANALOG_BOARD_SOCKET) resetAnalogBoard();
         }
         return removed;
     }
     @Override public ItemStack removeItemNoUpdate(int slot) {
         if (slot == 0) {
             progress = 0;
+            if (device==Device.ANALOG_BOARD_SOCKET) resetAnalogBoard();
         }
         return slots.removeItemNoUpdate(slot);
     }
     @Override public void setItem(int slot, ItemStack stack) {
         if (slot == 0 && !ItemStack.isSameItemSameComponents(stack, getItem(0))) {
             progress = 0;
+            if (device==Device.ANALOG_BOARD_SOCKET) resetAnalogBoard();
         }
         slots.setItem(slot, stack);
     }
     @Override public void clearContent() {
         slots.clearContent();
+        if (device==Device.ANALOG_BOARD_SOCKET) resetAnalogBoard();
         progress = 0;
     }
 }

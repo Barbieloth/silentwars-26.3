@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:electric_furnace",
+    "minecraft:copper_ingot",
+    "minecraft:iron_ingot",
+    "silentwars:ceramic_insulator"
+  ],
+  "result": {
+    "id": "silentwars:generator_combustor",
+    "count": 1
+  }
+}

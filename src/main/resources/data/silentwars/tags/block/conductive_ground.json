@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:copper_block",
+    "minecraft:iron_block",
+    "minecraft:water",
+    "minecraft:wet_sponge",
+    "minecraft:clay",
+    "minecraft:mud"
+  ]
+}

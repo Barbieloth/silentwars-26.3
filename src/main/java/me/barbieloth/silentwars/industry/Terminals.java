@@ -25,13 +25,13 @@ public final class Terminals {
         return switch (device) {
             case GENERATOR, SOLAR_PANEL, BATTERY_BANK, GRID_PORT, CRUSHER, ELECTRIC_FURNACE, WAFER_CUTTER,
                     DISCONNECT, INDUSTRIAL_LAMP, JUNCTION, CONTACTOR, SIGNAL_RELAY, CIRCUIT_BREAKER,
-                    AMMETER, VOLTMETER, WATTMETER, GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE, ELECTRONICS_ASSEMBLER, BOARD_TESTER -> true;
+                    AMMETER, VOLTMETER, WATTMETER, GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE, ELECTRONICS_ASSEMBLER, BOARD_TESTER, THERMAL_GENERATOR, GROUND_ROD, GRID_TRANSFORMER, ANALOG_BOARD_SOCKET -> true;
             default -> false;
         };
     }
 
     public static boolean polarizedPanel(Device device) {
-        return panel(device) && device != Device.JUNCTION;
+        return panel(device) && device!=Device.JUNCTION && device!=Device.GROUND_ROD && device!=Device.GRID_TRANSFORMER;
     }
 
     private static boolean widePanel(Device device) {

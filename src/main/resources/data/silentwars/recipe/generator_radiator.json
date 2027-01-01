@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:aluminium_ingot",
+    "silentwars:aluminium_ingot",
+    "minecraft:copper_ingot",
+    "silentwars:steel_beam"
+  ],
+  "result": {
+    "id": "silentwars:generator_radiator",
+    "count": 1
+  }
+}

@@ -1,6 +1,7 @@
 package me.barbieloth.silentwars.client.screen;
 
 import me.barbieloth.silentwars.industry.BoardDesign;
+import me.barbieloth.silentwars.industry.Industry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
@@ -15,7 +16,9 @@ import static me.barbieloth.silentwars.industry.BoardDesign.*;
 public final class BoardScreen extends Screen {
     private static final int CELL=18, W=296, H=204;
     private static final String[] TOOLS={"trace","input","output","invert","attenuate","boost","erase"};
+    private static final String[] ANALOG_TOOLS={"trace","input","output","analog_resistor","analog_capacitor","analog_inductor","erase"};
     private int left,top,slot,tool;
+    private boolean analog;
     private String previous;
     private char[] cells;
     private BoardDesign.Circuit compiled;
@@ -32,14 +35,15 @@ public final class BoardScreen extends Screen {
         top=(height-H)/2;
         if (cells==null) {
             slot=minecraft.player.getInventory().getSelectedSlot();
+            analog=minecraft.player.getMainHandItem().is(Industry.item("analog_board"));
             previous=BoardDesign.read(minecraft.player.getMainHandItem());
             cells=previous.toCharArray();
-            compiled=check(previous);
+            compiled=check(previous,analog);
         }
         drawing=-1;
         for (int i=0;i<TOOLS.length;i++) {
             int id=i;
-            addRenderableWidget(new Control(i,top+29+i*18,18,label(TOOLS[i]),button -> tool=id));
+            addRenderableWidget(new Control(i,top+29+i*18,18,label((analog?ANALOG_TOOLS:TOOLS)[i]),button -> tool=id));
         }
         save=addRenderableWidget(new Control(-1,top+177,19,label("save"),button -> {
             if (!compiled.valid()) return;
@@ -66,7 +70,7 @@ public final class BoardScreen extends Screen {
             if (hot) g.fill(x+1,y+1,x+getWidth()-1,bottom-1,tone);
             if (id>=0) {
                 if (id==tool) g.fill(x,y,x+2,bottom,0xff8affce);
-                g.text(BoardScreen.this.font,""+PARTS.charAt(id),x+6,y+5,0xfff4bc6e,false);
+                g.text(BoardScreen.this.font,""+(analog?ANALOG_PARTS:PARTS).charAt(id),x+6,y+5,0xfff4bc6e,false);
             }
             g.text(BoardScreen.this.font,getMessage(),x+(id<0 ? 10 : 20),y+(id<0 ? 6 : 5),
                     active ? 0xffe2ebea : 0xff74858c,false);
@@ -109,8 +113,8 @@ public final class BoardScreen extends Screen {
 
     private void paint(int i,int button) {
         if (i<0) return;
-        cells[i]=button==MOUSE_BUTTON_RIGHT ? '.' : PARTS.charAt(tool);
-        compiled=check(new String(cells));
+        cells[i]=button==MOUSE_BUTTON_RIGHT ? '.' : (analog?ANALOG_PARTS:PARTS).charAt(tool);
+        compiled=check(new String(cells),analog);
         save.active=compiled.valid();
     }
 

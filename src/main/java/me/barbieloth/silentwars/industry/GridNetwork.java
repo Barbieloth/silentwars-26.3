@@ -1,5 +1,6 @@
 package me.barbieloth.silentwars.industry;
 
+import me.barbieloth.silentwars.registry.ModGameRules;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,11 +16,41 @@ final class GridNetwork {
     private static final int MAX_NODES = 256;
     private long window = Long.MIN_VALUE;
     private double volts, amps, watts;
+    private long closedVisit=Long.MIN_VALUE, closedResult=Long.MIN_VALUE;
     private boolean limited;
+    private ClosedGridNetwork.TerminalReading[] terminals;
 
     private record Channel(GridNode node,int lane) {}
     private record Edge(int a,int b,Wire wire,double r) {}
     record Reading(long window,double volts,double amps,double loss,boolean limited) {}
+
+    static boolean closedMode(ServerLevel level) {
+        return level.getGameRules().get(ModGameRules.CLOSED_CIRCUITS.get());
+    }
+
+    boolean closedVisited(long time) { return closedVisit==time; }
+    boolean closedReading(long time) { return closedResult==time; }
+    void markClosed(long time) {
+        closedVisit=time;
+        if (terminals!=null) Arrays.fill(terminals,null);
+    }
+
+    void recordTerminal(int pin,ClosedGridNetwork.TerminalReading reading) {
+        if (terminals==null) terminals=new ClosedGridNetwork.TerminalReading[8];
+        terminals[pin]=reading;
+    }
+
+    ClosedGridNetwork.TerminalReading terminal(int pin) {
+        return terminals==null || pin<0 || pin>=terminals.length ? null : terminals[pin];
+    }
+
+    void recordClosed(long time,double v,double i,double w) {
+        window=closedResult=time;
+        volts=Math.abs(v)<1e-7 ? 0 : v;
+        amps=i;
+        watts=w;
+        limited=false;
+    }
 
     private void record(long time,double v,double i,boolean limit) {
         if (time!=window) {
@@ -27,6 +58,7 @@ final class GridNetwork {
             limited=false;
             window=time;
         }
+        closedResult=Long.MIN_VALUE;
         amps+=i;
         watts+=v*i;
         volts=Math.max(volts,v);
@@ -37,7 +69,7 @@ final class GridNetwork {
         return window>=time/INTERVAL-1 ? (int)Math.clamp(Math.round(watts),0,32767) : 0;
     }
 
-    boolean active(long time) { return window>=time/INTERVAL-1 && volts>0; }
+    boolean active(long time) { return window>=time/INTERVAL-1 && (Math.abs(volts)>0 || amps>0); }
 
     int voltageTenths(long ticks) {
         return active(ticks) ? (int) Math.round(volts * 10) : 0;
@@ -47,7 +79,13 @@ final class GridNetwork {
 
     Component report(GridNode n,long ticks) {
         boolean fresh = window>=ticks/INTERVAL-1;
-        double v=n.device()==Device.CREATIVE_VOLTAGE_SOURCE && !n.enabled() ? 0
+        boolean incomplete=n.device()==Device.THERMAL_GENERATOR && n.generatorStructure()!=ThermalGenerator.COMPLETE;
+        if (incomplete) return Component.literal("0 V  ·  0 A  ·  0 W").append(" · ")
+                .append(Component.translatable("grid.silentwars.structure_incomplete"));
+        boolean closed=n.getLevel() instanceof ServerLevel level && closedMode(level);
+        if (closed) fresh=closedResult>=ticks/INTERVAL-1;
+        double v=closed ? (fresh ? volts : 0)
+                : n.device()==Device.CREATIVE_VOLTAGE_SOURCE && !n.enabled() ? 0
                 : n.device().source() ? n.voltage : fresh ? volts : 0;
         double a=fresh ? amps : 0, w=fresh ? watts : 0;
         String text=switch(n.device()) {
@@ -57,6 +95,14 @@ final class GridNetwork {
             default -> units(v)+" V  ·  "+units(a)+" A  ·  "+units(w)+" W";
         };
         var msg=Component.literal(text);
+        if (closed && n.device()==Device.GROUND_ROD) {
+            double resistance=n.groundResistance(ticks);
+            msg.append(" · ").append(Double.isFinite(resistance) ? Component.literal(units(resistance)+" Ω")
+                    : Component.translatable("grid.silentwars.ground_disconnected"));
+        }
+        if (n.device().machine() || n.device().fueledGenerator() || n.device()==Device.INDUSTRIAL_LAMP)
+            msg.append(" · ").append(Component.translatable("grid.silentwars.temperature",Math.round(n.temperature())));
+        if (n.heatTripped()) msg.append(Component.translatable("grid.silentwars.heat_tripped"));
         if (n.tripped) msg.append(Component.translatable("grid.silentwars.tripped"));
         else if (fresh && limited) msg.append(Component.translatable("grid.silentwars.limited"));
         if (n.device().switched() && !n.tripped) {
@@ -71,8 +117,11 @@ final class GridNetwork {
         var msg=Component.translatable("item.silentwars."+wire.cable().id).append("  "+units(reading.volts)+" V  "+
                 units(reading.amps)+"/"+(int)wire.cable().amps+" A  "+units(wire.resistance())+" Ω  ΔP "+
                 units(reading.loss)+" W");
+        if (closedMode(p.level())) msg.append(" · ").append(Component.translatable("grid.silentwars.temperature",
+                Math.round(WireStore.get(p.level()).cableTemperature(wire,p.level().getGameTime()))));
         if (wire.open()) msg.append(Component.translatable("grid.silentwars.unfinished"));
-        else if (reading.limited) msg.append(Component.translatable("grid.silentwars.limited"));
+        else if (reading.limited) msg.append(Component.translatable(closedMode(p.level())
+                ? "grid.silentwars.cable_overrated" : "grid.silentwars.limited"));
         p.sendOverlayMessage(msg);
     }
 
@@ -108,7 +157,8 @@ final class GridNetwork {
         long time=world.getGameTime()/INTERVAL;
         double[] loads=new double[nodes.size()];
         boolean creative=source.device()==Device.CREATIVE_VOLTAGE_SOURCE;
-        double budget=creative ? 320 : Math.min(320,source.energy().amount());
+        int supplyLimit=source.device()==Device.THERMAL_GENERATOR ? ThermalGenerator.ENERGY_PER_PASS : 320;
+        double budget=creative ? supplyLimit : Math.min(supplyLimit,source.energy().amount());
         for (int pass=0;pass<2 && budget>0;pass++) {
             if (pass==1 && buffer(source.device())) break;
             double total=0;

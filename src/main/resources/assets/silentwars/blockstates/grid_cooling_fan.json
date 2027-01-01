@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "silentwars:block/grid_cooling_fan",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "silentwars:block/grid_cooling_fan",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "silentwars:block/grid_cooling_fan",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "silentwars:block/grid_cooling_fan",
+      "y": 270
+    }
+  }
+}

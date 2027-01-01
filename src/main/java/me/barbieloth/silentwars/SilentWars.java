@@ -30,6 +30,7 @@ public class SilentWars {
                 ServerConfig.SPEC,
                 "silentwars-server.toml"
         );
+        me.barbieloth.silentwars.registry.ModGameRules.RULES.register(modBus);
         ModComponents.COMPONENTS.register(modBus);
         me.barbieloth.silentwars.industry.Industry.register();
         modBus.addListener(me.barbieloth.silentwars.industry.BoardDesign::register);

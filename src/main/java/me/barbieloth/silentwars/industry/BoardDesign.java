@@ -18,7 +18,7 @@ import java.util.List;
 public record BoardDesign(int slot,String previous,String layout) implements CustomPacketPayload {
     public static final int WIDTH=9, HEIGHT=7, SIZE=WIDTH*HEIGHT;
     public static final String BLANK=".".repeat(SIZE);
-    public static final String PARTS="+IO!RB.";
+    public static final String PARTS="+IO!RB.", ANALOG_PARTS="+IORCL.";
     private static final Type<BoardDesign> TYPE=new Type<>(Identifier.fromNamespaceAndPath("silentwars","board_design"));
     private static final StreamCodec<ByteBuf,BoardDesign> CODEC=StreamCodec.composite(
             ByteBufCodecs.VAR_INT, BoardDesign::slot, ByteBufCodecs.stringUtf8(SIZE), BoardDesign::previous,
@@ -39,8 +39,9 @@ public record BoardDesign(int slot,String previous,String layout) implements Cus
     public boolean save(ServerPlayer p) {
         var hand=p.getMainHandItem();
         if (!p.isAlive() || p.isSpectator() || !p.mayBuild() || p.getInventory().getSelectedSlot()!=slot
-                || !hand.is(Industry.item("logic_board")) || hand.getCount()!=1 || !read(hand).equals(previous)
-                || !check(layout).valid()) return false;
+                || !hand.is(Industry.item("logic_board")) && !hand.is(Industry.item("analog_board"))
+                || hand.getCount()!=1 || !read(hand).equals(previous)
+                || !check(layout,hand.is(Industry.item("analog_board"))).valid()) return false;
         hand.set(ModComponents.BOARD_LAYOUT.get(),layout);
         p.getInventory().setChanged();
         p.sendOverlayMessage(Component.translatable("grid.silentwars.saved"));
@@ -70,8 +71,11 @@ public record BoardDesign(int slot,String previous,String layout) implements Cus
         return result;
     }
 
-    public static Circuit check(String cells) {
-        if (cells.length()!=SIZE || cells.chars().anyMatch(c -> PARTS.indexOf(c)<0)) return new Circuit("invalid","");
+    public static Circuit check(String cells) { return check(cells,false); }
+
+    public static Circuit check(String cells,boolean analog) {
+        String palette=analog?ANALOG_PARTS:PARTS;
+        if (cells.length()!=SIZE || cells.chars().anyMatch(c -> palette.indexOf(c)<0)) return new Circuit("invalid","");
         int at=cells.indexOf('I'), end=cells.indexOf('O');
         if (at<0 || end<0 || at!=cells.lastIndexOf('I') || end!=cells.lastIndexOf('O')) return new Circuit("pins","");
         int previous=-1;

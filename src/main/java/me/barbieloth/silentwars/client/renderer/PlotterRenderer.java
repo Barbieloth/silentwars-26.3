@@ -70,7 +70,7 @@ public final class PlotterRenderer implements BlockEntityRenderer<GridNode,Plott
     }
 
     private static float plotDepth(int tenths) {
-        return (11.5F-7.75F*tenths/GridNode.GRAPH_SCALE)/16;
+        return (7.625F-3.875F*tenths/GridNode.GRAPH_SCALE)/16;
     }
 
     private static void quad(PoseStack.Pose pose,VertexConsumer out,int light,float x,float z,float endX,float endZ) {

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "silentwars:block/generator_radiator",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "silentwars:block/generator_radiator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "silentwars:block/generator_radiator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "silentwars:block/generator_radiator",
+      "y": 270
+    }
+  }
+}

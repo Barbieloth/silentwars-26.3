@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:generator",
+    "silentwars:control_board",
+    "silentwars:steel_beam",
+    "silentwars:copper_wire"
+  ],
+  "result": {
+    "id": "silentwars:thermal_generator",
+    "count": 1
+  }
+}

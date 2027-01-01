@@ -227,10 +227,10 @@ public final class SurfaceRouter {
             var path = axes(a,b,null);
             return router.clear(a,path) ? path : null;
         }
-        // A floor-mounted strip must leave the brass lug horizontally before dropping.
-        // The terminal housing is excluded by generic wire collision checks.
-        Vec3 out = old==null ? router.floorExit(start,a) : null;
-        Vec3 in = tail==null ? router.floorExit(end,b) : null;
+        // Lead from a recessed lug out of the housing before turning toward the support face.
+        boolean guidePanels=router.recessed(start) || router.recessed(end);
+        Vec3 out = old==null ? router.floorExit(start,a,guidePanels) : null;
+        Vec3 in = tail==null ? router.floorExit(end,b,guidePanels) : null;
         if ((out!=null || in!=null) && (out!=null || position(cell(a)).equals(a))
                 && (in!=null || position(cell(b)).equals(b))) {
             Vec3 x = out==null ? a : out, y = in==null ? b : in;
@@ -275,14 +275,26 @@ public final class SurfaceRouter {
         return null;
     }
 
-    private Vec3 floorExit(BlockPos pos,Vec3 pin) {
+    private boolean recessed(BlockPos pos) {
+        if (pos==null || !level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof GridNode node)) return false;
+        return switch (node.device()) {
+            case GRID_TRANSFORMER, ANALOG_BOARD_SOCKET, GROUND_ROD -> true;
+            default -> false;
+        };
+    }
+
+    private Vec3 floorExit(BlockPos pos,Vec3 pin,boolean guidePanels) {
         if (pos==null || !BlockPos.containing(pin).equals(pos)
-                || !(level.getBlockEntity(pos) instanceof GridNode node)
-                || node.device()!=Industry.Device.TERMINAL_STRIP && node.device()!=Industry.Device.TRIPLE_SWITCH) return null;
+                || !(level.getBlockEntity(pos) instanceof GridNode node)) return null;
+        var device=node.device();
+        boolean strip=device==Industry.Device.TERMINAL_STRIP || device==Industry.Device.TRIPLE_SWITCH;
+        boolean panel=guidePanels && Terminals.panel(device);
+        if (!strip && !panel) return null;
         Vec3 d=pin.subtract(Vec3.atCenterOf(pos));
-        var facing = node.getBlockState().getValue(StationFrame.FRONT);
-        Vec3 dir = facing.getAxis()==Direction.Axis.Z ? Vec3.Z_AXIS.scale(Math.signum(d.z)) : Vec3.X_AXIS.scale(Math.signum(d.x));
-        var exit=cell(pin.add(dir.scale(5*STEP)).with(Direction.Axis.Y,pos.getY()+HALF));
+        var facing=node.getBlockState().getValue(StationFrame.FRONT);
+        Vec3 normal=Vec3.atLowerCornerOf(facing.getUnitVec3i());
+        Vec3 dir=strip ? normal.scale(Math.signum(d.dot(normal))) : normal;
+        var exit=cell(pin.add(dir.scale((strip?5:2)*STEP)).with(Direction.Axis.Y,pos.getY()+HALF));
         return support(exit)>0 ? position(exit) : null;
     }
 

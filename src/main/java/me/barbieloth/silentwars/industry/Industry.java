@@ -26,7 +26,7 @@ public final class Industry {
         SPLICE, JUNCTION, WIRE_CLIP, DISCONNECT, INDUSTRIAL_LAMP, GRID_PORT,
         POST_INSULATOR, LINE_INSULATOR, HANGING_INSULATOR, WALL_INSULATOR, FEEDTHROUGH,
         CABLE_CLAMP, TERMINAL_STRIP, TRIPLE_SWITCH, BUSBAR, CROSSARM, CONTACTOR, SIGNAL_RELAY, CIRCUIT_BREAKER, AMMETER, VOLTMETER, WATTMETER,
-        GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE, ELECTRONICS_ASSEMBLER, BOARD_TESTER;
+        GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE, ELECTRONICS_ASSEMBLER, BOARD_TESTER, THERMAL_GENERATOR, GROUND_ROD, GRID_TRANSFORMER, ANALOG_BOARD_SOCKET;
 
         public boolean isolatedPairs() {
             return this == TERMINAL_STRIP || this == TRIPLE_SWITCH || this == CROSSARM;
@@ -39,6 +39,8 @@ public final class Industry {
         public boolean instrument() {
             return this == AMMETER || this == VOLTMETER || this == WATTMETER;
         }
+
+        public boolean boardSocket() { return programmable() || this==ANALOG_BOARD_SOCKET; }
 
         public boolean programmable() {
             return this == SIGNAL_RELAY || this == CONTACTOR;
@@ -60,15 +62,17 @@ public final class Industry {
             };
         }
 
+        public boolean fueledGenerator() { return this == GENERATOR || this == THERMAL_GENERATOR; }
+
         public boolean source() {
-            return this == GENERATOR || this == SOLAR_PANEL || this == BATTERY_BANK || this == GRID_PORT
+            return fueledGenerator() || this == SOLAR_PANEL || this == BATTERY_BANK || this == GRID_PORT
                     || this == CREATIVE_VOLTAGE_SOURCE;
         }
 
         public boolean conductor() {
             return switch (this) {
-                case GENERATOR, SOLAR_PANEL, BATTERY_BANK, CRUSHER, ELECTRIC_FURNACE, WAFER_CUTTER,
-                        INDUSTRIAL_LAMP, GRID_PORT, GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE, ELECTRONICS_ASSEMBLER, BOARD_TESTER -> false;
+                case GENERATOR, THERMAL_GENERATOR, SOLAR_PANEL, BATTERY_BANK, CRUSHER, ELECTRIC_FURNACE, WAFER_CUTTER,
+                        INDUSTRIAL_LAMP, GRID_PORT, GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE, ELECTRONICS_ASSEMBLER, BOARD_TESTER, GROUND_ROD, GRID_TRANSFORMER, ANALOG_BOARD_SOCKET -> false;
                 default -> true;
             };
         }
@@ -135,11 +139,14 @@ public final class Industry {
             part(name);
         }
         for (Cable c : Cable.values()) ITEMS.put(c.id,ModItems.ITEMS.registerItem(c.id,p -> new CableItem(p,c)));
-        ITEMS.put("logic_board", ModItems.ITEMS.registerItem("logic_board", LogicBoardItem::new,p -> p.stacksTo(1)));
+        for (String board:List.of("logic_board","analog_board"))
+            ITEMS.put(board,ModItems.ITEMS.registerItem(board,LogicBoardItem::new,p -> p.stacksTo(1)));
         for (String tool : List.of("overhead_tool", "surface_tool", "wire_cutters", "meter")) {
             ITEMS.put(tool, ModItems.ITEMS.registerItem(tool, GridTool::new, p -> p.stacksTo(1)));
         }
-        for (String id : List.of("power_pole", "steel_beam", "lattice_column", "station_base", "station_fence")) {
+        var infrastructure = new java.util.ArrayList<>(List.of("power_pole", "steel_beam", "lattice_column", "station_base", "station_fence", "grid_cooling_fan"));
+        for (var section:ThermalGenerator.Part.values()) infrastructure.add(section.id);
+        for (String id : infrastructure) {
             var frame = ModBlocks.BLOCKS.registerBlock(id, p -> new StationFrame(p,id),
                     () -> BlockBehaviour.Properties.of().strength(3,8).sound(SoundType.METAL).noOcclusion());
             ITEMS.put(id, ModItems.ITEMS.registerSimpleBlockItem(frame));

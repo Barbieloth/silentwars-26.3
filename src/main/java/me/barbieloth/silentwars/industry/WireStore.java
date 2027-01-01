@@ -18,22 +18,63 @@ import java.util.*;
 public final class WireStore extends SavedData {
     public static final Codec<WireStore> CODEC = RecordCodecBuilder.create(i -> i.group(
             Wire.CODEC.listOf().fieldOf("routes").forGetter(s -> List.copyOf(s.routes.values())),
-            Codec.LONG.listOf().fieldOf("imported").forGetter(s -> List.copyOf(s.imported))
+            Codec.LONG.listOf().fieldOf("imported").forGetter(s -> List.copyOf(s.imported)),
+            Codec.unboundedMap(Codec.STRING,Codec.doubleRange(GridThermals.AMBIENT,1000))
+                    .optionalFieldOf("cable_temperatures",Map.of()).forGetter(WireStore::saveHeat)
     ).apply(i, WireStore::new));
     private static final SavedDataType<WireStore> TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath("silentwars","wires"), WireStore::new, CODEC);
     private static final Map<Level, WireStore> CLIENT = new WeakHashMap<>();
     final Map<Long, GridNetwork.Reading> readings = new HashMap<>();
     private final Map<Long, Wire> routes = new LinkedHashMap<>();
+    final Set<BlockPos> electrodes=new HashSet<>();
+    private final Map<Long,Heat> heat=new HashMap<>();
+    private record Heat(double degrees,long time) {}
     private final Map<Long, Set<Long>> chunks = new HashMap<>();
     private final Map<Vec3, GridNode> joints = new HashMap<>();
     // Prevent a sleeping pre-migration terminal from resurrecting a deleted route.
     private final Set<Long> imported = new HashSet<>();
 
     private WireStore() {}
-    private WireStore(List<Wire> wires, List<Long> migrated) {
+    private WireStore(List<Wire> wires,List<Long> migrated,Map<String,Double> temperatures) {
         imported.addAll(migrated);
-        for (var wire : wires) index(wire);
+        for (var wire:wires) {
+            index(wire);
+            Double degrees=temperatures.get(Long.toString(wire.id()));
+            if (degrees!=null) heat.put(wire.id(),new Heat(degrees,Long.MIN_VALUE));
+        }
+    }
+
+    private Map<String,Double> saveHeat() {
+        var saved=new HashMap<String,Double>();
+        heat.forEach((id,reading) -> saved.put(Long.toString(id),reading.degrees));
+        return saved;
+    }
+
+    private double cooled(Wire wire,long now) {
+        var previous=heat.get(wire.id());
+        if (previous==null) return GridThermals.AMBIENT;
+        if (previous.time==Long.MIN_VALUE) return previous.degrees;
+        double seconds=Math.max(0,now-previous.time-GridNetwork.INTERVAL)/20.;
+        double length=Math.max(.1,wire.length());
+        return GridThermals.step(previous.degrees,0,2*wire.cable().area*length,.18*length,seconds);
+    }
+
+    double cableTemperature(Wire wire,long now) {
+        return cooled(wire,now);
+    }
+
+    boolean heatCable(Wire wire,long now,double watts) {
+        double length=Math.max(.1,wire.length());
+        double temperature=GridThermals.step(cooled(wire,now),watts,2*wire.cable().area*length,
+                .18*length,GridNetwork.INTERVAL/20.);
+        if (temperature>GridThermals.AMBIENT+.05) {
+            heat.put(wire.id(),new Heat(temperature,now));
+            setDirty();
+        } else if (heat.remove(wire.id())!=null) {
+            setDirty();
+        }
+        return temperature>=GridThermals.BURN;
     }
 
     public static WireStore get(Level level) {
@@ -87,6 +128,7 @@ public final class WireStore extends SavedData {
 
     private void erase(Wire w) {
         readings.remove(w.id());
+        heat.remove(w.id());
         routes.remove(w.id());
         for (long key : keys(w)) {
             var ids = chunks.get(key);

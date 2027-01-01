@@ -8,12 +8,16 @@ import me.barbieloth.silentwars.industry.Cable;
 import me.barbieloth.silentwars.industry.WirePlan;
 import me.barbieloth.silentwars.industry.SurfaceRouter;
 import me.barbieloth.silentwars.industry.Terminals;
+import me.barbieloth.silentwars.industry.ThermalGenerator;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import me.barbieloth.silentwars.industry.WireHit;
 import me.barbieloth.silentwars.industry.Industry;
 import me.barbieloth.silentwars.industry.Wire;
 import me.barbieloth.silentwars.industry.WireCurve;
 import me.barbieloth.silentwars.industry.WireProfile;
 import me.barbieloth.silentwars.registry.ModComponents;
+import me.barbieloth.silentwars.registry.ModGameRules;
+import net.minecraft.world.level.gamerules.GameRuleMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -28,6 +32,7 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.GameType;
 import me.barbieloth.silentwars.industry.GridBlock;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -92,6 +97,8 @@ public final class IndustryTests {
         test(event, data, "machine_menu", IndustryTests::machineMenu);
         test(event, data, "machine_panels", IndustryTests::panels);
         test(event, data, "power", IndustryTests::power);
+        test(event, data, "thermal_generator", IndustryTests::thermalGenerator);
+        test(event, data, "thermal_generator_rotated", IndustryTests::rotatedThermalGenerator);
         test(event, data, "parallel_dc", IndustryTests::parallelDC);
         test(event, data, "protection", IndustryTests::protection);
         test(event, data, "board", IndustryTests::board);
@@ -104,6 +111,14 @@ public final class IndustryTests {
         test(event, data, "persistence", IndustryTests::persistence);
         test(event, data, "automation", IndustryTests::automation);
         test(event, data, "loop", IndustryTests::loop);
+        var rules=GameRuleMap.of();
+        rules.set(ModGameRules.CLOSED_CIRCUITS.get(),true);
+        var closedEnv=event.registerEnvironment(id("closed_grid"),new TestEnvironmentDefinition.SetGameRules(rules));
+        var closedData=new TestData<>(closedEnv,Identifier.withDefaultNamespace("empty"),120,0,true);
+        test(event,closedData,"closed_return",IndustryTests::closedReturn);
+        test(event,closedData,"closed_series_sources",IndustryTests::closedSeriesSources);
+        test(event,closedData,"closed_breaker",IndustryTests::closedBreaker);
+        test(event,closedData,"closed_waveform",IndustryTests::closedWaveform);
     }
 
     private static Identifier id(String name) {
@@ -1147,7 +1162,10 @@ public final class IndustryTests {
 
     private static void panels(GameTestHelper h) {
         for (var type:Industry.Device.values()) {
-            if (Terminals.polarizedPanel(type)) check(Terminals.count(type)==2,"two contacts on "+type);
+            if (Terminals.polarizedPanel(type)) {
+                int expected=type==WATTMETER ? 3 : 2;
+                check(Terminals.count(type)==expected,"panel contact count on "+type);
+            }
         }
         var p=survivalPlayer(h);
         for(var type:java.util.List.of(GENERATOR,BATTERY_BANK,GRID_PORT,SOLAR_PANEL,CONTACTOR,SIGNAL_RELAY,ELECTRIC_FURNACE,WAFER_CUTTER)) {
@@ -1166,6 +1184,94 @@ public final class IndustryTests {
             check(!m.clickMenuButton(p,0),"stale action rejected");
         }
         h.succeed();
+    }
+
+    private static void thermalPart(ServerLevel level,BlockPos controller,Direction front,
+                                    ThermalGenerator.Part part,Direction sectionFacing) {
+        var item=(net.minecraft.world.item.BlockItem)Industry.item(part.id);
+        level.setBlockAndUpdate(part.position(controller,front),item.getBlock().defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING,sectionFacing));
+    }
+
+    private static void thermalGenerator(GameTestHelper h) {
+        var world=h.getLevel();
+        var player=h.makeMockServerPlayerInLevel();
+        var source=node(h,0,0,THERMAL_GENERATOR);
+        var sink=node(h,3,0,CRUSHER);
+        var pos=source.getBlockPos();
+        var front=Direction.NORTH;
+        var radiator=ThermalGenerator.Part.RADIATOR;
+        var radiatorPos=radiator.position(pos,front);
+        source.setItem(0,new ItemStack(Items.CHARCOAL,2));
+        wire(player,source,sink);
+        var menu=openMachine(player,source);
+        check(menu.generatorStructure()==0 && menu.getSlot(0).mayPlace(new ItemStack(Items.CHARCOAL))
+                && !menu.getSlot(0).mayPlace(new ItemStack(Items.PAPER)),"controller reports sections and filters fuel");
+
+        for (var part:ThermalGenerator.Part.values()) thermalPart(world,pos,front,part,front);
+        thermalPart(world,pos,front,radiator,Direction.EAST);
+        int[] pausedProgress={0};
+        double[] pausedEnergy={0};
+        GridNode[] restored={null};
+
+        h.runAfterDelay(16,()->{
+            menu.broadcastChanges();
+            check(Integer.bitCount(menu.generatorStructure())==2 && source.getItem(0).getCount()==2
+                    && source.energy().amount()==0 && sink.energy().amount()==0,"wrong orientation prevents ignition");
+            thermalPart(world,pos,front,radiator,front);
+        });
+        h.runAfterDelay(41,()->{
+            menu.broadcastChanges();
+            check(menu.generatorStructure()==ThermalGenerator.COMPLETE && source.getItem(0).getCount()==1
+                    && source.getBlockState().getValue(GridBlock.LIT) && sink.energy().amount()>0 && source.energy().amount()>0,
+                    "completed rig generates and transfers power");
+            pausedProgress[0]=menu.progress();
+            pausedEnergy[0]=source.energy().amount();
+            world.removeBlock(radiatorPos,false);
+            sink.energy().set(0);
+        });
+        h.runAfterDelay(65,()->{
+            menu.broadcastChanges();
+            check(!source.getBlockState().getValue(GridBlock.LIT) && menu.progress()==pausedProgress[0]
+                    && source.energy().amount()==pausedEnergy[0] && sink.energy().amount()==0 && menu.watts()==0,
+                    "dismantling stops fuel and isolates stored energy");
+            var registry=world.registryAccess();
+            var data=TagValueOutput.createWithContext(ProblemReporter.DISCARDING,registry);
+            source.saveWithoutMetadata(data);
+            var replacement=new GridNode(pos,source.getBlockState());
+            replacement.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING,registry,data.buildResult()));
+            world.removeBlockEntity(pos);
+            world.setBlockEntity(replacement);
+            restored[0]=replacement;
+            check(replacement.energy().amount()==pausedEnergy[0] && replacement.getItem(0).getCount()==1
+                    && replacement.wires().size()==1,"fuel, buffer and wiring restore from saved data");
+        });
+        h.runAfterDelay(86,()->{
+            check(sink.energy().amount()==0 && restored[0].energy().amount()==pausedEnergy[0],
+                    "reloaded controller waits for a complete rig");
+            thermalPart(world,pos,front,radiator,front);
+        });
+        h.runAfterDelay(113,()->{
+            check(restored[0].getBlockState().getValue(GridBlock.LIT) && restored[0].getItem(0).getCount()==1
+                    && sink.energy().amount()>0,"reassembly resumes saved burn and network output");
+            h.succeed();
+        });
+    }
+
+    private static void rotatedThermalGenerator(GameTestHelper h) {
+        var world=h.getLevel();
+        var pos=h.absolutePos(new BlockPos(3,2,1));
+        var front=Direction.EAST;
+        world.setBlockAndUpdate(pos,Industry.block(THERMAL_GENERATOR).defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING,front));
+        var controller=(GridNode)world.getBlockEntity(pos);
+        for (var part:ThermalGenerator.Part.values()) thermalPart(world,pos,front,part,front);
+        controller.setItem(0,new ItemStack(Items.COAL));
+        h.runAfterDelay(15,()->{
+            check(controller.getBlockState().getValue(GridBlock.LIT) && controller.energy().amount()>=400,
+                    "completed east-facing rig generates");
+            h.succeed();
+        });
     }
 
     private static void power(GameTestHelper h) {
@@ -1269,6 +1375,74 @@ public final class IndustryTests {
                 && !n.canPlaceItem(1, new ItemStack(item("raw_silver")))
                 && n.getSlotsForFace(Direction.DOWN)[0] == 1, "hopper rules");
         h.succeed();
+    }
+
+    private static void closedReturn(GameTestHelper h) {
+        var p=h.makeMockServerPlayerInLevel();
+        var source=node(h,0,0,CREATIVE_VOLTAGE_SOURCE);
+        var sink=node(h,3,0,CRUSHER);
+        pair(p,source,0,sink,0,false);
+        h.runAfterDelay(16,()->{
+            check(sink.energy().amount()==0,"one conductor cannot power a two-terminal load");
+            pair(p,source,1,sink,1,false);
+        });
+        h.runAfterDelay(37,()->{
+            check(sink.energy().amount()>100,"return conductor closes the power circuit");
+            sink.use(p,new ItemStack(item("wire_cutters")),Terminals.point(sink,1));
+            sink.energy().set(0);
+        });
+        h.runAfterDelay(55,()->{
+            check(sink.energy().amount()==0,"cutting the return stops the load");
+            h.succeed();
+        });
+    }
+
+    private static void closedSeriesSources(GameTestHelper h) {
+        var p=h.makeMockServerPlayerInLevel();
+        var a=node(h,0,0,GENERATOR);
+        var b=node(h,1,2,GENERATOR);
+        var sink=node(h,3,0,CRUSHER);
+        pair(p,a,0,sink,0,false);
+        pair(p,b,1,sink,1,false);
+        pair(p,a,1,b,0,false);
+        a.energy().set(3200);
+        b.energy().set(3200);
+        h.runAfterDelay(22,()->{
+            check(sink.energy().amount()>100 && a.energy().amount()<3200 && b.energy().amount()<3200,
+                    "both series supplies transfer energy in the same solution");
+            check(Math.abs(a.energy().amount()-b.energy().amount())<.001,"identical series sources carry equal current");
+            h.succeed();
+        });
+    }
+
+    private static void closedWaveform(GameTestHelper h) {
+        var p=h.makeMockServerPlayerInLevel();
+        var source=node(h,0,0,CREATIVE_VOLTAGE_SOURCE);
+        var plotter=node(h,3,0,GRAPH_PLOTTER);
+        pair(p,source,0,plotter,0,false);
+        pair(p,source,1,plotter,1,false);
+        var menu=openMachine(p,source);
+        check(menu.waveformAvailable() && menu.clickMenuButton(p,2) && menu.waveform()==1,
+                "creative source can pick the waveform in a closed-circuit world");
+        reload(h,source);
+        h.runAfterDelay(104,()->{
+            var samples=java.util.Arrays.stream(plotter.graphSnapshot()).summaryStatistics();
+            check(samples.getMax()>2200 && samples.getMin()<-2200,
+                    "plotter stores both polarities of the reloaded waveform: "+samples);
+            h.succeed();
+        });
+    }
+
+    private static void closedBreaker(GameTestHelper h) {
+        var p=h.makeMockServerPlayerInLevel();
+        var source=node(h,0,0,CREATIVE_VOLTAGE_SOURCE);
+        var fuse=node(h,3,0,CIRCUIT_BREAKER);
+        pair(p,source,0,fuse,0,false);
+        pair(p,source,1,fuse,1,false);
+        h.runAfterDelay(20,()->{
+            check(fuse.tripped(),"series overcurrent opens the breaker");
+            h.succeed();
+        });
     }
 
     private static void loop(GameTestHelper h) {

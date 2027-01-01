@@ -21,7 +21,7 @@ public final class GridMenu extends AbstractContainerMenu {
     private final Player viewer;
     public final Device device;
     private final int machineSlots;
-    private static final int GRAPH_OFFSET=11;
+    private static final int GRAPH_OFFSET=12;
     private final SimpleContainerData data;
 
     public static GridMenu create(int id, Inventory inventory, GridNode node) {
@@ -50,10 +50,15 @@ public final class GridMenu extends AbstractContainerMenu {
         super(ModMenus.GRID_MENU.get(),id);
         this.node=node;
         this.device=device;
-        data=new SimpleContainerData(GRAPH_OFFSET+(device==Device.GRAPH_PLOTTER?GridNode.GRAPH_SAMPLES:0));
+        data=new SimpleContainerData(GRAPH_OFFSET+switch (device) {
+            case GRAPH_PLOTTER -> GridNode.GRAPH_SAMPLES;
+            case THERMAL_GENERATOR, GRID_TRANSFORMER -> 1;
+            case CREATIVE_VOLTAGE_SOURCE -> 2;
+            default -> 0;
+        });
         viewer=inv.player;
         Container storage=node==null ? new SimpleContainer(2) : node;
-        if (device.machine() || device==Device.GENERATOR || device.programmable()) {
+        if (device.machine() || device.fueledGenerator() || device.boardSocket()) {
             addSlot(new Slot(storage,0,device.machine()?28:40,48) {
                 @Override public boolean mayPlace(ItemStack stack) {
                     return GridNode.accepts(device,stack);
@@ -87,7 +92,16 @@ public final class GridMenu extends AbstractContainerMenu {
         data.set(7,node.outputBlocked()?1:0);
         data.set(8,node.enabled()?1:0);
         data.set(9,device.programmable()?viewer.level().getBestNeighborSignal(node.getBlockPos()):0);
-        data.set(10,node.network.power(viewer.level().getGameTime()));
+        int mask=device==Device.THERMAL_GENERATOR ? node.generatorStructure() : ThermalGenerator.COMPLETE;
+        data.set(11,node.heatTripped()?1:0);
+        data.set(10,mask==ThermalGenerator.COMPLETE ? node.network.power(viewer.level().getGameTime()) : 0);
+        if (device==Device.THERMAL_GENERATOR) data.set(GRAPH_OFFSET,mask);
+        if (device==Device.GRID_TRANSFORMER) data.set(GRAPH_OFFSET,node.turnsRatio());
+        if (device==Device.CREATIVE_VOLTAGE_SOURCE) {
+            data.set(GRAPH_OFFSET,node.waveform());
+            data.set(GRAPH_OFFSET+1,viewer.level() instanceof net.minecraft.server.level.ServerLevel world
+                    && GridNetwork.closedMode(world)?1:0);
+        }
         if (device==Device.GRAPH_PLOTTER) {
             int[] samples=node.graphSnapshot();
             for (int i=0;i<samples.length;i++) data.set(GRAPH_OFFSET+i,samples[i]);
@@ -102,10 +116,15 @@ public final class GridMenu extends AbstractContainerMenu {
     public boolean running() { return data.get(6)!=0; }
     public boolean enabled() { return data.get(8)!=0; }
     public int signal() { return data.get(9); }
+    public int turnsRatio() { return data.get(GRAPH_OFFSET); }
+    public int waveform() { return data.get(GRAPH_OFFSET); }
+    public boolean waveformAvailable() { return data.get(GRAPH_OFFSET+1)!=0; }
+    public int generatorStructure() { return data.get(GRAPH_OFFSET); }
     public int graphSample(int index) { return data.get(GRAPH_OFFSET+index); }
     public boolean canConfigure() { return device!=Device.CREATIVE_VOLTAGE_SOURCE || viewer.isCreative(); }
     public int watts() { return data.get(10); }
     public String status() {
+        if (data.get(11)!=0) return "heat_alarm";
         if (data.get(7)!=0) return "full_output";
         if (device.machine() && getSlot(0).hasItem() && energy()<device.processingEnergy() && !running())
             return "low_power";
@@ -125,6 +144,9 @@ public final class GridMenu extends AbstractContainerMenu {
         if (node==null || player.containerMenu!=this || !stillValid(player) || !getCarried().isEmpty() || !canConfigure()) return false;
         if (action==0 && device.source()) node.cycleVoltage();
         else if (action==1 && (device.programmable() || device==Device.CREATIVE_VOLTAGE_SOURCE)) node.toggle();
+        else if (action==3 && device==Device.GRID_TRANSFORMER) node.cycleTurnsRatio();
+        else if (action==2 && device==Device.CREATIVE_VOLTAGE_SOURCE
+                && player.level() instanceof net.minecraft.server.level.ServerLevel world && GridNetwork.closedMode(world)) node.cycleWaveform();
         else return false;
         broadcastChanges();
         return true;

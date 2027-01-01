@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:electric_motor",
+    "silentwars:coil",
+    "minecraft:copper_ingot",
+    "silentwars:steel_beam"
+  ],
+  "result": {
+    "id": "silentwars:generator_alternator",
+    "count": 1
+  }
+}
