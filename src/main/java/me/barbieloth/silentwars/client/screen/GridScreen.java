@@ -2,17 +2,24 @@ package me.barbieloth.silentwars.client.screen;
 
 import me.barbieloth.silentwars.industry.GridMenu;
 import me.barbieloth.silentwars.industry.GridNode;
+import me.barbieloth.silentwars.industry.Industry;
 import me.barbieloth.silentwars.industry.Industry.Device;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 public final class GridScreen extends AbstractContainerScreen<GridMenu> {
     private static final int PAPER=0xffeee5ca, MUTED=0xffbfbda9, DARK=0xff1d211e, AMBER=0xffffc269;
     private Button control;
     private Button output;
+    private List<Component> inputGuide=List.of();
 
     public GridScreen(GridMenu menu, Inventory inv, Component title) {
         super(menu,inv,title,206,210);
@@ -30,6 +37,7 @@ public final class GridScreen extends AbstractContainerScreen<GridMenu> {
         super.init();
         control=null;
         output=null;
+        inputGuide=buildInputGuide();
         if (menu.canConfigure() && (menu.device.source() || menu.device.programmable())) {
             control=addRenderableWidget(Button.builder(buttonText(),b -> {
                 if (minecraft.gameMode!=null)
@@ -40,6 +48,27 @@ public final class GridScreen extends AbstractContainerScreen<GridMenu> {
             output=addRenderableWidget(Button.builder(outputText(),b -> {
                 if (minecraft.gameMode!=null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId,1);
             }).bounds(leftPos+108,topPos+79,84,19).build());
+        }
+    }
+
+    private List<Component> buildInputGuide() {
+        var recipes=Industry.electronicsProcesses(menu.device);
+        if (recipes.isEmpty()) return List.of();
+        var lines=new ArrayList<Component>();
+        lines.add(label("electronics_inputs"));
+        for (var recipe:recipes) {
+            var input=new ItemStack(Industry.item(recipe.input())).getHoverName();
+            var product=new ItemStack(Industry.item(recipe.product())).getHoverName();
+            lines.add(label("electronics_result",input,recipe.count(),product));
+        }
+        return List.copyOf(lines);
+    }
+
+    @Override protected void extractTooltip(GuiGraphicsExtractor graphics,int mouseX,int mouseY) {
+        super.extractTooltip(graphics,mouseX,mouseY);
+        if (!inputGuide.isEmpty() && hoveredSlot==menu.getSlot(0) && !hoveredSlot.hasItem()
+                && menu.getCarried().isEmpty()) {
+            graphics.setTooltipForNextFrame(font,inputGuide,Optional.empty(),mouseX,mouseY);
         }
     }
 

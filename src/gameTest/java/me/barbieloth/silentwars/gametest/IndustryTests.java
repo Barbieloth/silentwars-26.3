@@ -86,6 +86,8 @@ public final class IndustryTests {
         test(event, data, "lamp", IndustryTests::lamp);
         test(event, data, "minerals", IndustryTests::minerals);
         test(event, data, "processing", IndustryTests::processing);
+        test(event,new TestData<>(env,Identifier.withDefaultNamespace("empty"),360,0,true),
+                "electronics_production",IndustryTests::electronicsProduction);
         test(event, data, "warehousing", IndustryTests::warehousing);
         test(event, data, "machine_menu", IndustryTests::machineMenu);
         test(event, data, "machine_panels", IndustryTests::panels);
@@ -890,6 +892,56 @@ public final class IndustryTests {
             check(crusher.getItem(1).is(item("crushed_quartzite")) && crusher.getItem(1).getCount() == 2, "crush");
             check(furnace.getItem(1).is(item("silicon")) && furnace.energy().getAmountAsInt() == 0, "silicon");
             check(cutter.getItem(1).is(item("silicon_wafer")) && cutter.getItem(1).getCount() == 4, "wafers");
+            h.succeed();
+        });
+    }
+
+    private static void electronicsProduction(GameTestHelper h) {
+        var p=h.makeMockServerPlayerInLevel();
+        var assembler=node(h,0,0,ELECTRONICS_ASSEMBLER);
+        var source=node(h,1,0,CREATIVE_VOLTAGE_SOURCE);
+        var tester=node(h,2,0,BOARD_TESTER);
+        wire(p,source,assembler);
+        wire(p,source,tester);
+
+        String[][] batches={{"etching_batch","circuit_board"},{"diode_batch","diode"},
+                {"transistor_batch","transistor"},{"pcb_mounting_batch","unverified_control_board"}};
+        int[] yields={4,8,6,2};
+        for (int i=0;i<batches.length;i++) {
+            var input=item(batches[i][0]);
+            check(Industry.process(ELECTRONICS_ASSEMBLER,input)==item(batches[i][1])
+                    && Industry.productionCount(ELECTRONICS_ASSEMBLER,input)==yields[i],
+                    "production batch "+batches[i][0]);
+        }
+        var kit=new ItemStack(item("pcb_mounting_batch"));
+        check(assembler.canPlaceItemThroughFace(0,kit,Direction.UP) && !tester.canPlaceItem(0,kit)
+                && !tester.canPlaceItem(0,new ItemStack(item("control_board"))),"separate mounting and testing inputs");
+        assembler.setItem(0,kit);
+        assembler.setItem(1,new ItemStack(item("unverified_control_board"),63));
+        h.runAfterDelay(20,()->{
+            check(assembler.getItem(0).getCount()==1 && assembler.getItem(1).getCount()==63,
+                    "batch waits until there is room for the entire output");
+            assembler.removeItem(1,64);
+        });
+        h.runAfterDelay(70,()->reload(h,assembler));
+        h.runAfterDelay(137,()->{
+            check(assembler.getItem(0).isEmpty() && assembler.getItem(1).is(item("unverified_control_board"))
+                    && assembler.getItem(1).getCount()==2,"mounting completes across save and load");
+            check(tester.canPlaceItemThroughFace(0,assembler.getItem(1),Direction.WEST)
+                    && tester.canTakeItemThroughFace(1,new ItemStack(item("control_board")),Direction.DOWN),
+                    "input and output are accessible to hoppers");
+            tester.setItem(0,assembler.removeItem(1,64));
+        });
+        h.runAfterDelay(252,()->{
+            check(tester.getItem(0).getCount()==1 && tester.getItem(1).is(item("control_board"))
+                    && tester.getItem(1).getCount()==1,"tester certifies one board per cycle");
+        });
+        h.runAfterDelay(261,()->{
+            check(tester.getItem(0).getCount()==1,"second board is still being checked");
+        });
+        h.runAfterDelay(349,()->{
+            check(tester.getItem(0).isEmpty() && tester.getItem(1).getCount()==2,
+                    "two finished control boards from the mounted batch");
             h.succeed();
         });
     }

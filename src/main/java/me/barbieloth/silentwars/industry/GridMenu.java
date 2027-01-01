@@ -107,7 +107,7 @@ public final class GridMenu extends AbstractContainerMenu {
     public int watts() { return data.get(10); }
     public String status() {
         if (data.get(7)!=0) return "full_output";
-        if (device.machine() && getSlot(0).hasItem() && energy()<(device==Device.CRUSHER?40:60) && !running())
+        if (device.machine() && getSlot(0).hasItem() && energy()<device.processingEnergy() && !running())
             return "low_power";
         return running()?"run":"idle";
     }

@@ -26,7 +26,7 @@ public final class Industry {
         SPLICE, JUNCTION, WIRE_CLIP, DISCONNECT, INDUSTRIAL_LAMP, GRID_PORT,
         POST_INSULATOR, LINE_INSULATOR, HANGING_INSULATOR, WALL_INSULATOR, FEEDTHROUGH,
         CABLE_CLAMP, TERMINAL_STRIP, TRIPLE_SWITCH, BUSBAR, CROSSARM, CONTACTOR, SIGNAL_RELAY, CIRCUIT_BREAKER, AMMETER, VOLTMETER, WATTMETER,
-        GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE;
+        GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE, ELECTRONICS_ASSEMBLER, BOARD_TESTER;
 
         public boolean isolatedPairs() {
             return this == TERMINAL_STRIP || this == TRIPLE_SWITCH || this == CROSSARM;
@@ -45,7 +45,19 @@ public final class Industry {
         }
 
         public boolean machine() {
-            return this == CRUSHER || this == ELECTRIC_FURNACE || this == WAFER_CUTTER;
+            return switch (this) {
+                case CRUSHER, ELECTRIC_FURNACE, WAFER_CUTTER, ELECTRONICS_ASSEMBLER, BOARD_TESTER -> true;
+                default -> false;
+            };
+        }
+
+        public int processingEnergy() {
+            return switch (this) {
+                case CRUSHER -> 40;
+                case ELECTRONICS_ASSEMBLER -> 100;
+                case BOARD_TESTER -> 45;
+                default -> 60;
+            };
         }
 
         public boolean source() {
@@ -56,7 +68,7 @@ public final class Industry {
         public boolean conductor() {
             return switch (this) {
                 case GENERATOR, SOLAR_PANEL, BATTERY_BANK, CRUSHER, ELECTRIC_FURNACE, WAFER_CUTTER,
-                        INDUSTRIAL_LAMP, GRID_PORT, GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE -> false;
+                        INDUSTRIAL_LAMP, GRID_PORT, GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE, ELECTRONICS_ASSEMBLER, BOARD_TESTER -> false;
                 default -> true;
             };
         }
@@ -114,7 +126,12 @@ public final class Industry {
                 "battery_cell",
                 "electric_motor",
                 "filament",
-                "ceramic_insulator")) {
+                "ceramic_insulator",
+                "etching_batch",
+                "diode_batch",
+                "transistor_batch",
+                "pcb_mounting_batch",
+                "unverified_control_board")) {
             part(name);
         }
         for (Cable c : Cable.values()) ITEMS.put(c.id,ModItems.ITEMS.registerItem(c.id,p -> new CableItem(p,c)));
@@ -169,7 +186,43 @@ public final class Industry {
         ITEMS.values().forEach(entry -> output.accept(entry.get()));
     }
 
+    public record ElectronicsProcess(Device machine,String input,String product,int count) {}
+    private static final List<ElectronicsProcess> ELECTRONICS = List.of(
+            new ElectronicsProcess(Device.ELECTRONICS_ASSEMBLER,"etching_batch","circuit_board",4),
+            new ElectronicsProcess(Device.ELECTRONICS_ASSEMBLER,"diode_batch","diode",8),
+            new ElectronicsProcess(Device.ELECTRONICS_ASSEMBLER,"transistor_batch","transistor",6),
+            new ElectronicsProcess(Device.ELECTRONICS_ASSEMBLER,"pcb_mounting_batch","unverified_control_board",2),
+            new ElectronicsProcess(Device.BOARD_TESTER,"unverified_control_board","control_board",1)
+    );
+
+    public static List<ElectronicsProcess> electronicsProcesses(Device machine) {
+        return ELECTRONICS.stream().filter(recipe -> recipe.machine==machine).toList();
+    }
+
+    private static ElectronicsProcess electronics(Device machine,Item input) {
+        for (var recipe:ELECTRONICS) {
+            if (recipe.machine==machine && item(recipe.input)==input) return recipe;
+        }
+        return null;
+    }
+
+    public static int productionCount(Device machine,Item input) {
+        return switch (machine) {
+            case CRUSHER -> 2;
+            case WAFER_CUTTER -> 4;
+            case ELECTRONICS_ASSEMBLER, BOARD_TESTER -> {
+                var recipe=electronics(machine,input);
+                yield recipe==null ? 0 : recipe.count;
+            }
+            default -> 1;
+        };
+    }
+
     public static Item process(Device machine, Item input) {
+        if (machine == Device.ELECTRONICS_ASSEMBLER || machine == Device.BOARD_TESTER) {
+            var recipe=electronics(machine,input);
+            return recipe==null ? Items.AIR : item(recipe.product);
+        }
         if (machine == Device.WAFER_CUTTER) {
             return input == item("silicon") ? item("silicon_wafer") : Items.AIR;
         }

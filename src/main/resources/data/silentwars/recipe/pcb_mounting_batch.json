@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:circuit_board",
+    "silentwars:resistor",
+    "silentwars:transistor",
+    "silentwars:capacitor",
+    "silentwars:solder"
+  ],
+  "result": {
+    "id": "silentwars:pcb_mounting_batch",
+    "count": 1
+  }
+}

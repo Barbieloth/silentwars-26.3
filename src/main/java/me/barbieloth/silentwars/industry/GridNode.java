@@ -136,14 +136,11 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         sync();
     }
 
-    private int yieldCount() {
-        return device==Device.CRUSHER ? 2 : device==Device.WAFER_CUTTER ? 4 : 1;
-    }
-
     boolean outputBlocked() {
         if (!device.machine() || getItem(0).isEmpty() || getItem(1).isEmpty()) return false;
         var out=getItem(1);
-        return !out.is(Industry.process(device,getItem(0).getItem())) || out.getCount()+yieldCount()>out.getMaxStackSize();
+        var input=getItem(0).getItem();
+        return !out.is(Industry.process(device,input)) || out.getCount()+Industry.productionCount(device,input)>out.getMaxStackSize();
     }
 
     public void tick() {
@@ -220,11 +217,11 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         }
         var product = Industry.process(device, getItem(0).getItem());
         var out = getItem(1);
-        int count = yieldCount();
+        int count = Industry.productionCount(device,getItem(0).getItem());
         if (product == Items.AIR || outputBlocked()) {
             return false;
         }
-        if (!spend(device == Device.CRUSHER ? 40 : 60)) {
+        if (!spend(device.processingEnergy())) {
             return false;
         }
         if (++progress >= 20) {

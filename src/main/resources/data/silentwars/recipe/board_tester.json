@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:meter",
+    "minecraft:iron_ingot",
+    "silentwars:copper_wire",
+    "silentwars:resistor",
+    "minecraft:glass_pane"
+  ],
+  "result": {
+    "id": "silentwars:board_tester",
+    "count": 1
+  }
+}

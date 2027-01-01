@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:electric_motor",
+    "minecraft:iron_ingot",
+    "silentwars:aluminium_ingot",
+    "silentwars:copper_wire",
+    "minecraft:glass_pane"
+  ],
+  "result": {
+    "id": "silentwars:electronics_assembler",
+    "count": 1
+  }
+}

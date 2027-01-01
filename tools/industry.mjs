@@ -25,6 +25,8 @@ const devices = {
   "crusher": "Дробилка",
   "electric_furnace": "Электропечь",
   "wafer_cutter": "Станок резки пластин",
+  "electronics_assembler": "Сборщик электроники",
+  "board_tester": "Стенд проверки плат",
   "junction": "Распределительная коробка",
   "wire_clip": "Кабельный изолятор",
   "disconnect": "Рубильник",
@@ -69,7 +71,12 @@ const parts = {
   "aluminium_cable":"Алюминиевый кабель · ПВХ · 2,5 мм²",
   "brass_cable":"Латунный провод · эмаль · 1 мм²",
   "nichrome_cable":"Нихромовый провод · керамика · 1 мм²",
-  "logic_board":"Программируемая плата"
+  "logic_board":"Программируемая плата",
+  "etching_batch":"Набор для травления плат",
+  "diode_batch":"Набор для сборки диодов",
+  "transistor_batch":"Набор для сборки транзисторов",
+  "pcb_mounting_batch":"Набор для монтажа плат",
+  "unverified_control_board":"Непроверенная плата управления"
 };
 const root = 'src/main/resources/', data = 'data/silentwars/', assets = 'assets/silentwars/';
 const id = s => 'silentwars:' + s;
@@ -208,7 +215,7 @@ for(const [key,ru,product,productRu,color,low,high,tries,size] of minerals) {
 json(data+'neoforge/biome_modifier/industrial_ores',{type:'neoforge:add_features',biomes:'#minecraft:is_overworld',features,step:'underground_ores'});
 
 
-const palette=[copper,'43495a','a7a4b3','d6aa58','d5b9ae','e68037','daab79','3c7fd7','677183','414b5a','454488','308064','20534d','76679a','d5e6e7','263878','66b180','4f878d','bab9c6','f2ead3','324e64','d96638',steel,gold,'c98a48','98443e','748fa8','b49947','866083','197454'];
+const palette=[copper,'43495a','a7a4b3','d6aa58','d5b9ae','e68037','daab79','3c7fd7','677183','414b5a','454488','308064','20534d','76679a','d5e6e7','263878','66b180','4f878d','bab9c6','f2ead3','324e64','d96638',steel,gold,'c98a48','98443e','748fa8','b49947','866083','197454','a66844','3c5d83','4f7577','8e794a','938446'];
 Object.entries(parts).forEach(([key,ru],i)=>{
   let kind=key.endsWith('_cable')||['copper_wire','insulated_cable','coil','overhead_tool','surface_tool'].includes(key)?'spool':
     key.endsWith('board')?'board':key.endsWith('ingot')?'ingot':key==='silicon_wafer'||key==='solar_cell'?'disk':'part';
@@ -407,7 +414,7 @@ for(const [key,[ru]] of Object.entries(hardware)){
 const finishes={
   generator:'635e45',solar_panel:'5b615b',battery_bank:'4a5142',crusher:'84603c',
   electric_furnace:'68564b',wafer_cutter:'848b80',junction:'646553',disconnect:'6c604d',
-  graph_plotter:'6e7163',creative_voltage_source:'434951',industrial_lamp:'6b6659',grid_port:'4c635a',contactor:'575c4d',signal_relay:'746c59',
+  graph_plotter:'6e7163',creative_voltage_source:'434951',electronics_assembler:'5a6665',board_tester:'746b57',industrial_lamp:'6b6659',grid_port:'4c635a',contactor:'575c4d',signal_relay:'746c59',
   circuit_breaker:'877f69',ammeter:'444c48',voltmeter:'524f46',wattmeter:'46544e'
 };
 const enamel='b4aa88',black='262622',oxide='824c30',nickel='9b9b8f';
@@ -561,6 +568,26 @@ function machine(key,on,k){
     for(let y of [7,12])add('zinc',.75,y,1,2.5,y+1.25,2);
     add('bakelite',13,8,1,14.5,13,2);
     add('zinc',2,15,5,14,16,14,{up:'vent_louvres'});
+  }else if(key==='electronics_assembler'){
+    body(.5,6,3,15.5,9,15.5);
+    add('zinc',3,9,4.5,13,9.5,13);
+    add('photovoltaic',5,9.5,6,11,10,11);
+    for(const x of [1,14])add('cast_iron',x,9,4,x+1,14,15);
+    add('paint',1,14,4,15,15.5,15,{south:'vent_louvres'});
+    add('zinc',3,12,8,13,13,9.5);
+    add('cast_iron',6,11,7.5,10,13.5,10);
+    add('brass',7.5,10.25,8,8.5,11,9);
+    face(1,6.5,2.25,7,9,3);
+    face(10,6.75,2,14.5,8.5,3,'warning_band');
+  }else if(key==='board_tester'){
+    body(.5,6,3,15.5,9,15.5);
+    add('cast_iron',2,9,3,14,9.75,9.5,{up:'data_plate'});
+    add('photovoltaic',4.5,9.75,4.5,11.5,10,8.5);
+    for(const x of [3.5,11.75])add('brass',x,9.75,5.25,x+.75,10.5,8);
+    body(1,9,10,15,14,15.5);
+    face(2,10,9.25,14,13.75,10);
+    add('zinc',1,14,10,15,14.75,15.5,{up:'vent_louvres'});
+    face(2,6.75,2,14,8.5,3,'data_plate');
   }else if(key==='wafer_cutter'){
     body(.5,6,3,15.5,8,15.5);
     body(1,8,12,15,15,15);
@@ -722,6 +749,12 @@ craft('solar_cell',2,'silicon_wafer silver_ingot glass_pane');
 craft('battery_cell',2,'lithium_carbonate cobalt_ingot graphite_powder aluminium_ingot');
 craft('circuit_board',2,'copper_wire copper_wire paper sulfur_powder slime_ball');
 craft('control_board',1,'circuit_board resistor transistor capacitor solder');
+craft('etching_batch',1,'copper_wire copper_wire paper sulfur_powder slime_ball');
+craft('diode_batch',1,'silicon_wafer copper_wire solder');
+craft('transistor_batch',1,'silicon_wafer diode copper_wire');
+craft('pcb_mounting_batch',1,'circuit_board resistor transistor capacitor solder');
+craft('electronics_assembler',1,'electric_motor iron_ingot aluminium_ingot copper_wire glass_pane');
+craft('board_tester',1,'meter iron_ingot copper_wire resistor glass_pane');
 shaped('coil',2,'WWW/WIW/WWW',{W:'copper_wire',I:'iron_ingot'});
 shaped('electric_motor',1,'ICI/BRB/ICI',{I:'iron_ingot',C:'coil',B:'brass_ingot',R:'redstone'});
 shaped('overhead_tool',1,' B /ICI/ S ',{B:'brass_ingot',I:'iron_ingot',C:'coil',S:'stick'});
@@ -755,7 +788,7 @@ craft('grid_port',1,'control_board relay coil fuse aluminium_ingot');
 for(const [key,[,ingredients]] of Object.entries(hardware))craft(key,frames.has(key)?4:1,ingredients);
 // Give the whole starter chain to the recipe book when copper becomes available.
 const recipes = [
-  ...Object.keys(parts).filter(k => k !== 'silicon_wafer'),
+  ...Object.keys(parts).filter(k => k !== 'silicon_wafer' && k !== 'unverified_control_board'),
   ...Object.keys(devices).filter(k => k !== 'creative_voltage_source'),...Object.keys(hardware),
   ...minerals.flatMap(([, ,product]) => ['smelting','blasting'].map(type => product+'_from_'+type))
 ].map(id);
@@ -766,9 +799,12 @@ json(data+'advancement/recipes/industry',{
 });
 name('itemGroup.silentwars.industry','Silent Wars · Промышленность','Silent Wars · Industry');
 name('block.silentwars.grid_port','Буферный накопитель','Buffer bank');
+name('item.silentwars.pcb_mounting_batch','Набор для монтажа плат','PCB Mounting Batch');
 name('item.silentwars.meter','Мультиметр','Multimeter');
 const labels={
   feed:['Сырьё','Input'], product:['Продукт','Product'], fuel:['Топливо','Fuel'], pcb_slot:['Схема','Board'],
+  electronics_inputs:['Заготовка и выход за цикл','Input and output per cycle'],
+  electronics_result:['%s → %s × %s','%s → %s × %s'],
   storage:['Запас энергии','Energy stored'],lines:['Линий · %s','Lines · %s'],
   run:['Работа','Running'], idle:['Ожидание','Standby'], full_output:['Выход занят','Output full'],
   low_power:['Нет энергии','Low power'], power_set:['Выход · %s В','Output · %s V'],

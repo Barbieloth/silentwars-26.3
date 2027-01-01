@@ -62,6 +62,8 @@
     "silentwars:voltmeter",
     "silentwars:wattmeter",
     "silentwars:graph_plotter",
-    "silentwars:creative_voltage_source"
+    "silentwars:creative_voltage_source",
+    "silentwars:electronics_assembler",
+    "silentwars:board_tester"
   ]
 }
