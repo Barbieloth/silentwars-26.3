@@ -59,6 +59,7 @@
       "silentwars:disconnect",
       "silentwars:industrial_lamp",
       "silentwars:grid_port",
+      "silentwars:graph_plotter",
       "silentwars:contactor",
       "silentwars:signal_relay",
       "silentwars:circuit_breaker",

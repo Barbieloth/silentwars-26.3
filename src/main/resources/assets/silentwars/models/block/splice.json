@@ -10,7 +10,22 @@
     "steel": "silentwars:block/steel",
     "glaze": "silentwars:block/glaze",
     "rubber": "silentwars:block/rubber",
-    "aluminium": "silentwars:block/aluminium"
+    "aluminium": "silentwars:block/aluminium",
+    "bakelite": "silentwars:block/bakelite",
+    "cast_iron": "silentwars:block/cast_iron",
+    "aged_copper": "silentwars:block/aged_copper",
+    "ivory": "silentwars:block/ivory",
+    "zinc": "silentwars:block/zinc",
+    "boot": "silentwars:block/boot",
+    "lug_screw": "silentwars:block/lug_screw",
+    "heat_sink": "silentwars:block/heat_sink",
+    "warning_band": "silentwars:block/warning_band",
+    "data_plate": "silentwars:block/data_plate",
+    "vent_louvres": "silentwars:block/vent_louvres",
+    "photovoltaic": "silentwars:block/photovoltaic",
+    "oxide_red": "silentwars:block/oxide_red",
+    "terminal_red": "silentwars:block/terminal_red",
+    "terminal_blue": "silentwars:block/terminal_blue"
   },
   "elements": []
 }

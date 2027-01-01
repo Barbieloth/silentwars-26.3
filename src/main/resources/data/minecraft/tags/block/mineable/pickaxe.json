@@ -60,6 +60,8 @@
     "silentwars:circuit_breaker",
     "silentwars:ammeter",
     "silentwars:voltmeter",
-    "silentwars:wattmeter"
+    "silentwars:wattmeter",
+    "silentwars:graph_plotter",
+    "silentwars:creative_voltage_source"
   ]
 }

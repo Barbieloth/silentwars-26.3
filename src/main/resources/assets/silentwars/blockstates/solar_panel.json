@@ -1,10 +1,36 @@
 {
   "variants": {
-    "lit=false": {
-      "model": "silentwars:block/solar_panel"
+    "facing=north,lit=false": {
+      "model": "silentwars:block/solar_panel",
+      "y": 0
     },
-    "lit=true": {
-      "model": "silentwars:block/solar_panel_on"
+    "facing=east,lit=false": {
+      "model": "silentwars:block/solar_panel",
+      "y": 90
+    },
+    "facing=south,lit=false": {
+      "model": "silentwars:block/solar_panel",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "silentwars:block/solar_panel",
+      "y": 270
+    },
+    "facing=north,lit=true": {
+      "model": "silentwars:block/solar_panel_on",
+      "y": 0
+    },
+    "facing=east,lit=true": {
+      "model": "silentwars:block/solar_panel_on",
+      "y": 90
+    },
+    "facing=south,lit=true": {
+      "model": "silentwars:block/solar_panel_on",
+      "y": 180
+    },
+    "facing=west,lit=true": {
+      "model": "silentwars:block/solar_panel_on",
+      "y": 270
     }
   }
 }

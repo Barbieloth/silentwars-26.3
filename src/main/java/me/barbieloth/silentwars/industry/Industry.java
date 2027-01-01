@@ -2,6 +2,9 @@ package me.barbieloth.silentwars.industry;
 
 import me.barbieloth.silentwars.registry.ModBlocks;
 import me.barbieloth.silentwars.registry.ModItems;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -22,7 +25,8 @@ public final class Industry {
         GENERATOR, SOLAR_PANEL, BATTERY_BANK, CRUSHER, ELECTRIC_FURNACE, WAFER_CUTTER,
         SPLICE, JUNCTION, WIRE_CLIP, DISCONNECT, INDUSTRIAL_LAMP, GRID_PORT,
         POST_INSULATOR, LINE_INSULATOR, HANGING_INSULATOR, WALL_INSULATOR, FEEDTHROUGH,
-        CABLE_CLAMP, TERMINAL_STRIP, TRIPLE_SWITCH, BUSBAR, CROSSARM, CONTACTOR, SIGNAL_RELAY, CIRCUIT_BREAKER, AMMETER, VOLTMETER, WATTMETER;
+        CABLE_CLAMP, TERMINAL_STRIP, TRIPLE_SWITCH, BUSBAR, CROSSARM, CONTACTOR, SIGNAL_RELAY, CIRCUIT_BREAKER, AMMETER, VOLTMETER, WATTMETER,
+        GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE;
 
         public boolean isolatedPairs() {
             return this == TERMINAL_STRIP || this == TRIPLE_SWITCH || this == CROSSARM;
@@ -45,13 +49,14 @@ public final class Industry {
         }
 
         public boolean source() {
-            return this == GENERATOR || this == SOLAR_PANEL || this == BATTERY_BANK || this == GRID_PORT;
+            return this == GENERATOR || this == SOLAR_PANEL || this == BATTERY_BANK || this == GRID_PORT
+                    || this == CREATIVE_VOLTAGE_SOURCE;
         }
 
         public boolean conductor() {
             return switch (this) {
                 case GENERATOR, SOLAR_PANEL, BATTERY_BANK, CRUSHER, ELECTRIC_FURNACE, WAFER_CUTTER,
-                        INDUSTRIAL_LAMP, GRID_PORT -> false;
+                        INDUSTRIAL_LAMP, GRID_PORT, GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE -> false;
                 default -> true;
             };
         }
@@ -130,7 +135,17 @@ public final class Industry {
                             .noOcclusion().pushReaction(PushReaction.IMMOVEABLE)
                             .lightLevel(state -> state.getValue(GridBlock.LIT) ? (kind == Device.INDUSTRIAL_LAMP ? 15 : 4) : 0));
             DEVICES.put(kind, block);
-            if (kind != Device.SPLICE) ITEMS.put(id, ModItems.ITEMS.registerSimpleBlockItem(block));
+            if (kind == Device.CREATIVE_VOLTAGE_SOURCE) {
+                ITEMS.put(id, ModItems.ITEMS.registerItem(id, properties -> new BlockItem(block.get(), properties) {
+                    @Override
+                    public InteractionResult place(BlockPlaceContext context) {
+                        return context.getPlayer() != null && context.getPlayer().isCreative()
+                                ? super.place(context) : InteractionResult.FAIL;
+                    }
+                }, properties -> properties.useBlockDescriptionPrefix()));
+            } else if (kind != Device.SPLICE) {
+                ITEMS.put(id, ModItems.ITEMS.registerSimpleBlockItem(block));
+            }
         }
     }
 

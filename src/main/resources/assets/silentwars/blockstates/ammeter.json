@@ -1,10 +1,36 @@
 {
   "variants": {
-    "lit=false": {
-      "model": "silentwars:block/ammeter"
+    "facing=north,lit=false": {
+      "model": "silentwars:block/ammeter",
+      "y": 0
     },
-    "lit=true": {
-      "model": "silentwars:block/ammeter_on"
+    "facing=east,lit=false": {
+      "model": "silentwars:block/ammeter",
+      "y": 90
+    },
+    "facing=south,lit=false": {
+      "model": "silentwars:block/ammeter",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "silentwars:block/ammeter",
+      "y": 270
+    },
+    "facing=north,lit=true": {
+      "model": "silentwars:block/ammeter_on",
+      "y": 0
+    },
+    "facing=east,lit=true": {
+      "model": "silentwars:block/ammeter_on",
+      "y": 90
+    },
+    "facing=south,lit=true": {
+      "model": "silentwars:block/ammeter_on",
+      "y": 180
+    },
+    "facing=west,lit=true": {
+      "model": "silentwars:block/ammeter_on",
+      "y": 270
     }
   }
 }

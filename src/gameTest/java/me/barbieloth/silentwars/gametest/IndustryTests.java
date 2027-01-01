@@ -1,6 +1,7 @@
 package me.barbieloth.silentwars.gametest;
 
 import me.barbieloth.silentwars.industry.GridNode;
+import me.barbieloth.silentwars.industry.GridMenu;
 import me.barbieloth.silentwars.industry.WireStore;
 import me.barbieloth.silentwars.industry.BoardDesign;
 import me.barbieloth.silentwars.industry.Cable;
@@ -86,12 +87,15 @@ public final class IndustryTests {
         test(event, data, "minerals", IndustryTests::minerals);
         test(event, data, "processing", IndustryTests::processing);
         test(event, data, "warehousing", IndustryTests::warehousing);
+        test(event, data, "machine_menu", IndustryTests::machineMenu);
+        test(event, data, "machine_panels", IndustryTests::panels);
         test(event, data, "power", IndustryTests::power);
         test(event, data, "parallel_dc", IndustryTests::parallelDC);
         test(event, data, "protection", IndustryTests::protection);
         test(event, data, "board", IndustryTests::board);
         test(event, data, "materials", IndustryTests::materials);
         test(event, data, "instruments", IndustryTests::instruments);
+        test(event, data, "voltage_plot", IndustryTests::voltagePlot);
         test(event, data, "switch", IndustryTests::disconnect);
         test(event, data, "geometry", IndustryTests::geometry);
         test(event, data, "cut", IndustryTests::cut);
@@ -210,6 +214,7 @@ public final class IndustryTests {
         var player = survivalPlayer(h);
         var source = node(h, 0, 1, GENERATOR);
         var sink = node(h, 3, 1, CRUSHER);
+        clearBeneathSpan(h,source);
         var tool = new ItemStack(item("overhead_tool"));
         player.setItemInHand(InteractionHand.MAIN_HAND, tool);
         player.setPos(Vec3.atCenterOf(source.getBlockPos().above()));
@@ -292,6 +297,15 @@ public final class IndustryTests {
         var line = source.wires().getFirst();
         check(line.equals(sink.wires().getFirst()) && line.segmentCount() == 1
                 && line.id() == 174 && line.profile().equals(WireProfile.DEFAULT) && line.overhead() && line.paid() == 2, "legacy wire migration");
+        var oldFaces=java.util.List.of(
+                Vec3.atLowerCornerOf(source.getBlockPos()).add(2/16.,3.5/16.,.5/16.),
+                Vec3.atLowerCornerOf(sink.getBlockPos()).add(10/16.,3.5/16.,.5/16.));
+        var oldWire=new Wire(175,false,3,source.getBlockPos(),java.util.Optional.of(sink.getBlockPos()),
+                oldFaces,WireProfile.DEFAULT,-1,false,false,Cable.COPPER);
+        check(Terminals.contact(source,oldWire).equals(Terminals.point(source,0))
+                && Terminals.contact(sink,oldWire).equals(Terminals.point(sink,1)),
+                "retired face contacts map to the remaining sockets");
+        check(!Terminals.available(source,0) && !Terminals.available(sink,0),"legacy sockets remain reserved");
         source.energy().set(200);
         h.runAfterDelay(12, () -> {
             check(losses(sink,200), "migrated wire transfers energy");
@@ -359,18 +373,18 @@ public final class IndustryTests {
         var tool = begin(p, source);
         var wall = source.getBlockPos().east().south();
         var cable = item("insulated_cable");
-        p.getInventory().setItem(3, new ItemStack(cable, 2));
+        p.getInventory().setItem(3, new ItemStack(cable, 3));
         bend(p, wall, 0.5);
         bend(p, wall, 0.75);
         var draft = source.wires().getFirst();
-        check(draft.paid() == 2 && draft.segmentCount() == 3 && draft.endpoint().x == wall.getX()+.78125 && p.getInventory().countItem(cable) == 0,
+        check(draft.paid() == 3 && draft.segmentCount() == 3 && draft.endpoint().x == wall.getX()+.78125 && p.getInventory().countItem(cable) == 0,
                 "round total, not each segment");
         sink.use(p, tool, p.position());
         check(source.wires().getFirst().equals(draft) && sink.wires().isEmpty(), "no partial payment");
         p.getInventory().setItem(3, new ItemStack(cable, 4));
         sink.use(p, tool, p.position());
         var finished = sink.wires().getFirst();
-        check(finished.paid() == Math.ceil(finished.length()) && finished.paid() + p.getInventory().countItem(cable) == 6,
+        check(finished.paid() == Math.ceil(finished.length()) && finished.paid() + p.getInventory().countItem(cable) == 7,
                 "no double charge after finishing");
         h.succeed();
     }
@@ -478,7 +492,7 @@ public final class IndustryTests {
         var a = node(h,0,1,GENERATOR);
         var b = node(h,3,1,CRUSHER);
         p.getInventory().setItem(3,new ItemStack(item("insulated_cable"),3));
-        pair(p,a,2,b,1,false);
+        pair(p,a,1,b,0,false);
         var start = a.wires().getFirst().points().getFirst();
         var tool = new ItemStack(item("surface_tool"));
         p.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Items.DYE.pick(net.minecraft.world.item.DyeColor.RED)));
@@ -508,7 +522,7 @@ public final class IndustryTests {
         var p = h.makeMockServerPlayerInLevel();
         var a = node(h,0,1,GENERATOR);
         var b = node(h,3,1,CRUSHER);
-        pair(p,a,2,b,1,false);
+        pair(p,a,1,b,0,false);
         var original = a.wires().getFirst();
         var point = original.points().getFirst().add(1.25,0,0);
         var chunk = h.getLevel().getChunkAt(a.getBlockPos());
@@ -529,7 +543,7 @@ public final class IndustryTests {
         var a = node(h,0,1,GENERATOR);
         var b = node(h,3,1,CRUSHER);
         var c = node(h,1,3,ELECTRIC_FURNACE);
-        pair(p,a,2,b,1,false);
+        pair(p,a,1,b,0,false);
         var original = a.wires().getFirst();
         var point = original.points().getFirst().add(1.25,0,0);
         var tool = new ItemStack(item("surface_tool"));
@@ -550,7 +564,7 @@ public final class IndustryTests {
         var a = node(h,0,1,GENERATOR);
         var b = node(h,3,1,CRUSHER);
         var c = node(h,1,3,ELECTRIC_FURNACE);
-        pair(p,a,2,b,1,false);
+        pair(p,a,1,b,0,false);
         var original = a.wires().getFirst();
         var point = original.points().getFirst().add(1.25,0,0);
         var tool = begin(p,c);
@@ -571,7 +585,7 @@ public final class IndustryTests {
         var p = h.makeMockServerPlayerInLevel();
         var a = node(h,0,1,GENERATOR);
         var b = node(h,3,1,CRUSHER);
-        pair(p,a,2,b,1,false);
+        pair(p,a,1,b,0,false);
         var original = a.wires().getFirst();
         var point = original.points().getFirst().add(1.25,0,0);
         var tool = new ItemStack(item("surface_tool"));
@@ -592,7 +606,7 @@ public final class IndustryTests {
         var a = node(h,0,1,GENERATOR);
         var b = node(h,3,1,CRUSHER);
         var c = node(h,1,3,ELECTRIC_FURNACE);
-        pair(p,a,2,b,1,false);
+        pair(p,a,1,b,0,false);
         var point = a.wires().getFirst().points().getFirst().add(1.25,0,0);
         var tool = new ItemStack(item("surface_tool"));
         aim(p,point,tool);
@@ -790,7 +804,7 @@ public final class IndustryTests {
                 var d=pos.subtract(last.getBlockPos());
                 int out=d.getX()>0?2:d.getX()<0?1:d.getZ()>0?4:d.getZ()<0?3:0;
                 int in=d.getX()>0?1:d.getX()<0?2:d.getZ()>0?3:d.getZ()<0?4:0;
-                pair(p,last,out,next,in,false);
+                pair(p,last,last==source ? 1 : out,next,kind==CRUSHER ? 0 : in,false);
             }
             else source=next;
             last=next;
@@ -815,7 +829,7 @@ public final class IndustryTests {
         tool(p, a, b, "surface_tool");
         check(a.wires().isEmpty() && p.getInventory().countItem(cable) == 2, "atomic insufficient cable");
         p.getInventory().setItem(3, new ItemStack(cable, 3));
-        pair(p,a,2,b,1,false);
+        pair(p,a,1,b,0,false);
         check(p.getInventory().countItem(cable) == 2 && b.wires().getFirst().paid() == 3, "exact cable payment");
         var fuel = new ItemStack(Items.COAL, 4);
         a.use(p, fuel, p.position());
@@ -900,7 +914,7 @@ public final class IndustryTests {
         var p=h.makeMockServerPlayerInLevel();
         var a=node(h,0,0,GENERATOR);
         var b=node(h,3,0,CRUSHER);
-        pair(p,a,3,b,3,false);
+        pair(p,a,1,b,1,false);
         p.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(item("nichrome_cable")));
         pair(p,a,0,b,0,false);
         var lines=a.wires();
@@ -972,7 +986,7 @@ public final class IndustryTests {
         var a=node(h,0,0,GENERATOR);
         var b=node(h,3,0,CRUSHER);
         p.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(item("aluminium_cable"),8));
-        pair(p,a,2,b,1,false);
+        pair(p,a,1,b,0,false);
         var w=a.wires().getFirst();
         check(w.cable()==Cable.ALUMINIUM && p.getOffhandItem().getCount()+w.paid()==8,"consume exact cable type");
         check(Math.abs(w.resistance()-w.length()*.0282/2.5)<1e-9,"resistivity and area");
@@ -1006,6 +1020,100 @@ public final class IndustryTests {
             for (var n:java.util.List.of(a,v,w)) check(n.getBlockState().getValue(GridBlock.LIT),"live instrument");
             h.succeed();
         });
+    }
+
+    private static void voltagePlot(GameTestHelper h) {
+        var creative=h.makeMockServerPlayerInLevel();
+        var source=node(h,0,0,CREATIVE_VOLTAGE_SOURCE);
+        var plotter=node(h,1,0,GRAPH_PLOTTER);
+        var lamp=node(h,2,0,INDUSTRIAL_LAMP);
+        creative.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(item("light_cable")));
+        wire(creative,source,plotter);
+        wire(creative,source,lamp);
+        var controls=openMachine(creative,source);
+        var survival=survivalPlayer(h);
+        var restricted=openMachine(survival,source);
+        check(!restricted.clickMenuButton(survival,0) && !restricted.clickMenuButton(survival,1),
+                "source controls require creative mode");
+        h.runAfterDelay(16,()->{
+            var trace=plotter.graphSnapshot();
+            check(trace[trace.length-1]==2400 && lamp.energy().amount()>0 && source.energy().amount()==0,
+                    "fuel-free source powers load and plotter reads 240 V");
+            check(controls.clickMenuButton(creative,0),"creative voltage selector");
+        });
+        h.runAfterDelay(32,()->{
+            var trace=plotter.graphSnapshot();
+            check(trace[trace.length-1]==1200,"plotter reads the changed voltage");
+            var reg=h.getLevel().registryAccess();
+            var data=TagValueOutput.createWithContext(ProblemReporter.DISCARDING,reg);
+            plotter.saveWithoutMetadata(data);
+            var restored=new GridNode(plotter.getBlockPos(),plotter.getBlockState());
+            restored.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING,reg,data.buildResult()));
+            check(java.util.Arrays.equals(trace,restored.graphSnapshot()),"saved voltage trace");
+            check(controls.clickMenuButton(creative,1),"creative output switch");
+        });
+        h.runAfterDelay(50,()->{
+            var trace=plotter.graphSnapshot();
+            check(trace[trace.length-1]==0,"plotter reads zero once the source is off");
+            h.succeed();
+        });
+    }
+
+    private static GridMenu openMachine(ServerPlayer player,GridNode node) {
+        player.setPos(Vec3.atCenterOf(node.getBlockPos().above()));
+        // The embedded GameTest connection does not negotiate NeoForge's open-screen channel.
+        var menu=GridMenu.create(1,player.getInventory(),node);
+        player.containerMenu=menu;
+        check(menu.device==node.device() && menu.stillValid(player),"machine identity and distance");
+        return menu;
+    }
+
+    private static void machineMenu(GameTestHelper h) {
+        var p=survivalPlayer(h);
+        var n=node(h,0,0,CRUSHER);
+        n.energy().set(1600);
+        var menu=openMachine(p,n);
+        check(menu.slots.size()==38 && !menu.getSlot(1).mayPlace(new ItemStack(Items.COAL))
+                && !menu.getSlot(0).mayPlace(new ItemStack(Items.COAL)),"reject invalid inserts");
+        p.getInventory().setItem(9,new ItemStack(item("raw_bauxite"),3));
+        check(!menu.quickMoveStack(p,2).isEmpty() && n.getItem(0).getCount()==3 && p.getInventory().getItem(9).isEmpty(),
+                "shift click to real hopper input");
+        check(!menu.clickMenuButton(p,0) && !menu.clickMenuButton(p,1),"no unrelated actions");
+        n.setItem(1,new ItemStack(item("crushed_bauxite"),63));
+        menu.broadcastChanges();
+        check(menu.status().equals("full_output"),"output blockage");
+        check(menu.quickMoveStack(p,1).getCount()==63 && n.getItem(1).isEmpty(),"shift-click extracts");
+        h.runAfterDelay(110,()->{
+            menu.broadcastChanges();
+            check(menu.getSlot(1).getItem().getCount()==2 && menu.energy()<1600 && n.getItem(0).getCount()==2,
+                    "recipe changes live menu contents");
+            h.getLevel().removeBlock(n.getBlockPos(),false);
+            check(!menu.stillValid(p),"removed node invalidates menu");
+            h.succeed();
+        });
+    }
+
+    private static void panels(GameTestHelper h) {
+        for (var type:Industry.Device.values()) {
+            if (Terminals.polarizedPanel(type)) check(Terminals.count(type)==2,"two contacts on "+type);
+        }
+        var p=survivalPlayer(h);
+        for(var type:java.util.List.of(GENERATOR,BATTERY_BANK,GRID_PORT,SOLAR_PANEL,CONTACTOR,SIGNAL_RELAY,ELECTRIC_FURNACE,WAFER_CUTTER)) {
+            var n=node(h,0,0,type);
+            if(type==BATTERY_BANK)n.energy().set(91234);
+            var m=openMachine(p,n);
+            if(type==BATTERY_BANK)check(m.energy()==91234 && m.capacity()==100000,"bank data exceeds signed short");
+            if(type.source())check(m.clickMenuButton(p,0) && n.voltage()==120 && m.voltage()==120,"voltage button");
+            if(type==GENERATOR)check(m.getSlot(0).mayPlace(new ItemStack(Items.CHARCOAL))
+                    && !m.getSlot(0).mayPlace(new ItemStack(Items.IRON_INGOT)),"fuel validation");
+            if(type.programmable()) {
+                check(!m.getSlot(0).mayPlace(new ItemStack(item("logic_board"))),"reject blank board");
+                check(m.clickMenuButton(p,1) && !m.enabled(),"disable from panel");
+            }
+            p.closeContainer();
+            check(!m.clickMenuButton(p,0),"stale action rejected");
+        }
+        h.succeed();
     }
 
     private static void power(GameTestHelper h) {
@@ -1046,10 +1154,17 @@ public final class IndustryTests {
         });
     }
 
+    private static void clearBeneathSpan(GameTestHelper h, GridNode source) {
+        // Low front sockets need space under a sagging cable, including the insulation radius.
+        for (int x=0;x<=3;x++) for(int z=-1;z<=0;z++)
+            h.getLevel().setBlockAndUpdate(source.getBlockPos().offset(x,-1,z),Blocks.AIR.defaultBlockState());
+    }
+
     private static void geometry(GameTestHelper h) {
         var p = h.makeMockServerPlayerInLevel();
         var a = node(h, 0, 1, GENERATOR);
         var b = node(h, 3, 1, INDUSTRIAL_LAMP);
+        clearBeneathSpan(h,a);
         BlockPos middle = a.getBlockPos().east();
         h.getLevel().setBlockAndUpdate(middle, Blocks.STONE.defaultBlockState());
         tool(p, a, b, "overhead_tool");
@@ -1057,7 +1172,7 @@ public final class IndustryTests {
         h.getLevel().setBlockAndUpdate(middle, Blocks.AIR.defaultBlockState());
         tool(p, a, b, "overhead_tool");
         check(a.wires().size() == 1 && a.wires().getFirst().overhead(), "aerial wire");
-        Vec3 from = Wire.anchor(a.getBlockPos(), a.getBlockState());
+        Vec3 from = Terminals.point(a,0);
         Vec3 to = a.wires().getFirst().endpoint();
         check(a.wires().getFirst().curve(0).point(0.5).y < from.y
                 && new WireCurve(from, to, false, WireProfile.DEFAULT).point(0.5).y == from.y, "sag and straight run");

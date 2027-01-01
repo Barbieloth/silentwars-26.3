@@ -17,6 +17,9 @@ public class ModMenus {
                     SilentWars.MODID
             );
 
+    public static final DeferredHolder<MenuType<?>, MenuType<me.barbieloth.silentwars.industry.GridMenu>> GRID_MENU =
+            MENUS.register("grid_machine", () -> IMenuTypeExtension.create(me.barbieloth.silentwars.industry.GridMenu::new));
+
     public static final DeferredHolder<MenuType<?>, MenuType<MomoRemoteMenu>> MOMO_REMOTE_MENU =
             MENUS.register("momo_remote", () -> IMenuTypeExtension.create(MomoRemoteMenu::new));
 

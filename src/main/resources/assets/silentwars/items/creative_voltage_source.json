@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "silentwars:block/creative_voltage_source"
+  }
+}

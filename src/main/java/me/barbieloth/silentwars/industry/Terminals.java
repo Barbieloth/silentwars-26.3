@@ -21,8 +21,59 @@ public final class Terminals {
         return node.pin != null || node.device() != Device.SPLICE || !node.links.wires.isEmpty();
     }
 
+    public static boolean panel(Device device) {
+        return switch (device) {
+            case GENERATOR, SOLAR_PANEL, BATTERY_BANK, GRID_PORT, CRUSHER, ELECTRIC_FURNACE, WAFER_CUTTER,
+                    DISCONNECT, INDUSTRIAL_LAMP, JUNCTION, CONTACTOR, SIGNAL_RELAY, CIRCUIT_BREAKER,
+                    AMMETER, VOLTMETER, WATTMETER, GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE -> true;
+            default -> false;
+        };
+    }
+
+    public static boolean polarizedPanel(Device device) {
+        return panel(device) && device != Device.JUNCTION;
+    }
+
+    private static boolean widePanel(Device device) {
+        return switch (device) {
+            case GENERATOR, SOLAR_PANEL, BATTERY_BANK, GRID_PORT, CRUSHER, ELECTRIC_FURNACE,
+                    WAFER_CUTTER, INDUSTRIAL_LAMP -> true;
+            default -> false;
+        };
+    }
+
+    // Version 1.1.0 saved absolute contact positions instead of port numbers.
+    private static final int[][] LEGACY = {{8,8},{3,8},{13,8},{8,3},{8,13},{3,3},{13,3},{13,13}};
+
     public static Vec3 contact(GridNode node, Wire wire) {
-        return wire.startsAt(node) ? wire.points().getFirst() : wire.endpoint();
+        var p=wire.startsAt(node) ? wire.points().getFirst() : wire.endpoint();
+        var device=node.device();
+        if (panel(device)) {
+            var local=p.subtract(Vec3.atLowerCornerOf(node.getBlockPos()));
+            boolean wide=widePanel(device);
+            if (Math.abs(local.y-.98)<1e-5) {
+                int oldCount=wide ? 4 : count(device);
+                for (int i=0;i<oldCount;i++) {
+                    if (Math.abs(local.x-LEGACY[i][0]/16.)<1e-5 && Math.abs(local.z-LEGACY[i][1]/16.)<1e-5)
+                        return point(node,wide ? (i<2 ? 0 : 1) : i);
+                }
+            } else {
+                // Saved face contacts keep their wire routes and reserve the nearest remaining socket.
+                if (wide && oldFaceContact(node,local,10)) return point(node,1);
+                if ((wide && oldFaceContact(node,local,2)) || (device==Device.GRAPH_PLOTTER && oldFaceContact(node,local,8)))
+                    return point(node,0);
+            }
+        }
+        return p;
+    }
+
+    private static boolean oldFaceContact(GridNode node,Vec3 local,int x) {
+        return local.distanceToSqr(StationFrame.rotate(new Vec3(x/16.,3.5/16.,.5/16.),facing(node)))<1e-10;
+    }
+
+    private static Direction facing(GridNode node) {
+        var state=node.getBlockState();
+        return state.hasProperty(StationFrame.FRONT) ? state.getValue(StationFrame.FRONT) : Direction.NORTH;
     }
 
     public static Vec3 point(GridNode node, int index) {
@@ -37,8 +88,7 @@ public final class Terminals {
             return Wire.anchor(pos,state).add(axis.scale(index == 0 ? -.09375 : .09375));
         }
         var pin = GridGeometry.pins(node.device().name())[index];
-        var dir = state.hasProperty(StationFrame.FRONT) ? state.getValue(StationFrame.FRONT) : Direction.NORTH;
-        return Vec3.atLowerCornerOf(pos).add(StationFrame.rotate(pin,dir));
+        return Vec3.atLowerCornerOf(pos).add(StationFrame.rotate(pin,facing(node)));
     }
 
     static int lane(GridNode node, Wire wire) {
@@ -72,8 +122,8 @@ public final class Terminals {
     // These roles describe existing electrical behaviour. Paired conductors are reversible.
     public static String role(Device device) {
         return switch (device) {
-            case GENERATOR, SOLAR_PANEL -> "output";
-            case CRUSHER, ELECTRIC_FURNACE, WAFER_CUTTER, INDUSTRIAL_LAMP -> "input";
+            case GENERATOR, SOLAR_PANEL, CREATIVE_VOLTAGE_SOURCE -> "output";
+            case CRUSHER, ELECTRIC_FURNACE, WAFER_CUTTER, INDUSTRIAL_LAMP, GRAPH_PLOTTER -> "input";
             case GRID_PORT, BATTERY_BANK -> "bidirectional";
             default -> "through";
         };

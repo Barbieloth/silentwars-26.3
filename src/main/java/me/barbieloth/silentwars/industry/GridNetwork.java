@@ -33,23 +33,35 @@ final class GridNetwork {
         limited|=limit;
     }
 
+    int power(long time) {
+        return window>=time/INTERVAL-1 ? (int)Math.clamp(Math.round(watts),0,32767) : 0;
+    }
+
     boolean active(long time) { return window>=time/INTERVAL-1 && volts>0; }
+
+    int voltageTenths(long ticks) {
+        return active(ticks) ? (int) Math.round(volts * 10) : 0;
+    }
 
     static String units(double value) { return String.format(Locale.ROOT,"%.3f",value); }
 
     Component report(GridNode n,long ticks) {
         boolean fresh = window>=ticks/INTERVAL-1;
-        double v=n.device().source() ? n.voltage : fresh ? volts : 0;
+        double v=n.device()==Device.CREATIVE_VOLTAGE_SOURCE && !n.enabled() ? 0
+                : n.device().source() ? n.voltage : fresh ? volts : 0;
         double a=fresh ? amps : 0, w=fresh ? watts : 0;
         String text=switch(n.device()) {
             case AMMETER -> units(a)+" A";
-            case VOLTMETER -> units(v)+" V";
+            case VOLTMETER, GRAPH_PLOTTER -> units(v)+" V";
             case WATTMETER -> units(w)+" W";
             default -> units(v)+" V  ·  "+units(a)+" A  ·  "+units(w)+" W";
         };
         var msg=Component.literal(text);
         if (n.tripped) msg.append(Component.translatable("grid.silentwars.tripped"));
         else if (fresh && limited) msg.append(Component.translatable("grid.silentwars.limited"));
+        if (n.device().switched() && !n.tripped) {
+            msg.append(" · ").append(Component.translatable(n.connected() ? "grid.silentwars.on" : "grid.silentwars.off"));
+        }
         return msg;
     }
 
@@ -95,7 +107,8 @@ final class GridNetwork {
         if (edges.isEmpty()) return;
         long time=world.getGameTime()/INTERVAL;
         double[] loads=new double[nodes.size()];
-        double budget=Math.min(320,source.energy().amount());
+        boolean creative=source.device()==Device.CREATIVE_VOLTAGE_SOURCE;
+        double budget=creative ? 320 : Math.min(320,source.energy().amount());
         for (int pass=0;pass<2 && budget>0;pass++) {
             if (pass==1 && buffer(source.device())) break;
             double total=0;
@@ -145,7 +158,7 @@ final class GridNetwork {
             }
             n.network.record(time,v,amps+through[i]*factor,limited);
         }
-        source.energy().set(source.energy().amount()-spent);
+        if (!creative) source.energy().set(source.energy().amount()-spent);
         for (var e:edges) {
             double current=Math.abs(drops[e.b]-drops[e.a])*factor/e.r;
             var old=readings.get(e.wire.id());

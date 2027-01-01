@@ -87,7 +87,8 @@ public class GridBlock extends Block implements EntityBlock {
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            var model = device == Device.TRIPLE_SWITCH && state.getValue(LIT) ? "triple_switch_on" : device.name();
+            var model = state.getValue(LIT) && (device == Device.TRIPLE_SWITCH || Terminals.panel(device))
+                    ? device.name()+"_on" : device.name();
             return GridGeometry.shape(model,state.getValue(StationFrame.FRONT));
         }
     }

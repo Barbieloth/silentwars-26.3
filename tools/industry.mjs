@@ -30,6 +30,8 @@ const devices = {
   "disconnect": "Рубильник",
   "industrial_lamp": "Промышленный светильник",
   "grid_port": "Буферный накопитель",
+  "graph_plotter": "Графопостроитель",
+  "creative_voltage_source": "Творческий источник напряжения",
   "contactor":"Контактор",
   "signal_relay":"Управляемое реле",
   "circuit_breaker":"Автоматический выключатель 8 А",
@@ -220,9 +222,9 @@ function tile(key,c) {
 }
 tile('cable_jacket','ebeff8');
 tile('wire_rubber','ece7df');
-tile('industrial_frame','394855');
-tile('brass_terminal','df974e');
-tile('porcelain','cddfe5');
+tile('industrial_frame','45453f');
+tile('brass_terminal','a68249');
+tile('porcelain','c2b697');
 const allFaces=['north','south','east','west','up','down'];
 const box=(from,to,texture,overrides={})=>({from,to,faces:Object.fromEntries(allFaces.map(dir=>
   [dir,{texture:'#'+(overrides[dir]||texture),uv:[0,0,16,16]}]))});
@@ -298,7 +300,7 @@ const hardware = {
 };
 const frames = new Set(["power_pole","steel_beam","lattice_column","station_base","station_fence"]);
 const layouts = {};
-for (const [key,color] of Object.entries({winding:'b96338', core:'262c35', steel:'808d96', glaze:'914632',rubber:'414044',aluminium:'a6afb9'})) {
+for (const [key,color] of Object.entries({winding:'925031', core:'302e27', steel:'77776c', glaze:'754834',rubber:'302e28',aluminium:'aca99a'})) {
   tile(key,color);
   baseTextures[key]=id('block/'+key);
 }
@@ -401,137 +403,280 @@ for(const [key,[ru]] of Object.entries(hardware)){
   block(key,ru,assembly(key),variants);
   if(key==='triple_switch')json(assets+'models/block/'+key+'_on',assembly(key,true));
 }
-function machine(key,textures) {
+// Enamelled castings, phenolic terminal blocks and brushed metal.
+const finishes={
+  generator:'635e45',solar_panel:'5b615b',battery_bank:'4a5142',crusher:'84603c',
+  electric_furnace:'68564b',wafer_cutter:'848b80',junction:'646553',disconnect:'6c604d',
+  graph_plotter:'6e7163',creative_voltage_source:'434951',industrial_lamp:'6b6659',grid_port:'4c635a',contactor:'575c4d',signal_relay:'746c59',
+  circuit_breaker:'877f69',ammeter:'444c48',voltmeter:'524f46',wattmeter:'46544e'
+};
+const enamel='b4aa88',black='262622',oxide='824c30',nickel='9b9b8f';
+function metal(p,f,c){
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+    const n=(x*31+y*7+x*y*17)%13-6;
+    p(x,y,c,n+((x===0||y===0)?24:(x===15||y===15)?-32:0));
+    if(n===-6&&(x===1||y===14))p(x,y,nickel,-30);
+  }
+}
+for(const [key,c] of Object.entries({bakelite:'362f27',cast_iron:'484843',aged_copper:'996140',ivory:'cec3a5',zinc:'898a80',boot:'242423'})){
+  texture('block/'+key,(p,f)=>metal(p,f,c));
+  baseTextures[key]=id('block/'+key);
+}
+function panel(key,draw){
+  texture('block/'+key,draw);
+  baseTextures[key]=id('block/'+key);
+}
+panel('lug_screw',(p,f)=>{
+  metal(p,f,'ad8954');f(2,2,12,12,black);f(3,3,10,10,'d3bb86');f(4,4,8,8,'9a8058');
+  for(let i=3;i<13;i++){f(i,i,2,1,black);p(i,i+1,enamel);}
+});
+panel('heat_sink',(p,f)=>{
+  metal(p,f,'585750');for(let i=1;i<15;i+=3){f(i,1,2,14,black);f(i+2,1,1,14,nickel);}
+});
+panel('warning_band',(p,f)=>{
+  for(let x=0;x<16;x++)for(let y=0;y<16;y++)p(x,y,(x+y)%8<4?'c49442':black,(x*y)%9-4);
+});
+panel('data_plate',(p,f)=>{
+  metal(p,f,'aaa48f');for(let y of [3,5,9,11,13])f(2,y,y===5?9:12,1,black);
+  f(2,7,4,1,oxide);f(7,7,6,1,oxide);
+});
+panel('vent_louvres',(p,f)=>{
+  metal(p,f,'494b44');for(let y=2;y<=13;y+=3){f(1,y,14,1,'191a17');f(1,y+1,14,1,'828378');}
+});
+panel('photovoltaic',(p,f)=>{
+  f(0,0,16,16,'999b90');
+  for(let x=0;x<16;x+=4)for(let y=0;y<16;y+=4){
+    f(x,y,3,3,'202a39');f(x,y,3,1,'354458');p(x+1,y+1,'526174');
+  }
+});
+const meters=['ammeter','voltmeter','wattmeter'];
+const controls=['contactor','signal_relay','disconnect','circuit_breaker'];
+function paintDevice(key,on,finish,k){
+  texture('block/'+k,(p,f)=>{
+    metal(p,f,finish);
+    for(const x of [1,14])for(const y of [1,14]){p(x,y,black);p(x,y-1,nickel);}
+    if(meters.includes(key)){
+      f(2,2,12,12,black);f(3,3,10,10,on?'efe1b7':'c4b896');
+      for(let x=3;x<=12;x+=2)f(x,x===3||x===11?5:4,1,2,x>9?oxide:black);
+      for(let i=0;i<6;i++)p(8+Math.round(i*(on?.57:-.75)),10-i,'852e20');
+      f(7,10,3,2,black);
+    }else if(key==='electric_furnace'||key==='generator'){
+      f(2,3,12,10,black);f(3,4,10,7,on?'be5627':'322e29');
+      for(let x=3;x<13;x++){let h=(x*7)%4+1;f(x,11-h,1,h,on?'ffb442':'504035');}
+      for(let x=4;x<13;x+=3)f(x,4,1,7,black);
+    }else if(key==='industrial_lamp'){
+      f(1,1,14,14,on?'ffdb89':'978967');f(3,2,10,12,on?'fff5c5':'c6b78e');
+      for(let x=4;x<13;x+=3)f(x,2,1,12,on?'fffadc':'a99b75');
+    }else{
+      f(2,3,12,4,black);f(3,4,10,2,on?'85936a':'423e34');
+      if(on)for(let x of [4,6,9,11])p(x,4,'f2e4b2');
+      f(2,9,5,4,'b9b29c');f(3,10,3,1,black);p(5,11,black);
+      for(const x of [9,12]){f(x,9,2,3,black);f(x,9,2,2,x===9&&on?'c69238':'743b2f');}
+    }
+  });
+  texture('block/'+k+'_top',(p,f)=>{
+    metal(p,f,finish);
+    for(const x of [1,14])for(const y of [1,14])p(x,y,'343531');
+    for(let i=4;i<13;i+=2){f(i,3,1,10,finish,-42);f(i+1,3,1,10,finish,16);}
+  });
+}
+
+function machine(key,on,k){
   const elements=[],pins=[];
-  const add=(t,x,y,z,X,Y,Z)=>elements.push(box([x,y,z],[X,Y,Z],t));
-  const body=(x,y,z,X,Y,Z)=>elements.push(box([x,y,z],[X,Y,Z],'face',{up:'top',down:'frame'}));
-  const winding=(x,z)=>{
-    add('core',x-2,2,z-2,x+2,13,z+2);
-    for(let y=3;y<=11;y+=1.5)add('winding',x-2.5,y,z-2.5,x+2.5,y+1,z+2.5);
+  const add=(t,x,y,z,X,Y,Z,faces={})=>{
+    if (!(x<X&&y<Y&&z<Z&&x>=0&&y>=0&&z>=0&&X<=16&&Y<=16&&Z<=16)) throw Error(key+' invalid bounds');
+    elements.push(box([x,y,z],[X,Y,Z],t,faces));
   };
-  add('frame',0,0,0,16,2,16);
-  switch(key){
-    case 'grid_port': case 'generator':
-      body(1,2,1,15,13,9);
-      for(let x of [4,12])winding(x,12);
-      if(key==='generator')for(let y of [3,5,7,9])add('core',3,y,0,13,y+1,1);
-      else add('brass',5,4,0,11,10,1);
-      break;
-    case 'solar_panel':
-      add('steel',6,2,6,10,11,10);body(0,11,0,16,14,16);
-      break;
-    case 'battery_bank':
-      for(let x of [1,6,11]){body(x,2,1,x+4,13,15);add('winding',x+1,13,6,x+3,14,10);}
-      for(let y of [3,10])add('steel',0,y,0,16,y+1,1);
-      break;
-    case 'crusher':
-      body(1,2,1,15,10,15);
-      for(let x of [4,10])add('steel',x-2,10,3,x+2,13,13);
-      for(let z of [1,14])add('core',0,10,z,16,13,z+1);
-      break;
-    case 'wafer_cutter':
-      body(1,2,1,15,7,15);
-      add('steel',2,7,4,14,8,12);add('core',11,8,4,14,13,12);
-      add('aluminium',4,8,7,11,13,8);add('steel',5,7,7,10,14,8);
-      break;
-    case 'industrial_lamp':
-      body(2,2,2,14,13,14);
-      for(let x of [1,14])for(let z of [1,14])add('steel',x,2,z,x+1,13,z+1);
-      break;
-    case 'contactor': case 'signal_relay':
-      body(1,2,1,15,13,7);winding(5,10);
-      if(key==='contactor')winding(11,10);
-      else add('brass',10,2,9,12,13,12);
-      break;
-    case 'circuit_breaker':
-      body(2,2,2,14,13,14);add('core',5,4,1,11,11,2);add('brass',5,8,0,11,10,1);break;
-    case 'ammeter': case 'voltmeter': case 'wattmeter':
-      body(1,2,2,15,13,14);add('steel',1,2,14,15,13,15);
-      add('brass',2,2,1,4,4,2);add('brass',12,2,1,14,4,2);break;
-    case 'disconnect':
-      body(2,2,2,14,8,14);add('ceramic',1,8,4,11,13,12);
-      add('core',11,8,6,14,14,10);break;
-    case 'junction':
-      body(0,2,0,16,11,16);add('steel',1,11,1,15,13,15);break;
-    default:
-      body(1,2,1,15,13,15);
-      for(let x of [0,15])for(let z=2;z<15;z+=3)add('steel',x,2,z,x+1,13,z+1);
+  const body=(x,y,z,X,Y,Z)=>add('paint',x,y,z,X,Y,Z,{up:'top',south:'vent_louvres'});
+  const face=(x,y,z,X,Y,Z,t='face')=>add('cast_iron',x,y,z,X,Y,Z,{north:t});
+  const coil=(x,z,y,h,r)=>{
+    add('boot',x-r,y,z-r,x+r,h,z+r);
+    for(let j=y+1;j<h-1;j+=1.25)add('aged_copper',x-r-.25,j,z-r-.25,x+r+.25,j+.875,z+r+.25);
+    add('zinc',x-r,h-.5,z-r,x+r,h,z+r);
+  };
+  const switchgear=controls.includes(key),meter=meters.includes(key);
+  const narrow=switchgear||meter||key==='graph_plotter'||key==='creative_voltage_source';
+  const left=narrow?1:0,right=16-left,back=narrow?13:16;
+  // A recessed cable bay. Contacts are horizontal, mounted in insulating collars.
+  add('cast_iron',left,0,2,right,1,back);
+  body(left+.25,1,3,right-.25,6,back-.5);
+  add('bakelite',left+.25,1,2.5,right-.25,5.75,3);
+  for(const x of [left+.25,right-1])add('zinc',x,1,1.5,x+.75,6,2.5);
+  const lug=(x,y,insulator='ivory')=>{
+    add('boot',x-1.75,y-1.75,2,x+1.75,y+1.75,2.5);
+    add(insulator,x-1.375,y-1.375,1,x+1.375,y+1.375,2);
+    add('brass',x-1,y-1,.25,x+1,y+1,1,{north:'lug_screw'});
+    pins.push([x,y,.5]);
+  };
+  if(key==='junction'){
+    for(const x of [6,2,14,10])lug(x,3.5);
+  }else{
+    lug(narrow?5:6,3.5,'terminal_red');
+    lug(narrow?11:14,3.5,'terminal_blue');
   }
-  if(key!=='solar_panel')add('top',0,13,0,16,14,16);
-  for(const [x,z] of [[8,8],[3,8],[13,8],[8,3],[8,13],[3,3],[13,3],[13,13]].slice(0,key==='junction'?8:['disconnect','contactor','signal_relay','circuit_breaker','ammeter','voltmeter','wattmeter'].includes(key)?2:4)){
-    add('ceramic',x-2,14,z-2,x+2,15,z+2);add('brass',x-1,15,z-1,x+1,16,z+1);pinLegacy(x,z);
+  if(key==='junction'){
+    body(.25,6,3,15.75,11.5,15.5);
+    add('bakelite',.25,6.25,2.5,15.75,10.75,3);
+    for(const x of [6,2,14,10])lug(x,8.5);
+    body(0,11.5,1.75,16,13,16);
+    face(5,11.5,1.5,11,13,1.75,'data_plate');
+  }else if(key==='generator'){
+    body(.5,6,3,10.5,13.5,15);
+    face(1.25,6.5,2,9.75,13,3);
+    add('cast_iron',1,13.5,4,10,14.5,14,{up:'heat_sink'});
+    coil(13,10,6,13,2.25);
+    add('cast_iron',11,6,3,15,13.5,7,{north:'vent_louvres'});
+    add('zinc',11.5,13.5,4,14,16,6.5,{up:'boot'});
+    add('zinc',2,8,1.75,2.75,11,2);
+    add('aged_copper',8,8,1.5,9,11.5,2);
+  }else if(key==='graph_plotter'){
+    body(1,6,2.5,15,11,13);
+    face(3,7,1.75,13,9.5,2.5,'data_plate');
+    add('cast_iron',1.5,11,2.5,14.5,11.75,13);
+    add('bakelite',1.5,11.75,2.5,14.5,12.25,13,{up:'chart'});
+    for(const x of [1.5,14])add('zinc',x,12.25,2.5,x+.5,12.75,13);
+    add('zinc',2,12.25,2.5,14,12.75,3.25);
+    add('cast_iron',2,12.25,12,14,13.5,13);
+  }else if(key==='creative_voltage_source'){
+    body(1,6,3,15,13.5,13);
+    face(2,7,1.75,14,12.5,3);
+    add('zinc',2,13.5,3,14,14.5,13,{up:'heat_sink'});
+    for(const x of [1.5,13.5])add('cast_iron',x,6,2,x+1,14.5,13);
+    face(6,7,1.5,10,9.5,1.75,'warning_band');
+  }else if(key==='crusher'){
+    body(0,6,3,16,10,15.5);
+    face(1,6.5,2.5,6,9.75,3);
+    face(7,7,2.5,15,9,3,'warning_band');
+    for(let x of [1,8])add('heat_sink',x,10,5,x+6,12,14);
+    for(let i=0;i<3;i++){
+      let d=2-i,y=10+i*2;
+      for(let x of [d,15-d])add('paint',x,y,3,x+1,y+2,16);
+      for(let z of [3,15])add('cast_iron',d+1,y,z,15-d,y+2,z+1);
+    }
+    face(3,14,2.75,13,15.5,3,'warning_band');
+  }else if(key==='electric_furnace'){
+    body(.5,6,3,15.5,15,15.5);
+    add('cast_iron',1,6.5,2,15,14.5,3);
+    face(2,7,1.5,13,14,2);
+    for(let y of [7,12])add('zinc',.75,y,1,2.5,y+1.25,2);
+    add('bakelite',13,8,1,14.5,13,2);
+    add('zinc',2,15,5,14,16,14,{up:'vent_louvres'});
+  }else if(key==='wafer_cutter'){
+    body(.5,6,3,15.5,8,15.5);
+    body(1,8,12,15,15,15);
+    add('zinc',2,8,4,14,8.5,12);
+    add('photovoltaic',5,8.5,5,11,8.875,11);
+    for(let x of [1,14])add('zinc',x,8,4,x+1,14,12);
+    body(1,14,3,15,16,12);
+    add('cast_iron',5,12,6,11,14,10);
+    add('zinc',7.5,9,7,8.5,12,9);
+    face(11,8,2,15,12,4);
+    face(1,6,2.75,10,7.5,3,'warning_band');
+  }else if(key==='battery_bank'){
+    for(let x of [.5,5.5,10.5]){
+      add('bakelite',x,6,4,x+4.75,13.5,15);
+      add('paint',x,13.5,3.75,x+4.75,14.5,15.25);
+      for(let z of [6,12])add('zinc',x+1,14.5,z-1,x+3,15.5,z+1);
+    }
+    for(let z of [6,12])add('aged_copper',2,15.5,z-.5,13,16,z+.5);
+    add('zinc',0,9,3.5,16,10.5,4);
+    face(5,7.5,2.5,11,12,3.5);
+  }else if(key==='solar_panel'){
+    add('cast_iron',6,6,7,10,11,11);
+    add('zinc',0,11,0,16,12,16);
+    for(let x of [.5,8.25])for(let z of [.5,8.25])
+      add('photovoltaic',x,12,z,x+7.25,12.5,z+7.25);
+    face(5,6,3,11,8.5,7);
+  }else if(key==='grid_port'){
+    for(let x of [4,12])coil(x,10,6,14,3);
+    body(1,14,4,15,15,15);
+    face(5,7,2,11,12,5);
+    for(let x of [1,13])add('zinc',x,6,3,x+2,14,5);
+  }else if(key==='industrial_lamp'){
+    add('cast_iron',5,6,6,11,8,12);
+    add('face',2,8,4,14,15,14);
+    for(let x of [1,5.5,9.5,14])add('cast_iron',x,8,3.5,x+1,15,14.5);
+    add('zinc',.5,15,3,15.5,16,15);
+    add('zinc',1,7,3,15,8,15);
+  }else if(meter){
+    body(1,6,3,15,15,13);
+    face(1.5,6.25,1.5,14.5,14.75,3);
+    face(6.5,6.5,1.25,9.5,9,1.5,'symbol');
+    add('bakelite',1,15,1,15,15.75,13);
+  }else if(key==='contactor'||key==='signal_relay'){
+    body(1,6,9,15,14,13);
+    for(let x of key==='contactor'?[4,11.5]:[4])coil(x,6,6,13,2.25);
+    if(key==='signal_relay')face(8,6,3,14,13,9);
+    add('zinc',1,13,3,15,14,9);
+    for(let x of [3,7,11])add('aged_copper',x,14,5,x+1.5,15,10);
+    face(6,10,2,9,13,4);
+  }else{
+    body(1,6,3,15,15,13);
+    face(2,7,2.5,6,14,3);
+    add('bakelite',7,7,2,14,14,3);
+    for(let x of [8,12])add(key==='disconnect'?'aged_copper':'zinc',x,8,1.5,x+1,13,2);
+    const y=on?11:8;
+    add(key==='disconnect'?'bakelite':'oxide_red',7,y,.75,14,y+2,1.5);
   }
-  function pinLegacy(x,z){pins.push([x,15.68,z]);}
-  layouts[key]={elements,pins};
+  const textures={...baseTextures,paint:id('block/'+key+'_paint'),face:id('block/'+k),top:id('block/'+k+'_top')};
+  if(key==='graph_plotter')textures.chart=id('block/plotter_paper');
+  if(meter)textures.symbol=id('block/'+key+'_symbol');
+  layouts[k]={elements,pins};
   return {parent:'minecraft:block/block',textures,elements};
 }
 
-const shades=['eb8038','35669e','54c992','edb74b','ff7041','68cce8','f7c454','df943d','dc4936','ffea92','a582eb','e99d57','64bfb2','df5350','eb9866','86bcf5','e7ce76'];
-for(const [i,[key,ru]] of Object.entries(devices).entries()){
-  const clip=key==='wire_clip', accent=shades[i], variants={};
-  if(clip){
-    for(const [dir,x,y] of [['north',0,0],['east',0,90],['south',0,180],['west',0,270],['up',270,0],['down',90,0]]){
+tile('oxide_red','873e2c');
+baseTextures.oxide_red=id('block/oxide_red');
+for(const [key,color] of [['terminal_red','934038'],['terminal_blue','345c81']]){
+  texture('block/'+key,(p,f)=>metal(p,f,color));
+  baseTextures[key]=id('block/'+key);
+}
+texture('block/plotter_paper',(p,f)=>{
+  f(0,0,16,16,'ded3b3');
+  for(const i of [0,4,8,12]){f(i,0,1,16,'b7ab8d');f(0,i,16,1,'b7ab8d');}
+});
+texture('block/plotter_ink',(p,f)=>f(0,0,16,16,'493a31'));
+for(const [key,ru] of Object.entries(devices)){
+  const variants={};
+  if(key==='wire_clip'){
+    for(const [dir,x,y] of [['north',0,0],['east',0,90],['south',0,180],['west',0,270],['up',270,0],['down',90,0]])
       variants['facing='+dir]={model:id('block/'+key),x,y};
-    }
     block(key,ru,{parent:'minecraft:block/block',textures:baseTextures,elements:[
-      box([5,5,15],[11,11,16],'frame'),box([5.5,7,10],[7.5,9,15],'brass'),box([8.5,7,10],[10.5,9,15],'brass'),
-      box([5.5,5.5,13],[10.5,10.5,14],'ceramic'),box([5.5,5.5,11],[10.5,10.5,12],'ceramic')
+      box([5,5,15],[11,11,16],'cast_iron'),box([5.5,6,13],[10.5,10,15],'ivory'),
+      box([5.5,7,10],[7.5,9,13],'brass',{north:'lug_screw'}),box([8.5,7,10],[10.5,9,13],'brass',{north:'lug_screw'}),
+      box([5.5,5.5,11],[10.5,7,12],'bakelite'),box([5.5,9,11],[10.5,10.5,12],'bakelite')
     ]},variants);
     continue;
   }
+  if(meters.includes(key))texture('block/'+key+'_symbol',(p,f)=>{
+    metal(p,f,enamel);
+    const glyph={ammeter:['01110','10001','11111','10001','10001'],voltmeter:['10001','10001','10001','01010','00100'],wattmeter:['10001','10001','10101','10101','01010']}[key];
+    glyph.forEach((row,y)=>[...row].forEach((b,x)=>{if(b==='1')f(3+x*2,3+y*2,2,2,black);}));
+  });
+  texture('block/'+key+'_paint',(p,f)=>metal(p,f,finishes[key]));
   for(const on of [false,true]){
     const k=key+(on?'_on':'');
-    variants['lit='+on]={model:id('block/'+k)};
-    texture('block/'+k,(p,f)=>{
-      f(0,0,16,16,ink);f(1,1,14,14,'617281');f(1,1,14,1,steel);f(1,13,14,2,'3a4552');
-      f(1,3,14,2,accent);f(2,6,12,6,ink);
-      for(let x of [1,14])for(let y of [1,14])p(x,y,'dbe4e6');
-      const lamp=on?mint:'485460';
-      if(key==='industrial_lamp'){
-        f(1,2,14,11,on?'ffe9a1':'928975');for(let x of [3,7,11]) f(x,2,1,11,ink);f(1,7,14,1,ink);
-      }else if(key==='crusher'){
-        for(let x of [3,6,9,12]){f(x,6,1,3,steel);f(x-1,10,2,1,'667885');}
-      }else if(key==='generator'||key==='electric_furnace'){
-        f(3,7,10,4,on?'fc7939':'422f2c');for(let x of [4,7,10])f(x,7,1,4,ink);
-        if(on)f(3,10,10,1,'ffce5b');
-      }else if(key==='disconnect'){
-        f(7,6,2,6,steel);f(5,on?6:10,6,2,'ff5945');
-      }else if(key==='battery_bank'){
-        for(let x of [3,6,9,12])f(x,7,1,4,lamp);
-      }else if(key==='wafer_cutter'){
-        f(3,9,10,1,steel);f(7,6,2,4,lamp);f(5,10,6,1,'7371c5');
-      }else {
-        for(let x of [3,7,11]){f(x,7,2,3,accent);f(x,7,2,1,steel);}
-      }
-      const glyph={ammeter:['010','101','111','101','101'],voltmeter:['101','101','101','101','010'],wattmeter:['10001','10001','10101','10101','01010']}[key];
-      if(glyph) {
-        f(2,3,12,10,'172431');
-        glyph.forEach((row,y)=>[...row].forEach((b,x)=>{if(b==='1')f(8-row.length+2*x,4+y,2,1,on?mint:accent);}));
-        for(let x=3;x<13;x+=2)f(x,10,1,2,accent);
-      }
-      f(11,13,3,1,lamp);
-    });
-    texture('block/'+k+'_top',(p,f)=>{
-      f(0,0,16,16,ink);f(1,1,14,14,'4a5764');
-      if(key==='solar_panel'){
-        for(let x=1;x<15;x+=3)for(let y=1;y<15;y+=3){
-          f(x,y,2,2,'243672');f(x,y,2,1,on?'6199e4':'456199');
-        }
-      }else{
-        for(let x of [2,12]) for(let y=3;y<14;y+=2)f(x,y,2,1,ink);
-        f(5,5,6,6,accent);
-      }
-    });
-    const model=machine(key,{...baseTextures,face:id('block/'+k),top:id('block/'+k+'_top')});
-    if(on) json(assets+'models/block/'+k,model);
-    else block(key,ru,model,{'lit=false':{model:id('block/'+key)},'lit=true':{model:id('block/'+key+'_on')}});
+    for(const [i,dir] of ['north','east','south','west'].entries())
+      variants['facing='+dir+',lit='+on]={model:id('block/'+k),y:90*i};
+    paintDevice(key,on,finishes[key],k);
+    const model=machine(key,on,k);
+    json(assets+'models/block/'+k,model);
+    if(on)block(key,ru,machine(key,false,key),variants);
   }
 }
+
+json(data+'loot_table/blocks/creative_voltage_source',{type:'minecraft:block',pools:[]});
+name('block.silentwars.creative_voltage_source','Творческий источник напряжения','Creative Voltage Source');
+name('grid.silentwars.graph_voltage','Напряжение: %s В','Voltage: %s V');
+name('grid.silentwars.graph_time','−8 с                         Сейчас','−8 s                             Now');
+name('grid.silentwars.unlimited','Без топлива','Fuel-free');
+name('grid.silentwars.source_on','Выход вкл.','Output on');
+name('grid.silentwars.source_off','Выход выкл.','Output off');
 
 // Emit only data. GridGeometry rotates the same geometry on client and dedicated server.
 const entries=Object.entries(layouts).map(([key,{elements,pins}])=>{
   const array=rows=>rows.map(row=>'{'+row.join(',')+'}').join(',\n                ');
-  return '        register("'+key+'", '+Object.hasOwn(hardware,key.replace(/_on$/,''))+', new double[][] {'+
+  return '        register("'+key+'", '+true+', new double[][] {'+
     array(pins)+'}, new double[][] {\n                '+array(elements.map(e=>[...e.from,...e.to]))+'});';
 });
 writeFileSync('src/main/java/me/barbieloth/silentwars/industry/GridLayouts.java',
@@ -552,7 +697,7 @@ appendTag('data/minecraft/tags/block/needs_iron_tool',iron);
 
 
 
-const ref = s => Object.hasOwn(parts,s)||Object.hasOwn(devices,s)||Object.hasOwn(hardware,s)||minerals.some(m=>m[2]===s) ? id(s) : 'minecraft:'+s;
+const ref = s => Object.hasOwn(parts,s)||Object.hasOwn(devices,s)||Object.hasOwn(hardware,s)||s==='meter'||minerals.some(m=>m[2]===s) ? id(s) : 'minecraft:'+s;
 function craft(output,count,ingredients) {
   json(data+'recipe/'+output,{type:'minecraft:crafting_shapeless',ingredients:ingredients.split(' ').map(ref),result:{id:id(output),count}});
 }
@@ -603,6 +748,7 @@ craft('contactor',1,'relay relay coil iron_ingot ceramic_insulator');
 craft('signal_relay',1,'relay redstone control_board');
 craft('circuit_breaker',1,'disconnect fuse coil iron_ingot');
 craft('ammeter',1,'meter coil glass');
+craft('graph_plotter',1,'meter paper control_board glass');
 craft('voltmeter',1,'meter resistor glass');
 craft('wattmeter',1,'meter transistor glass');
 craft('grid_port',1,'control_board relay coil fuse aluminium_ingot');
@@ -610,7 +756,7 @@ for(const [key,[,ingredients]] of Object.entries(hardware))craft(key,frames.has(
 // Give the whole starter chain to the recipe book when copper becomes available.
 const recipes = [
   ...Object.keys(parts).filter(k => k !== 'silicon_wafer'),
-  ...Object.keys(devices),...Object.keys(hardware),
+  ...Object.keys(devices).filter(k => k !== 'creative_voltage_source'),...Object.keys(hardware),
   ...minerals.flatMap(([, ,product]) => ['smelting','blasting'].map(type => product+'_from_'+type))
 ].map(id);
 json(data+'advancement/recipes/industry',{
@@ -622,6 +768,14 @@ name('itemGroup.silentwars.industry','Silent Wars · Промышленност�
 name('block.silentwars.grid_port','Буферный накопитель','Buffer bank');
 name('item.silentwars.meter','Мультиметр','Multimeter');
 const labels={
+  feed:['Сырьё','Input'], product:['Продукт','Product'], fuel:['Топливо','Fuel'], pcb_slot:['Схема','Board'],
+  storage:['Запас энергии','Energy stored'],lines:['Линий · %s','Lines · %s'],
+  run:['Работа','Running'], idle:['Ожидание','Standby'], full_output:['Выход занят','Output full'],
+  low_power:['Нет энергии','Low power'], power_set:['Выход · %s В','Output · %s V'],
+  control:['Управление','Control'], enabled:['Разрешено','Enabled'], disabled:['Отключено','Disabled'],
+  input_signal:['Сигнал · %s / 15','Signal · %s / 15'], charge:['Заряд','Charge'],
+  pin_positive:['Вход (+)','Input (+)'],
+  pin_negative:['Выход (−)','Output (−)'],
   pin_input:['Входная клемма %s','Input terminal %s'],
   pin_output:['Выходная клемма %s','Output terminal %s'],
   pin_bidirectional:['Вход / выход · клемма %s','Input / output · terminal %s'],

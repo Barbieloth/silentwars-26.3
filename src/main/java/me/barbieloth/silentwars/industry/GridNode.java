@@ -22,6 +22,9 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
+import com.mojang.serialization.Codec;
+
+import java.util.Arrays;
 import java.util.List;
 
 import static me.barbieloth.silentwars.industry.Industry.Device;
@@ -59,6 +62,10 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
 
     final GridLinks links = new GridLinks(this);
     final GridNetwork network = new GridNetwork();
+    public static final int GRAPH_SAMPLES = 32;
+    public static final int GRAPH_SCALE = 2400;
+    private static final Codec<List<Integer>> GRAPH_CODEC = Codec.intRange(0,GRAPH_SCALE).listOf(GRAPH_SAMPLES,GRAPH_SAMPLES);
+    private final int[] graph;
     private int progress;
     private int burn;
     int voltage=240;
@@ -75,13 +82,27 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
     public GridNode(BlockPos pos, BlockState state) {
         super(ModBlockEntities.GRID.get(), pos, state);
         device = ((GridBlock) state.getBlock()).device;
+        graph = device == Device.GRAPH_PLOTTER ? new int[GRAPH_SAMPLES] : null;
         int capacity = device.conductor() ? 0 : switch (device) {
             case BATTERY_BANK -> 100_000;
             case GRID_PORT -> 16_000;
             case INDUSTRIAL_LAMP -> 100;
+            case GRAPH_PLOTTER, CREATIVE_VOLTAGE_SOURCE -> 0;
             default -> 4000;
         };
         energy = new JouleBuffer(capacity,this::setChanged);
+    }
+
+    public int[] graphSnapshot() {
+        return graph == null ? new int[0] : graph.clone();
+    }
+
+    private void sampleVoltage(long now) {
+        int sample = Math.clamp(network.voltageTenths(now),0,GRAPH_SCALE);
+        if (Arrays.stream(graph).allMatch(value -> value == sample)) return;
+        System.arraycopy(graph,1,graph,0,graph.length-1);
+        graph[graph.length-1]=sample;
+        sync();
     }
 
     public Device device() { return device; }
@@ -100,6 +121,31 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         return signal==0;
     }
 
+    boolean running() { return getBlockState().getValue(GridBlock.LIT); }
+    boolean enabled() { return enabled; }
+    int workPercent() { return device==Device.GENERATOR ? burn*100/80 : progress*5; }
+
+    void cycleVoltage() {
+        voltage=voltage==240 ? 120 : voltage==120 ? 48 : 240;
+        sync();
+    }
+
+    void toggle() {
+        if (tripped) tripped=false;
+        else enabled=!enabled;
+        sync();
+    }
+
+    private int yieldCount() {
+        return device==Device.CRUSHER ? 2 : device==Device.WAFER_CUTTER ? 4 : 1;
+    }
+
+    boolean outputBlocked() {
+        if (!device.machine() || getItem(0).isEmpty() || getItem(1).isEmpty()) return false;
+        var out=getItem(1);
+        return !out.is(Industry.process(device,getItem(0).getItem())) || out.getCount()+yieldCount()>out.getMaxStackSize();
+    }
+
     public void tick() {
         if (!(level instanceof ServerLevel world)) {
             return;
@@ -112,6 +158,8 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
             if (links.wires.isEmpty()) world.removeBlock(getBlockPos(), false);
             return;
         }
+        // Sample one tick after the network pass so block-entity tick order cannot skew the trace.
+        if (graph!=null && now % GridNetwork.INTERVAL == 1) sampleVoltage(now);
         if (now % GridNetwork.INTERVAL != 0 || device.conductor() && !device.switched() && !device.instrument()) {
             return;
         }
@@ -121,11 +169,12 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
                     && world.canSeeSky(getBlockPos().above()) && fill(world.isRaining() ? 10 : 40);
             case INDUSTRIAL_LAMP -> spend(5);
             case DISCONNECT, TRIPLE_SWITCH, CONTACTOR, SIGNAL_RELAY, CIRCUIT_BREAKER -> connected();
-            case VOLTMETER, AMMETER, WATTMETER -> network.active(now);
+            case VOLTMETER, AMMETER, WATTMETER, GRAPH_PLOTTER -> network.active(now);
+            case CREATIVE_VOLTAGE_SOURCE -> enabled;
             case BATTERY_BANK, GRID_PORT -> energy.amount() > 0;
             default -> process();
         };
-        if (device.source() && energy.amount() > 0 && !links.wires.isEmpty()) {
+        if (device.source() && (device==Device.CREATIVE_VOLTAGE_SOURCE ? enabled : energy.amount()>0) && !links.wires.isEmpty()) {
             GridNetwork.dispatch(world, this);
         }
         var state = getBlockState();
@@ -171,9 +220,8 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         }
         var product = Industry.process(device, getItem(0).getItem());
         var out = getItem(1);
-        int count = device == Device.CRUSHER ? 2 : device == Device.WAFER_CUTTER ? 4 : 1;
-        if (product == Items.AIR || (!out.isEmpty() && (!out.is(product)
-                || out.getCount() + count > out.getMaxStackSize()))) {
+        int count = yieldCount();
+        if (product == Items.AIR || outputBlocked()) {
             return false;
         }
         if (!spend(device == Device.CRUSHER ? 40 : 60)) {
@@ -197,8 +245,7 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
             if (getItem(0).isEmpty() && BoardDesign.check(BoardDesign.read(stack)).valid()) {
                 setItem(0,stack.split(1));
                 sync();
-                owner.sendOverlayMessage(Component.translatable("grid.silentwars.installed"));
-            } else owner.sendOverlayMessage(Component.translatable("grid.silentwars.invalid"));
+            }
             return;
         }
         if (device.programmable() && stack.isEmpty() && owner.isShiftKeyDown() && owner.mayBuild()) {
@@ -206,10 +253,10 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
             sync();
             return;
         }
-        if (stack.is(item("meter")) || stack.isEmpty() && device.instrument()) {
-            if (owner.isShiftKeyDown() && device.source() && owner.mayBuild()) {
-                voltage=voltage==240 ? 120 : voltage==120 ? 48 : 240;
-                sync();
+        if (stack.is(item("meter"))) {
+            if (owner.isShiftKeyDown() && device.source() && owner.mayBuild()
+                    && (device!=Device.CREATIVE_VOLTAGE_SOURCE || owner.isCreative())) {
+                cycleVoltage();
             }
             if (device.instrument() || device.conductor() || owner.isShiftKeyDown())
                 owner.sendOverlayMessage(network.report(this,level.getGameTime()));
@@ -227,11 +274,12 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
             links.cut(owner, stack, hit);
             return;
         }
+        if (stack.isEmpty() && !owner.isShiftKeyDown() && (device.machine() || device.source() || device.programmable() || graph!=null)) {
+            GridMenu.open(owner,this);
+            return;
+        }
         if (stack.isEmpty() && device.switched()) {
-            if (tripped) tripped=false;
-            else enabled = !enabled;
-            setChanged();
-            owner.sendOverlayMessage(Component.translatable(connected() ? "grid.silentwars.on" : "grid.silentwars.off"));
+            toggle();
             return;
         }
         if (stack.isEmpty()) {
@@ -250,7 +298,6 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
                 }
             }
         }
-        report(owner);
     }
 
     private void report(ServerPlayer owner) {
@@ -281,6 +328,7 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         output.putDouble("joules",energy.amount());
         output.putInt("voltage",voltage);
         output.putBoolean("tripped",tripped);
+        if (graph!=null) output.store("voltage_history",GRAPH_CODEC,Arrays.stream(graph).boxed().toList());
     }
 
     @Override
@@ -304,6 +352,12 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         energy.set(input.getDoubleOr("joules",input.getIntOr("energy",0)));
         voltage=switch(input.getIntOr("voltage",240)) { case 48 -> 48; case 120 -> 120; default -> 240; };
         tripped=input.getBooleanOr("tripped",false);
+        if (graph!=null) {
+            Arrays.fill(graph,0);
+            input.read("voltage_history",GRAPH_CODEC).ifPresent(samples -> {
+                for (int i=0;i<graph.length;i++) graph[i]=samples.get(i);
+            });
+        }
     }
 
     @Override
@@ -337,6 +391,11 @@ public final class GridNode extends BlockEntity implements WorldlyContainer {
         if (slot != 0 || stack.isEmpty()) {
             return false;
         }
+        return accepts(device,stack);
+    }
+
+    static boolean accepts(Device device,ItemStack stack) {
+        if (device.programmable()) return stack.is(item("logic_board")) && BoardDesign.check(BoardDesign.read(stack)).valid();
         if (device == Device.GENERATOR) {
             return stack.is(Items.COAL) || stack.is(Items.CHARCOAL);
         }

@@ -1,0 +1,151 @@
+package me.barbieloth.silentwars.client.screen;
+
+import me.barbieloth.silentwars.industry.GridMenu;
+import me.barbieloth.silentwars.industry.GridNode;
+import me.barbieloth.silentwars.industry.Industry.Device;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+
+public final class GridScreen extends AbstractContainerScreen<GridMenu> {
+    private static final int PAPER=0xffeee5ca, MUTED=0xffbfbda9, DARK=0xff1d211e, AMBER=0xffffc269;
+    private Button control;
+    private Button output;
+
+    public GridScreen(GridMenu menu, Inventory inv, Component title) {
+        super(menu,inv,title,206,210);
+    }
+
+    private static Component label(String name,Object... args) {
+        return Component.translatable("grid.silentwars."+name,args);
+    }
+
+    private Component buttonText() {
+        return menu.device.source() ? label("power_set",menu.voltage()) : label(menu.enabled()?"enabled":"disabled");
+    }
+
+    @Override protected void init() {
+        super.init();
+        control=null;
+        output=null;
+        if (menu.canConfigure() && (menu.device.source() || menu.device.programmable())) {
+            control=addRenderableWidget(Button.builder(buttonText(),b -> {
+                if (minecraft.gameMode!=null)
+                    minecraft.gameMode.handleInventoryButtonClick(menu.containerId,menu.device.source()?0:1);
+            }).bounds(leftPos+108,topPos+46,84,19).build());
+        }
+        if (menu.device==Device.CREATIVE_VOLTAGE_SOURCE && menu.canConfigure()) {
+            output=addRenderableWidget(Button.builder(outputText(),b -> {
+                if (minecraft.gameMode!=null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId,1);
+            }).bounds(leftPos+108,topPos+79,84,19).build());
+        }
+    }
+
+    private Component outputText() {
+        return label(menu.enabled()?"source_on":"source_off");
+    }
+
+    @Override protected void containerTick() {
+        super.containerTick();
+        if (output!=null) output.setMessage(outputText());
+        if (control!=null) control.setMessage(buttonText());
+    }
+
+    private void rect(GuiGraphicsExtractor g,int x,int y,int w,int h,int color) {
+        g.fill(leftPos+x,topPos+y,leftPos+x+w,topPos+y+h,color);
+    }
+
+    private void bar(GuiGraphicsExtractor g,int x,int y,int w,int h,int amount,int max,int color) {
+        rect(g,x,y,w,h,0xff141713);
+        int length=max==0 ? 0 : (w-2)*Math.clamp(amount,0,max)/max;
+        if (length>0) rect(g,x+1,y+1,length,h-2,color);
+        for (int i=6;i<w;i+=6) rect(g,x+i,y,1,h,0x8831322b);
+    }
+
+    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float delta) {
+        rect(g,0,0,206,210,0xff171916);
+        rect(g,1,1,204,208,0xff908b79);
+        rect(g,2,2,202,206,0xff474c43);
+        rect(g,4,4,198,19,0xff272b26);
+        rect(g,7,26,192,81,0xff333832);
+        rect(g,9,28,188,43,0xff282d28);
+        rect(g,9,74,188,31,0xff202520);
+        rect(g,10,10,5,6,menu.running()?0xffa8d77c:0xff88684c);
+        for(int x:new int[]{5,197}) for(int y:new int[]{5,202}) {
+            rect(g,x,y,3,3,0xffb6af97);
+            rect(g,x,y+1,3,1,DARK);
+        }
+        if (menu.device.machine()) {
+            bar(g,50,53,28,6,menu.progress(),100,AMBER);
+            for(int i=0;i<3;i++) rect(g,76+i,52+i,1,7-2*i,PAPER);
+        } else if (menu.device==Device.GENERATOR) {
+            bar(g,62,48,6,16,menu.progress(),100,AMBER);
+        }
+        if (menu.device==Device.GRAPH_PLOTTER) graph(g);
+        if (!menu.device.programmable() && menu.device!=Device.GRAPH_PLOTTER
+                && menu.device!=Device.CREATIVE_VOLTAGE_SOURCE) bar(g,15,91,176,8,menu.energy(),menu.capacity(),0xffadc588);
+        for(var slot:menu.slots) {
+            int x=slot.x,y=slot.y;
+            rect(g,x-1,y-1,18,18,0xff75776b);
+            rect(g,x-1,y-1,17,17,0xff141714);
+            rect(g,x,y,16,16,y<100?0xff171a17:0xff313630);
+        }
+    }
+
+    private void graph(GuiGraphicsExtractor g) {
+        rect(g,14,45,159,48,0xffe4d5af);
+        for (int i=0;i<5;i++) rect(g,14,46+11*i,159,1,0xffbaad8a);
+        for (int i=0;i<8;i++) rect(g,16+20*i,45,1,48,0xffbaad8a);
+        int previous=90;
+        for (int i=0;i<GridNode.GRAPH_SAMPLES;i++) {
+            int y=90-44*menu.graphSample(i)/GridNode.GRAPH_SCALE;
+            int x=16+5*i;
+            if (i>0) rect(g,x,Math.min(y,previous),1,Math.abs(y-previous)+1,DARK);
+            rect(g,x,y,i+1==GridNode.GRAPH_SAMPLES?1:5,1,DARK);
+            previous=y;
+        }
+    }
+
+    @Override protected void extractLabels(GuiGraphicsExtractor g,int mx,int my) {
+        g.text(font,font.plainSubstrByWidth(title.getString(),174),20,10,PAPER,false);
+        var d=menu.device;
+        if (d==Device.GRAPH_PLOTTER) {
+            int sample=menu.graphSample(GridNode.GRAPH_SAMPLES-1);
+            g.text(font,label("graph_voltage",sample/10+"."+sample%10),15,33,PAPER,false);
+            g.text(font,"240",176,45,PAPER,false);
+            g.text(font,"120",176,66,PAPER,false);
+            g.text(font,"0",176,86,PAPER,false);
+            g.text(font,label("graph_time"),16,95,MUTED,false);
+        } else if (d==Device.CREATIVE_VOLTAGE_SOURCE) {
+            g.text(font,label("unlimited"),16,35,MUTED,false);
+            g.text(font,label("power_set",menu.voltage()),16,51,PAPER,false);
+            g.text(font,menu.watts()+" W",16,84,AMBER,false);
+            if (!menu.canConfigure()) g.text(font,outputText(),110,84,PAPER,false);
+        } else if (d.machine()) {
+            g.text(font,label("feed"),17,33,MUTED,false);
+            g.text(font,label("product"),74,33,MUTED,false);
+            g.text(font,label(menu.status()),123,34,AMBER,false);
+            g.text(font,menu.progress()+" %",123,51,PAPER,false);
+        } else {
+            var name=d.programmable()?"pcb_slot":d==Device.GENERATOR?"fuel":"charge";
+            g.text(font,label(name),16,33,MUTED,false);
+            if (d.source() && d!=Device.GENERATOR)
+                g.text(font,(100L*menu.energy()/Math.max(1,menu.capacity()))+" %",16,51,PAPER,false);
+            if (d==Device.GENERATOR) g.text(font,menu.progress()+"%",73,52,AMBER,false);
+            g.text(font,label(d.programmable()?"control":menu.status()),110,33,MUTED,false);
+        }
+        if (d.programmable()) {
+            g.text(font,label("input_signal",menu.signal()),16,80,PAPER,false);
+            g.text(font,Component.translatable(menu.running()?"grid.silentwars.on":"grid.silentwars.off"),16,93,AMBER,false);
+        } else if (d!=Device.GRAPH_PLOTTER && d!=Device.CREATIVE_VOLTAGE_SOURCE) {
+            g.text(font,menu.energy()+" / "+menu.capacity()+" J",15,79,PAPER,false);
+            String power=menu.watts()+" W";
+            g.text(font,power,190-font.width(power),79,AMBER,false);
+        }
+        g.text(font,playerInventoryTitle,22,112,PAPER,false);
+        var lines=label("lines",menu.links());
+        g.text(font,lines,183-font.width(lines),112,MUTED,false);
+    }
+}

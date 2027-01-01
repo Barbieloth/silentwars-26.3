@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "silentwars:meter",
+    "minecraft:paper",
+    "silentwars:control_board",
+    "minecraft:glass"
+  ],
+  "result": {
+    "id": "silentwars:graph_plotter",
+    "count": 1
+  }
+}

@@ -50,7 +50,7 @@ final class GridLinks {
         if (start == null) {
             int port = Terminals.choose(node, hit);
             Wire existing = overhead ? null : Terminals.aimed(node, hit) < 0 ? draft() :
-                    wires.stream().filter(w -> w.open() && w.points().getFirst().distanceToSqr(Terminals.point(node, port)) < .01)
+                    wires.stream().filter(w -> w.open() && Terminals.contact(node,w).distanceToSqr(Terminals.point(node, port)) < .01)
                             .findFirst().orElse(null);
             if (existing == null && !Terminals.available(node, port)) {
                 message(owner, "full");

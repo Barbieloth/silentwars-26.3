@@ -50,12 +50,10 @@ public final class WireRenderer {
     private static final LinkedHashMap<Key,Ring[]> CACHE = new LinkedHashMap<>(128,.75f,true);
     private static WireHit hover;
     private static WirePlan preview;
-    private static BlockPos selected, aimed;
-    private static Vec3 selectedPin, aimedPin;
-    private static boolean free;
+    private static Vec3 selectedCut;
 
     private static final int OUTLINE=-2;
-    private record Pin(AABB bounds,Component label) {}
+    private record Pin(AABB bounds,Component label,int color) {}
     private static Pin focused;
 
     public static void layers(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent event) {
@@ -66,8 +64,8 @@ public final class WireRenderer {
             int width=mc.font.width(focused.label);
             int x=(g.guiWidth()-width)/2, y=g.guiHeight()/2+22;
             g.fill(x-6,y-4,x+width+6,y+13,0xdf081327);
-            g.fill(x-6,y-4,x-4,y+13,0xff398aff);
-            g.text(mc.font,focused.label,x,y,0xffa8d9ff,false);
+            g.fill(x-6,y-4,x-4,y+13,focused.color);
+            g.text(mc.font,focused.label,x,y,0xffecedf3,false);
         });
     }
 
@@ -76,9 +74,14 @@ public final class WireRenderer {
                 || !(mc.hitResult instanceof BlockHitResult hit)
                 || hit.getType()!=net.minecraft.world.phys.HitResult.Type.BLOCK
                 || !(mc.level.getBlockEntity(hit.getBlockPos()) instanceof GridNode node)) return null;
+        var tool=mc.player.getMainHandItem();
+        if (!tool.is(Industry.item("surface_tool")) && !tool.is(Industry.item("overhead_tool"))) return null;
         int port=Terminals.aimed(node,hit.getLocation());
         if (port<0) return null;
-        var label=Component.translatable("grid.silentwars.pin_"+Terminals.role(node.device()),port+1);
+        boolean polarized=Terminals.polarizedPanel(node.device());
+        String role=polarized ? (port==0 ? "positive" : "negative") : Terminals.role(node.device());
+        int color=polarized && port==0 ? 0xffff524d : 0xff388dff;
+        var label=Component.translatable("grid.silentwars.pin_"+role,port+1);
         if (node.device().isolatedPairs())
             label.append(Component.translatable("grid.silentwars.pin_channel",port/2+1));
         label.append(Component.translatable(Terminals.available(node,port)
@@ -93,10 +96,11 @@ public final class WireRenderer {
                 break;
             }
         }
-        return new Pin(bounds,label);
+        if (!bounds.inflate(.015).contains(hit.getLocation())) return null;
+        return new Pin(bounds,label,color);
     }
 
-    private static void outline(State state,Level level,Vec3 base,AABB box) {
+    private static void outline(State state,Level level,Vec3 base,AABB box,int color) {
         for (int i=0;i<8;i++) {
             var p=new Vec3((i&1)==0?box.minX:box.maxX,(i&2)==0?box.minY:box.maxY,(i&4)==0?box.minZ:box.maxZ);
             for (int axis=0;axis<3;axis++) {
@@ -106,7 +110,7 @@ public final class WireRenderer {
                     case 1 -> p.add(0,box.getYsize(),0);
                     default -> p.add(0,0,box.getZsize());
                 };
-                span(state,level,base,new Key(p,q,false,WireProfile.DEFAULT,OUTLINE),0xff268aff,true);
+                span(state,level,base,new Key(p,q,false,WireProfile.DEFAULT,OUTLINE),color,true);
             }
         }
     }
@@ -127,8 +131,7 @@ public final class WireRenderer {
         if (mc.player != null && mc.player.tickCount % 2 != 0 && mc.level != null) return;
         hover = null;
         preview = null;
-        selected = aimed = null;
-        selectedPin = aimedPin = null;
+        selectedCut = null;
         if (mc.level == null || mc.player == null || mc.gui.screen()!=null) {
             lastRequest = null;
             cachedPreview = null;
@@ -145,14 +148,11 @@ public final class WireRenderer {
         if (source != null) {
             var n = source;
             if (!Terminals.ready(n)) return;
-            selected = first.pos();
-            int port = tool.getOrDefault(ModComponents.WIRE_PORT.get(),0);
-            if (port >= 0 && port < Terminals.count(n.device())) selectedPin = Terminals.point(n,port);
             Long id = tool.get(ModComponents.WIRE_ROUTE.get());
-            if (id != null) {
-                if (cutters || !tool.has(ModComponents.WIRE_CUT.get())) for (var w : n.wires()) if (w.id() == id) {
-                    selectedPin = w.points().getFirst();
-                    if (cutters) selectedPin = cutPoint(w,tool.getOrDefault(ModComponents.WIRE_CUT.get(),0)/1024.);
+            if (cutters && id!=null && tool.has(ModComponents.WIRE_CUT.get())) {
+                for (var w:n.wires()) if (w.id()==id) {
+                    selectedCut=cutPoint(w,tool.getOrDefault(ModComponents.WIRE_CUT.get(),0)/1024.);
+                    break;
                 }
             }
         }
@@ -165,13 +165,10 @@ public final class WireRenderer {
         if (machine != null && hover == null) {
             var n = machine;
             if (!Terminals.ready(n)) return;
-            aimed = n.getBlockPos();
             int port = Terminals.choose(n,hit.getLocation());
             if (cutters && Terminals.aimed(n,hit.getLocation()) < 0) return;
-            aimedPin = Terminals.point(n,port);
-            free = Terminals.available(n,port);
-            if (!free || n == source) return;
-            point = aimedPin;
+            if (!Terminals.available(n,port) || n==source) return;
+            point = Terminals.point(n,port);
             target = n;
         } else {
             if (air) return;
@@ -186,7 +183,7 @@ public final class WireRenderer {
             }
         }
         if (source == null || cutters) return;
-        var request = new Request(selected,tool.getOrDefault(ModComponents.WIRE_PORT.get(),0),
+        var request = new Request(first.pos(),tool.getOrDefault(ModComponents.WIRE_PORT.get(),0),
                 tool.get(ModComponents.WIRE_ROUTE.get()),point,target==null ? null : target.getBlockPos(),
                 tail,alternate || player.isShiftKeyDown(),air,WireProfile.of(tool));
         // Keep stationary crosshairs from rebuilding the entire local surface graph every tick.
@@ -239,9 +236,8 @@ public final class WireRenderer {
             if (wire.toJoint()) marker(state,level,base,wire.endpoint(),0xffedb449);
             if (wire.fromJoint()) marker(state,level,base,wire.points().getFirst(),0xffedb449);
         }
-        if (focused!=null) outline(state,level,base,focused.bounds);
-        else if (aimed != null && aimedPin != null) marker(state,level,base,aimedPin,free ? 0xff5dfaa0 : 0xfffa5037);
-        if (selected != null && selectedPin != null) marker(state,level,base,selectedPin,0xff61eaff);
+        if (focused!=null) outline(state,level,base,focused.bounds,focused.color);
+        if (selectedCut!=null) marker(state,level,base,selectedCut,0xff61eaff);
         if (preview != null) {
             add(state,level,base,preview.route(),0,preview.clear() ? 0xff58f6ad : 0xffff4835,true);
         }

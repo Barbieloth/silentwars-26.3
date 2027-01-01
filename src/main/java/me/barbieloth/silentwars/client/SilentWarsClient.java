@@ -18,6 +18,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import me.barbieloth.silentwars.tooltip.StampTooltip;
 import me.barbieloth.silentwars.client.tooltip.ClientStampTooltip;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import me.barbieloth.silentwars.client.renderer.PlotterRenderer;
 import me.barbieloth.silentwars.client.renderer.TowerPlatformRenderer;
 import me.barbieloth.silentwars.registry.ModBlockEntities;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -102,6 +103,7 @@ public class SilentWarsClient {
         event.setCanceled(true);
     }
     private static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.GRID_MENU.get(), me.barbieloth.silentwars.client.screen.GridScreen::new);
         event.register(
                 ModMenus.ENVELOPE_MENU.get(),
                 EnvelopeScreen::new
@@ -156,6 +158,8 @@ public class SilentWarsClient {
                 ModBlockEntities.TOWER_PLATFORM.get(),
                 TowerPlatformRenderer::new
         );
+        event.registerBlockEntityRenderer(ModBlockEntities.GRID.get(),
+                PlotterRenderer::new);
         event.registerEntityRenderer(
                 ModEntities.MOMO.get(),
                 context -> new MomoRenderer<>(context)
